@@ -235,7 +235,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.19',APP_DATE='21.11.2026';
+const APP_VERSION='0.20',APP_DATE='22.11.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -1026,7 +1026,7 @@ Registry.register((()=>{
     const tot=hits+miss+fa+cr;
     c.finish({score:nbScore(hits,miss,fa,cr),extra:{hits,misses:miss,falseAlarms:fa,targets:hits+miss,n:cfg.n,steps:tot,v:2}});}
   return{
-    id:'nback',title:'N-back',section:'memory',ownTimer:true,warmup:{maxLevel:'2',min:1.2},
+    id:'nback',title:'N-back',section:'memory',ownTimer:true,warmup:false,   // по просьбе пользователя — не в разминке
     desc:'Каждые несколько секунд загорается одна клетка. Нажмите «Совпадает», если она горит там же, где N шагов назад (на уровне «1 назад» — как в прошлый раз). Если не совпадает — ничего не нажимайте.',
     modes:['train','rest'],
     levels:[{id:'1',name:'1 назад',hint:'20 шагов по 3 с'},{id:'2',name:'2 назад',hint:'22 шага по 3 с'},{id:'3',name:'3 назад',hint:'24 шага по 3 с'},{id:'4',name:'2 назад, быстро',hint:'24 шага по 2 с'}],
