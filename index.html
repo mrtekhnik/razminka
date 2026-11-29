@@ -191,6 +191,63 @@ svg.chart{width:100%;height:auto;display:block}
 .ct-hit{position:absolute;border-radius:50%;border:4px solid #1a8a4a;pointer-events:none}
 .ct-a.rest{bottom:80px}
 .ct-done{position:absolute;left:12px;right:12px;bottom:12px;width:auto;margin:0;z-index:2}
+/* общая цифровая клавиатура */
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
+.kp button{min-height:54px;border-radius:12px;background:#eef2f7;font-size:24px;font-weight:600;touch-action:manipulation}
+.kp .fn{font-size:18px;color:#3b4656}.kp .ok{background:var(--accent);color:#fff}
+.kp button.press{background:#bcd3f7}
+/* прикидка */
+.es{position:absolute;inset:0;display:flex;flex-direction:column}
+.es-top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;min-height:130px}
+.es-q{font-size:36px;font-weight:700;padding:6px 14px;border-radius:12px;text-align:center}
+.es-q.okf{background:#bfe8cc}.es-q.badf{background:#f6c9c9}
+.es-m{min-height:24px;margin-top:6px;color:var(--muted)}.es-m.err{color:var(--danger);font-weight:600}
+.es-o{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.es-o button{min-height:70px;border-radius:12px;background:#eef2f7;font-size:26px;font-weight:700;touch-action:manipulation;font-variant-numeric:tabular-nums}
+.es-o button.press{background:#bcd3f7}
+/* закономерности */
+.pt{position:absolute;inset:0;display:flex;flex-direction:column}
+.pt-top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;min-height:0}
+.pt-s{font-size:26px;font-weight:700;text-align:center;line-height:1.4;padding:6px 10px;border-radius:12px;font-variant-numeric:tabular-nums}
+.pt-s.okf,.pt-mx.okf{background:#bfe8cc}.pt-s.badf,.pt-mx.badf{background:#f6c9c9}
+.pt-a{display:inline-block;min-width:44px;border-bottom:3px solid var(--accent);color:var(--accent)}
+.pt-m{min-height:22px;margin-top:4px;color:var(--muted)}.pt-m.err{color:var(--danger);font-weight:600}
+.pt-mx{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(100%,300px);aspect-ratio:1;padding:4px;border-radius:10px}
+.pt-c{background:#f6f8fb;border:1px solid var(--line);border-radius:8px}
+.pt-op{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px}
+.pt-op button{aspect-ratio:1;min-width:0;width:100%;border-radius:10px;background:#f6f8fb;border:2px solid var(--line);padding:2px;touch-action:manipulation}
+.pt-op button.press{border-color:var(--accent)}
+/* угадай пример */
+.nd{position:absolute;inset:0;display:flex;flex-direction:column}
+.nd-top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;min-height:0}
+.nd-g{display:grid;gap:4px;max-width:100%}
+.nd-c{aspect-ratio:1;border:2px solid #c9d0db;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:#fff}
+.nd-c.at{border-color:var(--accent)}
+.nd-c.ok,.nd-k .ok{background:#16893f;border-color:#16893f;color:#fff}
+.nd-c.in,.nd-k .in{background:#d9a400;border-color:#d9a400;color:#fff}
+.nd-c.no,.nd-k .no{background:#8a94a3;border-color:#8a94a3;color:#fff}
+.nd-m{min-height:22px;margin-top:6px;color:var(--danger);font-weight:600;text-align:center}
+.nd-k{padding:6px 4px}
+.nd-k .r{display:flex;gap:4px;margin-bottom:4px}
+.nd-k button{flex:1;min-height:52px;border-radius:8px;background:#e3e8ef;font-size:20px;font-weight:700;touch-action:manipulation;min-width:0}
+.nd-k .w{flex:1.4;font-size:16px}.nd-k .ent{flex:2;background:var(--accent);color:#fff}
+.nd-k button.press{outline:3px solid var(--accent)}
+/* быки и коровы */
+.bc{position:absolute;inset:0;display:flex;flex-direction:column}
+.bc-h{flex:1;overflow:auto;padding:6px 10px;min-height:0}
+.bc-r{display:flex;align-items:center;gap:12px;padding:6px 8px;border-bottom:1px solid var(--line);font-size:20px}
+.bc-r b{font-family:ui-monospace,monospace;letter-spacing:4px;font-size:24px}
+.bc-r .no{color:var(--muted);width:34px;font-size:15px}.bc-r .bk{margin-left:auto;color:#16893f;font-weight:700}.bc-r .kw{color:#b8620b;font-weight:700;width:48px;text-align:right}
+.bc-in{padding:6px;text-align:center}
+.bc-cur{display:flex;justify-content:center;gap:8px}
+.bc-cur span{width:46px;height:54px;border:2px solid #c9d0db;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}
+.bc-cur span.at{border-color:var(--accent)}
+.bc-m{min-height:20px;color:var(--danger);font-weight:600;font-size:15px}
+.bc-k{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:6px}
+.bc-k button{min-height:50px;border-radius:10px;background:#eef2f7;font-size:22px;font-weight:700;touch-action:manipulation}
+.bc-k .used{color:#b8c2d1}
+.bc-k .fn{font-size:17px}.bc-k .ent{grid-column:span 4;background:var(--accent);color:#fff}
+.bc-k button.press{outline:3px solid var(--accent)}
 /* итог */
 .res{text-align:center;padding:22px 14px}
 .res .sc{font-size:46px;font-weight:700;color:var(--accent)}
@@ -235,7 +292,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.20',APP_DATE='22.11.2026';
+const APP_VERSION='0.21',APP_DATE='29.11.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -1101,6 +1158,275 @@ Registry.register((()=>{
         const loop=()=>{if(!c||ended)return;spawn();tm.push(setTimeout(loop,cfg.life*0.55));};tm.push(setTimeout(loop,500));}
       else{for(let k=0;k<cfg.max;k++)tm.push(setTimeout(spawn,400+k*300));}},
     stop(){clear();clearInterval(tick);tg.forEach(t=>clearTimeout(t.to));if(area)area.removeEventListener('pointerdown',down);area=null;tg=[];c=null;root=null;}
+  };
+})());
+
+/* ---------- Общие помощники для итерации 1 ---------- */
+const rndI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffleA=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmtInt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');   // 12 345 — тонкий пробел между тысячами
+const round2=n=>{if(n<100)return Math.round(n);const p=Math.pow(10,Math.floor(Math.log10(n))-1);return Math.round(n/p)*p;}; // 2 значащие цифры
+
+/* --- Прикидка и проценты (Счёт). Выбрать верный или ближайший ответ из четырёх.
+       Тренировка: 60 с, очки = верные ответы (больше — лучше). Отдых: 10 вопросов без таймера. --- */
+Registry.register((()=>{
+  const DUR=60000,REST_N=10;
+  let c=null,box=null,q=null,right=0,wrong=0,total=0,tick=0,lock=0,ended=false,prevT='';
+  function opts(correct,mults){
+    const s=new Set([correct]);const out=[correct];
+    for(const m of shuffleA(mults.slice())){if(out.length>=4)break;const v=round2(Math.max(1,correct*m));if(!s.has(v)&&Math.abs(v-correct)/correct>=0.12){s.add(v);out.push(v);}}
+    let k=2;while(out.length<4){const v=round2(correct*(1+0.2*k));if(!s.has(v)){s.add(v);out.push(v);}k++;}
+    return shuffleA(out);}
+  function gen(lv){
+    if(lv==='1'){const g=(a,b)=>{while(b){[a,b]=[b,a%b];}return a;},pct=pick([10,20,25,50,75]),step=100/g(pct,100);
+      const base=step*rndI(Math.ceil(40/step),Math.floor(900/step)),ans=base*pct/100,s=new Set([ans]),o=[ans];
+      for(const p of shuffleA([5,10,20,25,30,40,50,75].filter(x=>x!==pct))){if(o.length>=4)break;const v=base*p/100;if(Number.isInteger(v)&&!s.has(v)){s.add(v);o.push(v);}}
+      let m=2;while(o.length<4){const v=ans*m;if(!s.has(v)){s.add(v);o.push(v);}m++;}
+      return{t:`${pct}% от ${fmtInt(base)}`,ans,o:shuffleA(o),exact:true};}
+    if(lv==='2'){const a=rndI(21,98),b=rndI(21,98),ex=a*b,ans=round2(ex);return{t:`≈ ${a} × ${b}`,ans,o:opts(ans,[0.6,0.75,1.3,1.5,0.5,2]),exact:false};}
+    if(lv==='3'){const pct=pick([12,15,35,45,8,18,65]);let base;do{base=rndI(120,980);}while(base*pct%100);const ans=base*pct/100;
+      const o=[ans],s=new Set([ans]);for(const m of shuffleA([0.8,1.25,0.7,1.4,1.15,0.85])){if(o.length>=4)break;const v=Math.round(ans*m);if(!s.has(v)&&v>0){s.add(v);o.push(v);}}
+      return{t:`${pct}% от ${fmtInt(base)}`,ans,o:shuffleA(o),exact:true};}
+    const k=rndI(0,3);
+    if(k===0){const a=rndI(120,980),b=rndI(12,89),ans=round2(a*b);return{t:`≈ ${a} × ${b}`,ans,o:opts(ans,[0.6,0.75,1.3,1.5,0.1,10]),exact:false};}
+    if(k===1){const b=rndI(12,89),r=rndI(21,480),a=b*r+rndI(0,b-1),ans=round2(a/b);return{t:`≈ ${fmtInt(a)} ÷ ${b}`,ans,o:opts(ans,[0.6,0.75,1.3,1.5,0.1,10]),exact:false};}
+    if(k===2){const p=pick([12,15,18,25,35]),base=rndI(120,980),ans=round2(base*(1+p/100));return{t:`≈ ${fmtInt(base)} + ${p}%`,ans,o:opts(ans,[0.8,0.88,1.12,1.25,1.4]),exact:false};}
+    const p=pick([12,15,20,25,30]),base=rndI(120,980),ans=round2(base*(1-p/100));return{t:`≈ ${fmtInt(base)} − ${p}%`,ans,o:opts(ans,[0.75,0.88,1.12,1.25,1.4]),exact:false};}
+  function next(){do{q=gen(c.level.id);}while(q.t===prevT);prevT=q.t;
+    box.querySelector('.es-q').textContent=q.t;
+    box.querySelectorAll('.es-o button').forEach((b,i)=>{b.textContent=fmtInt(q.o[i]);b.dataset.v=q.o[i];});
+    info();}
+  function info(){if(c.train)c.setInfo(`Осталось: ${Math.max(0,Math.ceil((DUR-c.elapsed())/1000))} с · верно: ${right}`);else c.setInfo(`Вопрос ${Math.min(total+1,REST_N)} из ${REST_N}`);}
+  function down(e){const b=e.target.closest('.es-o button');if(!b||!c||ended)return;e.preventDefault();
+    if(performance.now()<lock)return;
+    if(c.effects.press)fxFlash(b,'press',120);
+    total++;const qe=box.querySelector('.es-q'),m=box.querySelector('.es-m');
+    if(+b.dataset.v===q.ans){right++;if(c.effects.right)fxFlash(qe,'okf',300);m.textContent='';m.className='es-m';}
+    else{wrong++;if(c.effects.error)fxFlash(qe,'badf',400);m.textContent=`${q.exact?'Верно':'Ближе всего'}: ${fmtInt(q.ans)}`;m.className='es-m err';lock=performance.now()+500;}
+    if(!c.train&&total>=REST_N){end();return;}
+    next();}
+  function end(){if(ended)return;ended=true;clearInterval(tick);c.finish({score:right,timeMs:c.train?DUR:undefined,extra:{right,wrong,total}});}
+  return{
+    id:'estimate',title:'Прикидка и проценты',section:'count',ownTimer:true,warmup:{maxLevel:'2',min:1},
+    desc:'Выберите верный ответ, а там, где стоит «≈», — ближайший. Считать точно не нужно: прикиньте порядок и первые цифры. Тренировка — 60 секунд.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Простые проценты',hint:'10, 20, 25, 50, 75%'},{id:'2',name:'Прикидка умножения',hint:'двузначное × двузначное'},
+            {id:'3',name:'Сложные проценты',hint:'8, 12, 15, 35%…'},{id:'4',name:'Смешанный',hint:'умножение, деление, ± проценты'}],
+    score:{unit:'верных ответов за минуту',short:'верн.',better:'high'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка на мгновение подсвечивается'},{id:'right',name:'Подсветка верного ответа',hint:'Вопрос подсвечивается зелёным'},{id:'error',name:'Подсветка ошибки',hint:'Вопрос подсвечивается красным'}],
+    summary:r=>r.extra?`Ошибок: <b>${r.extra.wrong}</b> · всего вопросов: ${r.extra.total}`:'',
+    _gen:gen,
+    start(ctx){c=ctx;right=0;wrong=0;total=0;lock=0;ended=false;prevT='';
+      box=document.createElement('div');box.className='es';
+      box.innerHTML=`<div class="es-top"><div class="es-q"></div><div class="es-m"></div></div><div class="es-o">${[0,1,2,3].map(i=>`<button data-i="${i}"></button>`).join('')}</div>`;
+      box.addEventListener('pointerdown',down);ctx.root.appendChild(box);ctx.startTimer();next();
+      if(ctx.train)tick=setInterval(()=>{if(!c)return;info();if(c.elapsed()>=DUR)end();},200);},
+    stop(){clearInterval(tick);if(box)box.removeEventListener('pointerdown',down);box=null;c=null;}
+  };
+})());
+
+/* --- Закономерности (Логика). Числовой ряд: найти следующее число (уровни 1–3);
+       матрица фигур 3×3: выбрать недостающую (уровень 4).
+       Очки = время в секундах + 10 с за каждую ошибку (меньше — лучше), 10 заданий. --- */
+Registry.register((()=>{
+  const N=10,PEN=10;
+  const SH=['circle','square','triangle'],FI=['none','#a9c2ee','#1f4fa8'];
+  let c=null,box=null,k=0,errs=0,q=null,inp='',lock=0,ended=false;
+  function seq(lv){
+    const T=lv==='1'?['ar','geo']:lv==='2'?['ar','geo','sq','incd','desc']:['alt','inter','fib','dbl','incd2'];
+    const t=pick(T);let a=[];
+    if(t==='ar'){const s=rndI(1,20),d=rndI(2,9);for(let i=0;i<7;i++)a.push(s+d*i);}
+    else if(t==='geo'){const q2=pick([2,3]),s=q2===3?1:rndI(1,5);for(let i=0;i<7;i++)a.push(s*q2**i);}
+    else if(t==='sq'){const s=rndI(1,6);for(let i=0;i<7;i++)a.push((s+i)**2);}
+    else if(t==='incd'){let v=rndI(1,15),d=rndI(1,3);for(let i=0;i<7;i++){a.push(v);v+=d+i;}}
+    else if(t==='desc'){const d=rndI(3,9),s=d*7+rndI(5,40);for(let i=0;i<7;i++)a.push(s-d*i);}
+    else if(t==='alt'){let v=rndI(1,6);const x=rndI(2,5),m=2;for(let i=0;i<7;i++){a.push(v);v=i%2?v*m:v+x;}}
+    else if(t==='inter'){const s1=rndI(1,9),d1=rndI(2,5),s2=rndI(20,40),d2=rndI(2,6);for(let i=0;i<7;i++)a.push(i%2?s2-d2*((i-1)/2):s1+d1*(i/2));}
+    else if(t==='fib'){let x=rndI(1,4),y=rndI(2,6);for(let i=0;i<7;i++){a.push(x);[x,y]=[y,x+y];}}
+    else if(t==='dbl'){let v=rndI(1,9),d=1;for(let i=0;i<7;i++){a.push(v);v+=d;d*=2;}}
+    else{let v=rndI(1,9),d=rndI(1,4);for(let i=0;i<7;i++){a.push(v);v+=d;d+=2;}}
+    return{kind:'seq',type:t,shown:a.slice(0,6),ans:a[6]};}
+  // матрица: у каждого признака своё правило — по строкам, по столбцам или «латинский квадрат»
+  function matrix(){
+    const rules=['row','col','lat','lat2'];
+    const at=[0,1,2].map(()=>({r:pick(rules),p:shuffleA([0,1,2])}));
+    if(at.every(x=>x.r==='row')||at.every(x=>x.r==='col'))at[1].r='lat';
+    const val=(a,i,j)=>a.p[a.r==='row'?i:a.r==='col'?j:a.r==='lat'?(i+j)%3:(i-j+3)%3];
+    const cell=(i,j)=>({s:val(at[0],i,j),n:val(at[1],i,j),f:val(at[2],i,j)});
+    const cells=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)cells.push(cell(i,j));
+    const ans=cells[8],key=x=>`${x.s}${x.n}${x.f}`,seen=new Set([key(ans)]),opts=[ans];
+    for(const f of shuffleA(['s','n','f','s','n','f'])){if(opts.length>=4)break;const d=Object.assign({},ans);d[f]=(d[f]+rndI(1,2))%3;if(!seen.has(key(d))){seen.add(key(d));opts.push(d);}}
+    return{kind:'mx',cells,ans,opts:shuffleA(opts)};}
+  function svgCell(x,size){
+    const n=x.n+1,r=size*0.13,pos=n===1?[[.5,.5]]:n===2?[[.32,.5],[.68,.5]]:[[.5,.3],[.3,.7],[.7,.7]];
+    return pos.map(([px,py])=>{const cx=px*size,cy=py*size,f=FI[x.f],st=`fill="${f==='none'?'#fff':f}" stroke="#1b2430" stroke-width="2"`;
+      if(SH[x.s]==='circle')return `<circle cx="${cx}" cy="${cy}" r="${r}" ${st}/>`;
+      if(SH[x.s]==='square')return `<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" ${st}/>`;
+      return `<polygon points="${cx},${cy-r*1.15} ${cx-r*1.1},${cy+r*0.85} ${cx+r*1.1},${cy+r*0.85}" ${st}/>`;}).join('');}
+  const svgBox=(x,s)=>`<svg viewBox="0 0 ${s} ${s}" width="100%" height="100%">${x?svgCell(x,s):`<text x="${s/2}" y="${s/2+12}" text-anchor="middle" font-size="36" fill="#6b7686">?</text>`}</svg>`;
+  function next(){
+    if(k>=N){end();return;}
+    q=c.level.id==='4'?matrix():seq(c.level.id);inp='';
+    const top=box.querySelector('.pt-top'),bot=box.querySelector('.pt-bot');
+    if(q.kind==='seq'){top.innerHTML=`<div class="pt-s">${q.shown.map(fmtInt).join(', ')}, <span class="pt-a">?</span></div><div class="pt-m"></div>`;
+      bot.innerHTML=`<div class="kp">${['1','2','3','4','5','6','7','8','9'].map(d=>`<button data-k="${d}">${d}</button>`).join('')}<button data-k="del" class="fn">⌫</button><button data-k="0">0</button><button data-k="ok" class="fn ok">OK</button></div>`;}
+    else{top.innerHTML=`<div class="pt-mx">${q.cells.map((x,i)=>`<div class="pt-c">${svgBox(i===8?null:x,100)}</div>`).join('')}</div><div class="pt-m"></div>`;
+      bot.innerHTML=`<div class="pt-op">${q.opts.map((x,i)=>`<button data-o="${i}">${svgBox(x,100)}</button>`).join('')}</div>`;}
+    c.setInfo(`Задание ${k+1} из ${N}`+(c.train&&errs?` · ошибок: ${errs}`:''));}
+  function answer(ok){
+    const m=box.querySelector('.pt-m'),fx=box.querySelector(q.kind==='seq'?'.pt-s':'.pt-mx');
+    if(ok){if(c.effects.right)fxFlash(fx,'okf',300);m.textContent='';}
+    else{errs++;if(c.effects.error)fxFlash(fx,'badf',400);m.textContent=q.kind==='seq'?`Верно: ${fmtInt(q.ans)}`:'Неверно';m.className='pt-m err';lock=performance.now()+700;}
+    k++;if(ok)next();else setTimeout(()=>{if(c&&!ended)next();},700);}
+  function down(e){
+    if(!c||ended||performance.now()<lock)return;
+    const kb=e.target.closest('[data-k]'),ob=e.target.closest('[data-o]');
+    if(kb){e.preventDefault();if(c.effects.press)fxFlash(kb,'press',120);const v=kb.dataset.k;
+      if(v==='del')inp=inp.slice(0,-1);else if(v==='ok'){if(inp)answer(+inp===q.ans);return;}else if(inp.length<7)inp+=v;
+      box.querySelector('.pt-a').textContent=inp||'?';}
+    else if(ob){e.preventDefault();if(c.effects.press)fxFlash(ob,'press',120);const x=q.opts[+ob.dataset.o];answer(x.s===q.ans.s&&x.n===q.ans.n&&x.f===q.ans.f);}}
+  function onKey(e){if(!c||q?.kind!=='seq'||ended)return;
+    if(/^[0-9]$/.test(e.key)){inp=(inp+e.key).slice(0,7);box.querySelector('.pt-a').textContent=inp;e.preventDefault();}
+    else if(e.key==='Backspace'){inp=inp.slice(0,-1);box.querySelector('.pt-a').textContent=inp||'?';e.preventDefault();}
+    else if(e.key==='Enter'&&inp&&performance.now()>=lock){answer(+inp===q.ans);e.preventDefault();}}
+  function end(){if(ended)return;ended=true;const t=c.elapsed();c.finish({score:t/1000+(c.train?errs*PEN:0),timeMs:t,extra:{errors:errs,tasks:N,penalty:errs*PEN}});}
+  return{
+    id:'patterns',title:'Закономерности',section:'logic',warmup:{maxLevel:'2',min:1.5},
+    desc:'Найдите правило и продолжите ряд чисел: наберите следующее число и нажмите OK. На уровне «Матрицы» выберите фигуру, которой не хватает в таблице 3×3. Ошибка добавляет 10 секунд.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Простые ряды',hint:'+ или × на одно число'},{id:'2',name:'Средние ряды',hint:'квадраты, растущий шаг'},{id:'3',name:'Сложные ряды',hint:'чередование, два ряда в одном, Фибоначчи'},{id:'4',name:'Матрицы фигур',hint:'форма, число, заливка'}],
+    score:{unit:'с (со штрафом)',short:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка на мгновение подсвечивается'},{id:'right',name:'Подсветка верного ответа',hint:'Задание подсвечивается зелёным'},{id:'error',name:'Подсветка ошибки',hint:'Задание подсвечивается красным'}],
+    summary:r=>r.extra?`Ошибок: <b>${r.extra.errors}</b>${r.extra.penalty?` · штраф ${r.extra.penalty} с`:''}`:'',
+    _seq:seq,_matrix:matrix,_q:()=>q,
+    start(ctx){c=ctx;k=0;errs=0;lock=0;ended=false;
+      box=document.createElement('div');box.className='pt';box.innerHTML='<div class="pt-top"></div><div class="pt-bot"></div>';
+      box.addEventListener('pointerdown',down);addEventListener('keydown',onKey);ctx.root.appendChild(box);ctx.startTimer();next();},
+    stop(){if(box)box.removeEventListener('pointerdown',down);removeEventListener('keydown',onKey);box=null;c=null;}
+  };
+})());
+
+/* --- Угадай пример (Счёт; по мотивам Nerdle). Загадан верный пример, например 12+35=47.
+       Вводите свои примеры: зелёный — знак на месте, жёлтый — есть, но в другом месте, серый — нет.
+       Очки = число попыток (меньше — лучше); не угадан — «Не решено». --- */
+Registry.register((()=>{
+  const LV={1:{len:6,tries:6},2:{len:8,tries:6},3:{len:8,tries:5}};
+  const SHOW={'*':'×','/':'÷','-':'−'};
+  let c=null,box=null,cfg=null,secret='',rows=[],cur='',state={},ended=false,msgT=0;
+  // разбор и вычисление: числа без ведущих нулей, деление только нацело, справа от «=» — одно число
+  function evalSide(s){
+    const tk=s.match(/\d+|[+\-*/]/g);if(!tk||tk.join('')!==s)return null;
+    if(!/\d/.test(tk[0])||!/\d/.test(tk[tk.length-1]))return null;
+    for(let i=0;i<tk.length;i++){const isN=/\d/.test(tk[i]);if(isN===(i%2===1))return null;if(isN&&tk[i].length>1&&tk[i][0]==='0')return null;}
+    const v=[+tk[0]],o=[];
+    for(let i=1;i<tk.length;i+=2){const op=tk[i],n=+tk[i+1];
+      if(op==='*')v[v.length-1]*=n;else if(op==='/'){if(n===0||v[v.length-1]%n)return null;v[v.length-1]/=n;}else{o.push(op);v.push(n);}}
+    let r=v[0];o.forEach((op,i)=>{r=op==='+'?r+v[i+1]:r-v[i+1];});return r;}
+  function valid(s){
+    const p=s.split('=');if(p.length!==2||!p[0]||!p[1])return false;
+    if(!/^\d+$/.test(p[1])||(p[1].length>1&&p[1][0]==='0'))return false;
+    if(!/[+\-*/]/.test(p[0]))return false;
+    const l=evalSide(p[0]);return l!==null&&l===+p[1];}
+  function gen(len){
+    for(let t=0;t<50000;t++){
+      const ops=pick([1,1,2]),n=[rndI(1,99),rndI(1,99),rndI(1,20)],op=[pick(['+','-','*','/']),pick(['+','-','*'])];
+      let left=String(n[0])+op[0]+n[1];if(ops===2)left+=op[1]+n[2];
+      const r=evalSide(left);if(r===null||r<0)continue;
+      const s=left+'='+r;if(s.length===len&&valid(s))return s;}
+    return len===6?'4*7=28':'12+35=47';}
+  function colorize(g){
+    const res=Array(g.length).fill('no'),left={};
+    for(let i=0;i<g.length;i++){if(g[i]===secret[i])res[i]='ok';else left[secret[i]]=(left[secret[i]]||0)+1;}
+    for(let i=0;i<g.length;i++)if(res[i]!=='ok'&&left[g[i]]){res[i]='in';left[g[i]]--;}
+    return res;}
+  const rank={no:1,in:2,ok:3};
+  function draw(){
+    const g=box.querySelector('.nd-g');let h='';
+    for(let r=0;r<cfg.tries;r++){const row=rows[r],txt=row?row.g:(r===rows.length?cur:'');
+      for(let i=0;i<cfg.len;i++){const ch=txt[i]||'';h+=`<div class="nd-c ${row?row.c[i]:''}${!row&&r===rows.length&&i===cur.length?' at':''}">${SHOW[ch]||ch}</div>`;}}
+    g.innerHTML=h;
+    box.querySelectorAll('.nd-k [data-k]').forEach(b=>{const k=b.dataset.k;b.className=(b.className.replace(/\b(ok|in|no)\b/g,'').trim()+' '+(state[k]||'')).trim();});}
+  function say(t){const m=box.querySelector('.nd-m');m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{if(box)m.textContent='';},1800);}
+  function submit(){
+    if(cur.length!==cfg.len){say(`Нужно ${cfg.len} знаков`);return;}
+    if(!valid(cur)){say('Пример неверный — проверьте равенство');return;}
+    const col=colorize(cur);rows.push({g:cur,c:col});
+    [...cur].forEach((ch,i)=>{if(!state[ch]||rank[col[i]]>rank[state[ch]])state[ch]=col[i];});
+    const won=cur===secret;cur='';draw();info();
+    if(won)end(true);else if(rows.length>=cfg.tries)end(false);}
+  function key(k){
+    if(!c||ended)return;
+    if(k==='del')cur=cur.slice(0,-1);else if(k==='enter'){submit();return;}else if(cur.length<cfg.len)cur+=k;
+    draw();}
+  function down(e){const b=e.target.closest('.nd-k [data-k]');if(!b||!c)return;e.preventDefault();if(c.effects.press)fxFlash(b,'press',120);key(b.dataset.k);}
+  function onKey(e){if(!c)return;const k=e.key;
+    if(/^[0-9+\-*/=]$/.test(k)){key(k);e.preventDefault();}else if(k==='x'||k==='х'){key('*');e.preventDefault();}
+    else if(k==='Backspace'){key('del');e.preventDefault();}else if(k==='Enter'){key('enter');e.preventDefault();}}
+  function info(){c.setInfo(`Попытка ${Math.min(rows.length+1,cfg.tries)} из ${cfg.tries} · ${cfg.len} знаков`);}
+  function end(won){if(ended)return;ended=true;
+    const shown=[...secret].map(ch=>SHOW[ch]||ch).join('');
+    if(won)c.finish({score:rows.length,extra:{tries:rows.length,secret:shown}});
+    else c.finish({score:null,extra:{lost:true,lostText:`Загадан пример: ${shown}`,tries:rows.length,secret:shown}});}
+  return{
+    id:'nerdle',title:'Угадай пример',section:'count',warmup:false,
+    desc:'Загадан верный пример вида 12+35=47. Вводите свои верные примеры той же длины. После каждой попытки: зелёный — знак на своём месте, жёлтый — такой знак есть, но в другом месте, серый — такого знака нет.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Мини',hint:'6 знаков, 6 попыток'},{id:'2',name:'Классика',hint:'8 знаков, 6 попыток'},{id:'3',name:'Сложный',hint:'8 знаков, 5 попыток'}],
+    score:{unit:'попыток',short:'поп.',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая клавиша на мгновение подсвечивается'}],
+    summary:r=>r.extra&&!r.extra.lost?`Загадано: <b>${esc(r.extra.secret)}</b>`:'',
+    _valid:valid,_gen:gen,_secret:()=>secret,
+    start(ctx){c=ctx;cfg=LV[ctx.level.id]||LV[2];secret=gen(cfg.len);rows=[];cur='';state={};ended=false;
+      box=document.createElement('div');box.className='nd';
+      box.innerHTML=`<div class="nd-top"><div class="nd-g" style="grid-template-columns:repeat(${cfg.len},1fr)"></div><div class="nd-m"></div></div>
+        <div class="nd-k"><div class="r">${'1234567890'.split('').map(d=>`<button data-k="${d}">${d}</button>`).join('')}</div>
+        <div class="r">${['+','-','*','/','='].map(o=>`<button data-k="${o}">${SHOW[o]||o}</button>`).join('')}<button data-k="del" class="w">⌫</button><button data-k="enter" class="w ent">Ввод</button></div></div>`;
+      box.addEventListener('pointerdown',down);addEventListener('keydown',onKey);ctx.root.appendChild(box);
+      const g=box.querySelector('.nd-g'),W=Math.min(ctx.root.clientWidth-16,cfg.len*52);g.style.width=W+'px';
+      draw();info();ctx.startTimer();},
+    stop(){clearTimeout(msgT);if(box)box.removeEventListener('pointerdown',down);removeEventListener('keydown',onKey);box=null;c=null;}
+  };
+})());
+
+/* --- Быки и коровы (Логика). Загадано число из разных цифр. Бык — цифра на своём месте,
+       корова — цифра есть, но в другом месте. Очки = число попыток (меньше — лучше). --- */
+Registry.register((()=>{
+  const LV={1:3,2:4,3:5};
+  let c=null,box=null,n=4,secret='',hist=[],cur='',ended=false,msgT=0;
+  function score(g){let b=0,k=0;for(let i=0;i<n;i++){if(g[i]===secret[i])b++;else if(secret.includes(g[i]))k++;}return{b,k};}
+  function draw(){
+    box.querySelector('.bc-cur').innerHTML=[...Array(n)].map((_,i)=>`<span class="${i===cur.length?'at':''}">${cur[i]||''}</span>`).join('');
+    box.querySelector('.bc-h').innerHTML=hist.slice().reverse().map((h,i)=>`<div class="bc-r"><span class="no">${hist.length-i}.</span><b>${h.g}</b><span class="bk">${h.b} б</span><span class="kw">${h.k} к</span></div>`).join('')||'<div class="muted small" style="text-align:center;padding:12px">Введите число из разных цифр</div>';
+    box.querySelectorAll('.bc-k [data-k]').forEach(b=>{const d=b.dataset.k;if(/\d/.test(d))b.classList.toggle('used',cur.includes(d));});}
+  function say(t){const m=box.querySelector('.bc-m');m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{if(box)m.textContent='';},1800);}
+  function key(k){
+    if(!c||ended)return;
+    if(k==='del')cur=cur.slice(0,-1);
+    else if(k==='enter'){if(cur.length<n){say(`Нужно ${n} цифры`);return;}
+      const s=score(cur);hist.push({g:cur,b:s.b,k:s.k});cur='';c.setInfo(`Попыток: ${hist.length}`);draw();
+      if(s.b===n)end();return;}
+    else{if(cur.length>=n)return;if(cur.includes(k)){say('Цифры не должны повторяться');return;}cur+=k;}
+    draw();}
+  function down(e){const b=e.target.closest('.bc-k [data-k]');if(!b||!c)return;e.preventDefault();if(c.effects.press)fxFlash(b,'press',120);key(b.dataset.k);}
+  function onKey(e){if(!c)return;if(/^[0-9]$/.test(e.key)){key(e.key);e.preventDefault();}else if(e.key==='Backspace'){key('del');e.preventDefault();}else if(e.key==='Enter'){key('enter');e.preventDefault();}}
+  function end(){if(ended)return;ended=true;c.finish({score:hist.length,extra:{tries:hist.length,digits:n,secret}});}
+  return{
+    id:'bulls',title:'Быки и коровы',section:'logic',warmup:{maxLevel:'1',min:1.5},
+    desc:'Загадано число из разных цифр (может начинаться с нуля). Вводите свои варианты. «Бык» — цифра стоит на своём месте, «корова» — такая цифра есть, но в другом месте. Угадайте за наименьшее число попыток.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'3 цифры',hint:'для разгона'},{id:'2',name:'4 цифры',hint:'классика'},{id:'3',name:'5 цифр',hint:'сложно'}],
+    score:{unit:'попыток',short:'поп.',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая клавиша на мгновение подсвечивается'}],
+    summary:r=>r.extra?`Загадано: <b>${esc(r.extra.secret)}</b>`:'',
+    _secret:()=>secret,
+    start(ctx){c=ctx;n=LV[ctx.level.id]||4;secret=shuffleA('0123456789'.split('')).slice(0,n).join('');hist=[];cur='';ended=false;
+      box=document.createElement('div');box.className='bc';
+      box.innerHTML=`<div class="bc-h"></div><div class="bc-in"><div class="bc-cur"></div><div class="bc-m"></div></div>
+        <div class="bc-k">${'1234567890'.split('').map(d=>`<button data-k="${d}">${d}</button>`).join('')}<button data-k="del" class="fn">⌫</button><button data-k="enter" class="fn ent">Проверить</button></div>`;
+      box.addEventListener('pointerdown',down);addEventListener('keydown',onKey);ctx.root.appendChild(box);
+      c.setInfo('Попыток: 0');draw();ctx.startTimer();},
+    stop(){clearTimeout(msgT);if(box)box.removeEventListener('pointerdown',down);removeEventListener('keydown',onKey);box=null;c=null;}
   };
 })());
 
