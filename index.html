@@ -70,7 +70,15 @@ h2{font-size:21px;margin:6px 4px 12px}
 main.run{display:flex;flex-direction:column;padding:6px 6px calc(6px + env(safe-area-inset-bottom));height:calc(100vh - 58px - env(safe-area-inset-top));height:calc(100dvh - 58px - env(safe-area-inset-top))}
 main.run .strip{min-height:44px;padding:6px 12px;margin-bottom:6px;font-size:17px;flex:none}
 main.run .exroot{flex:1;height:auto;min-height:0;margin-bottom:6px}
-main.run #exStop{min-height:48px;margin:0;flex:none}
+main.run .strip .tm{margin-left:auto}
+.pbtn{flex:none;width:44px;height:40px;margin:-4px -6px -4px 8px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);background:#eef2f7}
+.pbtn:active{background:#dfe5ee}
+.pbtn svg{width:22px;height:22px;fill:currentColor}
+/* окно паузы: закрывает поле игры целиком */
+.po{position:absolute;inset:0;z-index:20;background:var(--card);display:flex;align-items:center;justify-content:center;padding:16px}
+.po-in{width:100%;max-width:360px;text-align:center}
+.po-in h3{font-size:26px;margin:0 0 4px}
+.po-in .big{margin-top:10px}
 /* таблица Шульте */
 .exroot.center{display:flex;align-items:center;justify-content:center}
 .sch{display:grid;gap:4px}
@@ -248,6 +256,17 @@ svg.chart{width:100%;height:auto;display:block}
 .bc-k .used{color:#b8c2d1}
 .bc-k .fn{font-size:17px}.bc-k .ent{grid-column:span 4;background:var(--accent);color:#fff}
 .bc-k button.press{outline:3px solid var(--accent)}
+/* адаптивная сложность */
+.card.adapt{border-color:var(--accent);background:#eaf2ff;font-size:15px}
+.adapt-b{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
+.adapt-b .big{margin:0;min-height:50px;font-size:16px}
+/* лучшее время дня */
+.tod{display:flex;align-items:center;gap:8px;margin:6px 0}
+.tod .tn{width:58px;font-size:15px}.tod .tv{width:52px;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.tod .tb{flex:1;height:14px;background:#eef2f7;border-radius:7px;position:relative;overflow:hidden}
+.tod .tb::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#b8c2d1}
+.tod .tb i{position:absolute;top:0;bottom:0}.tod .pos{background:#1a8a4a}.tod .neg{background:#d93a3a}
+.tag.new{background:#e2f4e8;color:#1a6b3a}
 /* итог */
 .res{text-align:center;padding:22px 14px}
 .res .sc{font-size:46px;font-weight:700;color:var(--accent)}
@@ -292,7 +311,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.21',APP_DATE='29.11.2026';
+const APP_VERSION='0.22',APP_DATE='05.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -367,22 +386,49 @@ const Store=(()=>{
     let n=+d.schema||1;
     while(n<SCHEMA){if(!MIGRATIONS[n])throw new Error('нет перехода со схемы '+n);d=MIGRATIONS[n](d);n++;d.schema=n;}
     return d;}
-  function load(){
-    let raw=null;try{raw=localStorage.getItem(KEY);}catch(e){}
-    if(!raw){data=fresh();return;}
-    let d;try{d=JSON.parse(raw);}catch(e){
+  /* Данные хранятся в IndexedDB (база «razminka»): у неё лимит — доля свободного места на диске,
+     а localStorage на mrtekhnik.github.io всего ~5 МБ на все приложения сразу.
+     Данные из localStorage (версии до 0.22) при первом запуске переносятся сюда автоматически.
+     Если IndexedDB недоступна — запасной вариант localStorage, как раньше. */
+  const DBN='razminka',OS='kv';let db=null,backend='ls',pending=Promise.resolve();
+  function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open(DBN,1);
+    r.onupgradeneeded=()=>r.result.createObjectStore(OS);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));}catch(e){rej(e);}});}
+  function idbGet(k){return new Promise((res,rej)=>{const q=db.transaction(OS,'readonly').objectStore(OS).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+  function idbPut(k,v){return new Promise((res,rej)=>{const tx=db.transaction(OS,'readwrite');tx.objectStore(OS).put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);});}
+  // разбор сохранённого текста; bak — куда положить копию повреждённых данных
+  async function parse(raw,bak){
+    let d;try{d=JSON.parse(raw);if(!d||typeof d!=='object')throw 0;}catch(e){
       // повреждённые данные не затираем: сохраняем копию и начинаем заново
-      try{localStorage.setItem(BAK,raw);}catch(_){}data=fresh();save();setTimeout(()=>toast('Данные повреждены, копия сохранена. Статистика начата заново',5000),500);return;}
+      try{await bak(raw);}catch(_){}data=fresh();setTimeout(()=>toast('Данные повреждены, копия сохранена. Статистика начата заново',5000),500);return 'bad';}
     if((+d.schema||1)>SCHEMA){
       // данные от более новой версии — не трогаем, работаем только на чтение
-      readOnly=true;data=normalize(d);setTimeout(()=>toast('Данные созданы более новой версией приложения. Обновите приложение — запись отключена',6000),500);return;}
-    if((+d.schema||1)<SCHEMA){try{localStorage.setItem(BAK,raw);}catch(_){}d=migrate(d);}
-    data=normalize(d);data.schema=SCHEMA;}
+      readOnly=true;data=normalize(d);setTimeout(()=>toast('Данные созданы более новой версией приложения. Обновите приложение — запись отключена',6000),500);return 'ro';}
+    if((+d.schema||1)<SCHEMA){try{await bak(raw);}catch(_){}d=migrate(d);}
+    data=normalize(d);data.schema=SCHEMA;return 'ok';}
+  const lsBak=raw=>localStorage.setItem(BAK,raw);
+  async function load(){
+    let raw=null;try{raw=localStorage.getItem(KEY);}catch(e){}
+    try{if(!('indexedDB' in self))throw 0;db=await idbOpen();backend='idb';}catch(e){db=null;backend='ls';}
+    if(backend==='idb'){
+      if(raw!==null){                      // перенос из localStorage
+        const r=await parse(raw,lsBak);
+        if(r==='ro')return;                // чужую (более новую) схему не трогаем
+        try{await idbPut('data',JSON.stringify(data));if(await idbGet('data'))localStorage.removeItem(KEY);}catch(e){backend='ls';}
+        return;}
+      let v=null;try{v=await idbGet('data');}catch(e){}
+      if(v==null){data=fresh();return;}
+      await parse(v,raw2=>idbPut('bak',raw2));return;}
+    if(raw===null){data=fresh();return;}
+    const r=await parse(raw,lsBak);if(r==='bad')save();}
   function save(){
     if(readOnly)return false;
-    try{localStorage.setItem(KEY,JSON.stringify(data));return true;}
+    const txt=JSON.stringify(data);
+    if(backend==='idb'&&db){pending=pending.then(()=>idbPut('data',txt)).catch(e=>{console.error(e);toast('Не удалось сохранить данные',4000);});return true;}
+    try{localStorage.setItem(KEY,txt);return true;}
     catch(e){toast('Не удалось сохранить данные (нет места?)',4000);return false;}}
-  return{SCHEMA,migrate,normalize,load,save,get data(){return data;},get readOnly(){return readOnly;},
+  const flush=()=>pending;
+  const info=()=>({backend,size:data?JSON.stringify(data).length:0});
+  return{SCHEMA,migrate,normalize,load,save,flush,info,get data(){return data;},get readOnly(){return readOnly;},
     setData(d){data=normalize(d);data.schema=SCHEMA;return save();},
     settings(){return data.settings;}};
 })();
@@ -401,6 +447,8 @@ const Store=(()=>{
                  [{id,name,type:'choice',choices:[{v:3,l:'3'},…],def:3}]; значения — в ctx.options.<id>
      save()    — (необязательно) состояние партии для автосохранения; при «Продолжить» оно приходит в ctx.resume
      levelLabel— (необязательно) подпись вместо «Уровень сложности»
+     pause()/resume() — (обязательно для игр со своими таймерами: ритм, показ, исчезающие цели)
+                 остановить таймеры / начать текущий шаг заново; время ядро останавливает само
      ownTimer  — (необязательно) true: упражнение само показывает время, общий секундомер скрыт
      start(ctx)— запуск; ctx: root, mode, level, train, setInfo(), startTimer(), elapsed(), finish({score,timeMs,extra})
      stop()    — остановка (убрать таймеры и обработчики)
@@ -568,7 +616,9 @@ Registry.register((()=>{
       box=document.createElement('div');box.id='rtBox';
       box.addEventListener('pointerdown',down);
       ctx.root.appendChild(box);ctx.startTimer();next();},
-    stop(){clearTimeout(timer);cancelAnimationFrame(raf);if(box)box.removeEventListener('pointerdown',down);box=null;c=null;state='';}
+    stop(){clearTimeout(timer);cancelAnimationFrame(raf);if(box)box.removeEventListener('pointerdown',down);box=null;c=null;state='';},
+    pause(){clearTimeout(timer);cancelAnimationFrame(raf);state='pause';},
+    resume(){if(c)next();}
   };
 })());
 
@@ -1025,6 +1075,8 @@ Registry.register((()=>{
       if(!ctx.train)box.querySelector('#sqDone').onclick=()=>end();
       ctx.startTimer();grow();},
     stop(){clear();if(box)box.removeEventListener('pointerdown',down);box=null;c=null;state='';},
+    pause(){clear();state='';if(box){box.classList.remove('showing');cells().forEach(x=>x.classList.remove('lit'));}},
+    resume(){if(c&&!ended&&seq.length)later(play,300);},
     _seq:()=>seq.slice()
   };
 })());
@@ -1101,6 +1153,14 @@ Registry.register((()=>{
       g.style.width=g.style.height=Math.max(150,side)+'px';
       ctx.startTimer();later(step,600);},
     stop(){clear();if(box)box.removeEventListener('pointerdown',down);removeEventListener('keydown',onKey);box=null;c=null;},
+    pause(){clear();if(box)box.querySelectorAll('.nb-c.lit').forEach(x=>x.classList.remove('lit'));},
+    resume(){
+      if(!c)return;
+      if(i<0){later(step,600);return;}
+      // повтор текущего шага: снова показать клетку, нажатие обнуляется
+      pressed=false;box.querySelector('.nb-btn').classList.remove('on');
+      const cells=box.querySelectorAll('.nb-c');cells[seq[i]].classList.add('lit');
+      later(()=>cells[seq[i]].classList.remove('lit'),500);later(step,cfg.ms);},
     _state:()=>({seq:seq.slice(),i,n:cfg&&cfg.n,pressed})
   };
 })());
@@ -1136,6 +1196,9 @@ Registry.register((()=>{
     if(hit.trap){traps++;if(c.effects.error)fxFlash(area,'badf',200);}else hits++;
     info();
     if(!c.train)tm.push(setTimeout(spawn,350));}
+  function begin(){
+    if(c.train){const loop=()=>{if(!c||ended||c.paused)return;spawn();tm.push(setTimeout(loop,cfg.life*0.55));};tm.push(setTimeout(loop,500));}
+    else{for(let k=0;k<cfg.max;k++)tm.push(setTimeout(spawn,400+k*300));}}
   function end(){if(ended)return;ended=true;clear();clearInterval(tick);tg.forEach(t=>clearTimeout(t.to));
     c.finish({score:Math.max(0,hits-traps),timeMs:c.train?DUR:undefined,extra:{hits,missed:miss,misclicks:mis,traps}});}
   return{
@@ -1154,10 +1217,11 @@ Registry.register((()=>{
       if(!ctx.train){const b=document.createElement('button');b.className='big alt ct-done';b.textContent='Достаточно';b.onclick=()=>end();root.appendChild(b);}
       area.addEventListener('pointerdown',down);
       ctx.startTimer();info();
-      if(ctx.train){tick=setInterval(()=>{if(!c)return;info();if(c.elapsed()>=DUR)end();},200);
-        const loop=()=>{if(!c||ended)return;spawn();tm.push(setTimeout(loop,cfg.life*0.55));};tm.push(setTimeout(loop,500));}
-      else{for(let k=0;k<cfg.max;k++)tm.push(setTimeout(spawn,400+k*300));}},
-    stop(){clear();clearInterval(tick);tg.forEach(t=>clearTimeout(t.to));if(area)area.removeEventListener('pointerdown',down);area=null;tg=[];c=null;root=null;}
+      if(ctx.train)tick=setInterval(()=>{if(!c)return;info();if(c.elapsed()>=DUR)end();},200);
+      begin();},
+    stop(){clear();clearInterval(tick);tg.forEach(t=>clearTimeout(t.to));if(area)area.removeEventListener('pointerdown',down);area=null;tg=[];c=null;root=null;},
+    pause(){clear();tg.forEach(t=>{clearTimeout(t.to);t.el.remove();});tg=[];},
+    resume(){if(c&&!ended)begin();}
   };
 })());
 
@@ -1438,7 +1502,7 @@ let running=null; // запущенное упражнение
 
 let cur={s:'home'},curD=0;
 const isHome=st=>!st||st.s==='home';
-const depthOf=st=>st.s==='run'?3:st.s==='ex'||st.s==='sstats'||st.s==='wrun'?2:isHome(st)?0:1;
+const depthOf=st=>st.s==='run'?3:st.s==='ex'||st.s==='sstats'||st.s==='records'||st.s==='wrun'?2:isHome(st)?0:1;
 const appState=(scr,d)=>({app:APP_ID,d,scr});
 // состояние записи истории → экран (понимает и записи прошлых версий)
 function fromHist(h){
@@ -1486,7 +1550,12 @@ function autosave(){
     Store.save();}catch(e){console.error(e);}}
 const savedOf=mod=>{const v=Store.settings().saved[mod.id];return v&&mod.save&&mod.levels.some(l=>l.id===v.level)&&mod.modes.includes(v.mode)?v:null;};
 function dropSaved(mod){if(Store.settings().saved[mod.id]){delete Store.settings().saved[mod.id];Store.save();}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autosave();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(running)running.pause(true);autosave();}});
+// во время паузы клавиатура не доходит до игры; Esc — пауза / продолжить (на ПК)
+addEventListener('keydown',e=>{
+  if(!running||modalClose)return;
+  if(e.key==='Escape'){e.preventDefault();running.ctx.paused?running.resume():running.pause(false);return;}
+  if(running.ctx.paused){e.stopImmediatePropagation();if(e.key==='Enter'||e.key===' '){e.preventDefault();running.resume();}}},true);
 addEventListener('pagehide',autosave);
 document.addEventListener('visibilitychange',()=>NavLog.add(document.visibilityState==='hidden'?'свернули':'вернулись'));
 function stopRunning(){
@@ -1510,6 +1579,7 @@ function show(st){
   if(st.s==='ex')return renderExIntro(st.p);
   if(st.s==='stats')return renderStats();
   if(st.s==='sstats')return renderSectionStats(st.p);
+  if(st.s==='records')return renderRecords();
   if(st.s==='warm')return renderWarm();
   return renderHome();}
 
@@ -1582,33 +1652,59 @@ function runEx(mod,mode,level,resume,opts){
   stopRunning();view.classList.add('run');
   $('#backBtn').classList.remove('hidden');
   const train=mode==='train';
+  const warm=!!(opts&&opts.warm);
   view.innerHTML=`
-    <div class="strip"><span id="exInfo"></span>${train?(mod.ownTimer?'':'<span class="tm" id="exTime">00:00.0</span>'):`<span class="tag rest">Отдых</span>`}</div>
-    <div class="exroot" id="exRoot"></div>
-    <button class="big alt" id="exStop">Завершить</button>`;
-  let t0=null,tStop=null;
+    <div class="strip"><span id="exInfo"></span>${train?(mod.ownTimer?'':'<span class="tm" id="exTime">00:00.0</span>'):`<span class="tag rest">Отдых</span>`}<button class="pbtn" id="exPause" aria-label="Пауза"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+    <div class="exroot" id="exRoot"></div>`;
+  let t0=null,tStop=null,paused=false,pauseAt=0,pausedMs=0;
   const ctx={root:$('#exRoot'),mode,level,train,effects:fxState(mod),options:optState(mod),warmup:!!(opts&&opts.warm),_dead:false,resume:resume?resume.state:null,
     setInfo:t=>{if(!ctx._dead)$('#exInfo').textContent=t;},
-    startTimer:()=>{t0=performance.now()-(resume&&resume.elapsed||0);tStop=null;},
-    elapsed:()=>t0==null?0:((tStop??performance.now())-t0),
+    startTimer:()=>{t0=performance.now()-(resume&&resume.elapsed||0);tStop=null;pausedMs=0;},
+    // время на паузе не считается
+    elapsed:()=>t0==null?0:((tStop??(paused?pauseAt:performance.now()))-t0-pausedMs),
+    get paused(){return paused;},
     finish:r=>{
-      if(ctx._dead)return;tStop=performance.now();ctx.done=true;dropSaved(mod);
+      if(ctx._dead||paused)return;tStop=performance.now();ctx.done=true;dropSaved(mod);
       const res=Object.assign({},r);if(res.timeMs==null&&t0!=null)res.timeMs=ctx.elapsed();
       stopRunning();guardClicks();
       const rec=Stats.make(mod,mode,level,res);
       const saved=Stats.add(rec);
       if(opts&&opts.onDone)return opts.onDone(mod,mode,level,rec,saved);
       showResult(mod,mode,level,rec,saved);}};
-  running={mod,ctx,tick:train?setInterval(()=>{const e=$('#exTime');if(e&&t0!=null)e.textContent=fmtTimer(ctx.elapsed());},100):0,
+  running={mod,ctx,pause:pauseGame,resume:resumeGame,tick:train?setInterval(()=>{const e=$('#exTime');if(e&&t0!=null)e.textContent=fmtTimer(ctx.elapsed());},100):0,
     saveTick:mod.save&&!(opts&&opts.warm)?setInterval(autosave,5000):0};
-  $('#exStop').onclick=async()=>{
-    if(mod.save&&running&&running.ctx===ctx){
-      const k=await choose('Завершить партию?','Незаконченную партию можно сохранить и продолжить позже.',
-        [{k:'save',l:'Сохранить и выйти',cls:'pri'},{k:'drop',l:'Удалить и выйти',cls:'dng'},{k:null,l:'Продолжить игру',cls:'cnl'}]);
-      if(!k||!running||running.ctx!==ctx)return;
-      stopRunning();if(k==='drop')dropSaved(mod);
-      await histSettled();goBack();return;}
-    stopRunning();goBack();};
+  /* Пауза: поле закрывается, время стоит. Игры со своими таймерами (ритм, показ, исчезающие цели)
+     реализуют pause()/resume() — после паузы текущий шаг начинается заново. */
+  function pauseGame(auto){
+    if(paused||ctx._dead||ctx.done)return;
+    paused=true;pauseAt=performance.now();
+    try{mod.pause&&mod.pause();}catch(e){console.error(e);}
+    const ov=document.createElement('div');ov.className='po';ov.id='pauseOv';
+    ov.innerHTML=`<div class="po-in"><h3>Пауза</h3><div class="muted small">${auto?'Приложение было свёрнуто — ':''}время остановлено</div>
+      <button class="big" id="pResume">Продолжить</button>
+      <button class="big alt" id="pRestart">Начать заново</button>
+      <button class="big alt" id="pStop">${warm?'Прервать разминку':'Завершить'}</button></div>`;
+    ctx.root.appendChild(ov);
+    $('#pResume').onclick=resumeGame;
+    $('#pRestart').onclick=async()=>{
+      if(mod.save&&!warm&&!await confirmAsk('Начать заново?','Текущая партия будет удалена.','Начать заново'))return;
+      if(!running||running.ctx!==ctx)return;
+      ctx.done=true;stopRunning();if(mod.save)dropSaved(mod);runEx(mod,mode,level,null,opts);};
+    $('#pStop').onclick=async()=>{
+      if(mod.save&&!warm){
+        const k=await choose('Завершить партию?','Незаконченную партию можно сохранить и продолжить позже.',
+          [{k:'save',l:'Сохранить и выйти',cls:'pri'},{k:'drop',l:'Удалить и выйти',cls:'dng'},{k:null,l:'Продолжить игру',cls:'cnl'}]);
+        if(!k||!running||running.ctx!==ctx)return;
+        stopRunning();if(k==='drop')dropSaved(mod);
+        await histSettled();goBack();return;}
+      ctx.done=true;stopRunning();goBack();};}
+  function resumeGame(){
+    if(!paused||ctx._dead)return;
+    pausedMs+=performance.now()-pauseAt;paused=false;
+    const ov=$('#pauseOv');if(ov)ov.remove();
+    try{mod.resume&&mod.resume();}catch(e){console.error(e);}}
+  ctx.pause=pauseGame;ctx.resumeGame=resumeGame;
+  $('#exPause').onclick=()=>pauseGame(false);
   try{mod.start(ctx);}catch(e){console.error(e);stopRunning();toast('Ошибка запуска упражнения');}
   if(resume&&running)toast('Партия продолжена');}
 
@@ -1629,10 +1725,12 @@ function showResult(mod,mode,level,rec,saved){
     if(mod.summary){const x=mod.summary(rec);if(x)body+=`<div class="small" style="margin-top:10px">${x}</div>`;}
   }else body=`<div class="sc" style="color:var(--ok)">Готово</div><div class="un">Режим «Отдых»: занятие засчитано, без очков и времени</div>`;
   view.innerHTML=`<h2>${esc(mod.title)}</h2><div class="card res">${body}${saved?'':'<div class="muted small" style="margin-top:8px">Результат не сохранён</div>'}</div>
+    ${train?adaptHtml(mod,level):''}
     <button class="big" id="againBtn">Ещё раз</button>
     <button class="big alt" id="lvlBtn">Сменить уровень или режим</button>
     <button class="big alt" id="homeBtn">К разделам</button>`;
-  $('#againBtn').onclick=()=>runEx(mod,mode,level);
+  $('#againBtn').onclick=e=>{const l=e.currentTarget.dataset.lvl;runEx(mod,mode,l?mod.levels.find(x=>x.id===l):level);};
+  adaptBind(mod,level);
   $('#lvlBtn').onclick=goBack;
   $('#homeBtn').onclick=goHome;}
 // Защита от «хвостового» клика: упражнение завершается по касанию (pointerdown), экран меняется,
@@ -1787,12 +1885,126 @@ function lineSvg(mod,series){
     <div class="small muted" style="display:flex;justify-content:space-between"><span>${fmtDate(s[0].date).slice(0,5)}</span><span>${fmtDate(s[s.length-1].date).slice(0,5)}</span></div>
     <div class="small muted" style="text-align:center">выше — лучше · зелёная точка — лучший результат</div>`;}
 
+/* =====================================================================
+   6в. АДАПТИВНАЯ СЛОЖНОСТЬ. Для каждой игры и уровня — пороги [«освоено», «тяжело»] в единицах очков.
+   3 результата подряд не хуже «освоено» → предлагаем уровень выше; 2 подряд не лучше «тяжело» → ниже.
+   Режимы (меню): «Предлагать» (по умолчанию), «Менять сама», «Выключено». В разминке не срабатывает.
+   ===================================================================== */
+const ADAPT={
+  schulte:{1:[8,20],2:[16,35],3:[28,55],4:[45,90]},
+  reaction:{1:[320,500],2:[320,500],3:[380,560]},
+  pairs:{1:[9,15],2:[12,20],3:[15,25],4:[23,38]},
+  mental:{1:[25,10],2:[15,6],3:[20,8],4:[8,3]},
+  sudoku:{1:[600,1500],2:[900,2000],3:[1200,2400],4:[1800,3600]},
+  fifteen:{1:[30,120],2:[180,600],3:[420,1200]},
+  stroop:{1:[15,35],2:[22,45],3:[32,60],4:[35,65]},
+  sequence:{1:[7,3],2:[7,3],3:[7,3],4:[8,4]},
+  nback:{1:[85,60],2:[85,60],3:[85,60],4:[85,60]},
+  catch:{1:[18,8],2:[24,10],3:[28,12],4:[20,8]},
+  estimate:{1:[20,8],2:[15,6],3:[12,5],4:[10,4]},
+  patterns:{1:[60,150],2:[90,200],3:[120,240],4:[120,240]},
+  nerdle:{1:[3,6],2:[3,6],3:[3,5]},
+  bulls:{1:[5,10],2:[7,12],3:[9,15]},
+};
+function rateRec(mod,r){
+  if(!r||r.mode!=='train')return null;
+  if(r.extra&&r.extra.lost)return 'bad';
+  const t=ADAPT[mod.id]&&ADAPT[mod.id][r.level];if(!t||r.score==null)return null;
+  const low=mod.score.better==='low';
+  if(low?r.score<=t[0]:r.score>=t[0])return 'good';
+  if(low?r.score>=t[1]:r.score<=t[1])return 'bad';
+  return 'ok';}
+const adaptMode=()=>['suggest','auto','off'].includes(Store.settings().adaptMode)?Store.settings().adaptMode:'suggest';
+// совет после результата: {dir:'up'|'down', to:уровень} или null
+function adaptAdvice(mod,level){
+  if(adaptMode()==='off'||!ADAPT[mod.id])return null;
+  const rs=Stats.all().filter(r=>r.ex===mod.id&&r.mode==='train'&&r.level===level.id).sort((a,b)=>a.date<b.date?-1:1);
+  const idx=mod.levels.findIndex(l=>l.id===level.id);
+  const decl=(Store.settings().adaptDecl||{})[mod.id+':'+level.id];
+  if(decl!=null&&rs.length<decl+3)return null;     // после «Остаться» не надоедаем: ещё 3 результата
+  const last=n=>rs.slice(-n).map(r=>rateRec(mod,r));
+  if(idx<mod.levels.length-1&&rs.length>=3&&last(3).every(x=>x==='good'))return{dir:'up',to:mod.levels[idx+1]};
+  if(idx>0&&rs.length>=2&&last(2).every(x=>x==='bad'))return{dir:'down',to:mod.levels[idx-1]};
+  return null;}
+function adaptHtml(mod,level){
+  const a=adaptAdvice(mod,level);if(!a)return '';
+  const txt=a.dir==='up'?'Уровень освоен: три хороших результата подряд.':'Пока тяжеловато: два трудных результата подряд.';
+  if(adaptMode()==='auto'){Store.settings().levels[mod.id]=a.to.id;Store.save();
+    return `<div class="card adapt" id="adaptCard">${txt} ${a.dir==='up'?'Уровень повышен':'Уровень понижен'}: <b>${esc(a.to.name)}</b>.</div>`;}
+  return `<div class="card adapt" id="adaptCard">${txt}<div class="adapt-b"><button class="big" id="adGo" data-l="${esc(a.to.id)}">${a.dir==='up'?'Перейти на':'Попробовать'} «${esc(a.to.name)}»</button><button class="big alt" id="adStay">Остаться</button></div></div>`;}
+function adaptBind(mod,level){
+  const g=$('#adGo'),st=$('#adStay');
+  if(g)g.onclick=()=>{Store.settings().levels[mod.id]=g.dataset.l;Store.save();const l=mod.levels.find(x=>x.id===g.dataset.l);
+    $('#adaptCard').innerHTML=`Уровень изменён: <b>${esc(l.name)}</b>. «Ещё раз» начнёт игру на нём.`;$('#againBtn').dataset.lvl=l.id;};
+  if(st)st.onclick=()=>{const s=Store.settings();s.adaptDecl=s.adaptDecl||{};
+    s.adaptDecl[mod.id+':'+level.id]=Stats.all().filter(r=>r.ex===mod.id&&r.mode==='train'&&r.level===level.id).length;Store.save();$('#adaptCard').remove();};}
+
+/* =====================================================================
+   6г. РЕКОРДЫ, СЕРИИ, ЛУЧШЕЕ ВРЕМЯ ДНЯ
+   ===================================================================== */
+// самая длинная серия дней подряд (по набору дней 'гггг-мм-дд')
+function longestRun(days){
+  const ds=[...days].sort();let best=0,cur=0,prev=null;
+  for(const k of ds){const d=new Date(k+'T12:00:00');
+    cur=prev&&Math.round((d-prev)/864e5)===1?cur+1:1;best=Math.max(best,cur);prev=d;}
+  return best;}
+function currentRun(days){const d=new Date();d.setHours(12,0,0,0);if(!days.has(Warmup.dayKey(d)))d.setDate(d.getDate()-1);
+  let n=0;while(days.has(Warmup.dayKey(d))){n++;d.setDate(d.getDate()-1);}return n;}
+function seriesInfo(){
+  const days=new Set(Stats.all().map(r=>localDay(r.date)));
+  const wdays=new Set((Store.data.warmups||[]).map(w=>localDay(w.date)));
+  return{cur:currentRun(days),best:longestRun(days),wcur:currentRun(wdays),wbest:longestRun(wdays)};}
+// лучший результат на каждом уровне каждой игры
+function allRecords(){
+  const out=[];
+  for(const m of Registry.all()){if(m.test)continue;
+    for(const l of m.levels){const b=Stats.best(m.id,l.id);if(b)out.push({m,l,r:b});}}
+  return out;}
+const WEEK=()=>Date.now()-7*864e5;
+/* Лучшее время дня: каждый результат сравнивается со средним по этой игре и уровню
+   (нужно ≥3 результатов), отклонение в % — «выше — лучше». Затем среднее по времени суток. */
+const DAYPARTS=[{id:'m',name:'Утро',h:[5,12]},{id:'d',name:'День',h:[12,17]},{id:'e',name:'Вечер',h:[17,22]},{id:'n',name:'Ночь',h:[22,29]}];
+function dayPart(iso){const h=new Date(iso).getHours(),hh=h<5?h+24:h;return DAYPARTS.find(p=>hh>=p.h[0]&&hh<p.h[1]);}
+function bestTimeOfDay(){
+  const groups={};
+  for(const r of Stats.all()){if(r.mode!=='train'||r.score==null||(r.extra&&r.extra.lost))continue;(groups[r.ex+'|'+r.level]=groups[r.ex+'|'+r.level]||[]).push(r);}
+  const acc={};let n=0;
+  for(const k in groups){const g=groups[k];if(g.length<3)continue;const m=Registry.get(g[0].ex);if(!m)continue;
+    const mean=g.reduce((a,r)=>a+r.score,0)/g.length;if(!mean)continue;const low=m.score.better==='low';
+    for(const r of g){const v=low?(mean/r.score-1):(r.score/mean-1);const p=dayPart(r.date).id;(acc[p]=acc[p]||[]).push(v);n++;}}
+  const parts=DAYPARTS.map(p=>{const a=acc[p.id]||[];return{...p,n:a.length,v:a.length?a.reduce((x,y)=>x+y,0)/a.length:0};});
+  const ok=parts.filter(p=>p.n>=3);
+  return{parts,enough:n>=10&&ok.length>=2,best:ok.length>=2?ok.reduce((a,b)=>b.v>a.v?b:a):null};}
+function bestTimeHtml(){
+  const b=bestTimeOfDay();
+  if(!b.enough)return '<div class="small muted">Пока мало данных: нужно хотя бы 10 результатов «Тренировки» в разное время суток (по 3 и больше в двух частях дня).</div>';
+  const mx=Math.max(0.05,...b.parts.map(p=>Math.abs(p.v)));
+  return `<div style="margin-bottom:8px">Лучше всего получается: <b>${b.best.name.toLowerCase()}</b></div>`+b.parts.map(p=>{
+    const pc=Math.round(p.v*100),w=Math.round(Math.abs(p.v)/mx*45);
+    return `<div class="tod"><span class="tn">${p.name}</span><span class="tb"><i class="${p.v>=0?'pos':'neg'}" style="width:${p.n>=3?w:0}%;${p.v>=0?'left:50%':'right:50%'}"></i></span><span class="tv">${p.n>=3?(pc>0?'+':'')+pc+'%':'—'}</span></div>`;}).join('')+
+    '<div class="small muted" style="margin-top:6px">Насколько результаты лучше (+) или хуже (−) вашего среднего по той же игре и уровню.</div>';}
+function renderRecords(){
+  const recs=allRecords(),wk=WEEK();
+  view.innerHTML=`<h2>Рекорды</h2>
+    ${recs.length?SECTIONS.map(s=>{const rs=recs.filter(x=>x.m.section===s.id);if(!rs.length)return '';
+      return `<div class="lbl">${esc(s.name)}</div><div class="card"><table class="st">${rs.map(x=>`<tr><td>${esc(x.m.title)}<div class="muted small">${esc(x.l.name)}</div></td>
+        <td style="text-align:right"><b>${fmtNum(x.r.score)}</b> <span class="small">${esc(x.m.score.short||x.m.score.unit)}</span>${new Date(x.r.date)>=wk?' <span class="tag new">новый</span>':''}<div class="muted small">${fmtDate(x.r.date)}</div></td></tr>`).join('')}</table></div>`;}).join('')
+      :'<div class="card muted">Рекордов пока нет — они появятся после занятий в режиме «Тренировка».</div>'}`;}
 function renderStats(){
+  const ser=seriesInfo(),recs=allRecords();
   const all=Stats.all(),days=new Set(all.map(r=>localDay(r.date))),week=Date.now()-7*864e5;
   const rs=Stats.recent(20);
   view.innerHTML=`<h2>Статистика</h2>
     <div class="kpis"><div><b>${all.length}</b><span>занятий</span></div><div><b>${days.size}</b><span>дней с занятиями</span></div>
       <div><b>${Stats.streak()}</b><span>дней подряд</span></div><div><b>${(Store.data.warmups||[]).length}</b><span>разминок</span></div></div>
+    <div class="lbl">Серии и рекорды</div>
+    <div class="card"><table class="st">
+      <tr><td>Дней подряд сейчас</td><td style="text-align:right"><b>${ser.cur}</b></td></tr>
+      <tr><td>Самая длинная серия</td><td style="text-align:right"><b>${ser.best}</b></td></tr>
+      <tr><td>Разминка дней подряд</td><td style="text-align:right"><b>${ser.wcur}</b> <span class="muted small">(лучшая ${ser.wbest})</span></td></tr>
+      <tr><td>Рекордов за неделю</td><td style="text-align:right"><b>${recs.filter(x=>new Date(x.r.date)>=WEEK()).length}</b> <span class="muted small">из ${recs.length}</span></td></tr></table>
+      <button class="big alt" id="recBtn" style="margin:10px 0 0">Все рекорды</button></div>
+    <div class="lbl">Лучшее время дня</div><div class="card" id="todCard">${bestTimeHtml()}</div>
     <div class="lbl">Занятия за 14 дней</div><div class="card">${barsSvg(activity(14))}</div>
     <div class="lbl">Навыки</div>
     ${SECTIONS.map(s=>{const sm=Stats.sectionSummary(s.id),w7=all.filter(r=>r.section===s.id&&new Date(r.date)>=week).length;
@@ -1805,7 +2017,8 @@ function renderStats(){
       return `<tr><td>${esc(m?m.title:r.ex)}<div class="muted small">${fmtDate(r.date)} · ${esc(lv?lv.name:'ур. '+r.level)}</div></td>
         <td style="text-align:right">${r.mode==='rest'?'<span class="tag rest">Отдых</span>':r.extra&&r.extra.lost?'<span class="small" style="color:var(--danger)">не решено</span>':`<b>${fmtNum(r.score)}</b> <span class="small">${esc(m?(m.score.short||m.score.unit):'')}</span><div class="muted small">${fmtTime(r.timeMs)}</div>`}</td></tr>`;}).join('')}</table></div>`
       :'<div class="card muted">Пока нет занятий.</div>'}`;
-  view.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>go({s:'sstats',p:b.dataset.ss}));}
+  view.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>go({s:'sstats',p:b.dataset.ss}));
+  $('#recBtn').onclick=()=>go({s:'records'});}
 
 function renderSectionStats(secId,lvSel){
   const s=secById(secId);if(!s)return renderStats();
@@ -1881,9 +2094,12 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 $('#menuBtn').onclick=async()=>{
   const m=Store.data.meta;
   const k=await choose('Меню',
-    `Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}`,
-    [{k:'st',l:'Статистика'},{k:'log',l:'Журнал переходов'},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng'},{k:'up',l:'Проверить обновления'},{k:null,l:'Закрыть',cls:'cnl'}]);
+    `Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Хранилище: ${Store.info().backend==='idb'?'IndexedDB':'localStorage'}, ${Math.max(1,Math.round(Store.info().size/1024))} КБ<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}`,
+    [{k:'st',l:'Статистика'},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()]},{k:'log',l:'Журнал переходов'},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng'},{k:'up',l:'Проверить обновления'},{k:null,l:'Закрыть',cls:'cnl'}]);
   if(k==='st'){if(cur.s!=='stats')go({s:'stats'});}
+  else if(k==='ad'){const v=await choose('Адаптивная сложность','Когда уровень освоен (3 хороших результата подряд) или даётся тяжело (2 трудных подряд):',
+      [{k:'suggest',l:'Предлагать сменить уровень'+(adaptMode()==='suggest'?' ✓':'')},{k:'auto',l:'Менять уровень самой'+(adaptMode()==='auto'?' ✓':'')},{k:'off',l:'Выключить'+(adaptMode()==='off'?' ✓':'')},{k:null,l:'Отмена',cls:'cnl'}]);
+    if(v){Store.settings().adaptMode=v;Store.save();toast('Сохранено');}}
   else if(k==='log'){const L=NavLog.list().slice(-40).reverse();
     const k2=await choose('Журнал переходов',`<div class="small" style="font-family:monospace;font-size:12px;line-height:1.35;max-height:55vh;overflow:auto" id="navLog">${L.length?L.map(x=>esc(`${x.t} ${x.ev} | d${x.d} ${x.s} | len${x.hl} act${x.act} | ${x.st}`)).join('<br>'):'пусто'}</div>`,
       [{k:'clr',l:'Очистить журнал',cls:'dng'},{k:null,l:'Закрыть',cls:'cnl'}]);
@@ -1918,7 +2134,8 @@ $('#updBtn').onclick=()=>{stopRunning();const w=swReg&&swReg.waiting;if(w)w.post
 /* =====================================================================
    ЗАПУСК
    ===================================================================== */
-Store.load();
+(async()=>{
+await Store.load();
 if(!Store.readOnly)fixNbackScores();
 // результаты тестовой заглушки этапа 0 больше не нужны
 if(!Store.readOnly&&Store.data.results.some(r=>r.ex==='stub')){Store.data.results=Store.data.results.filter(r=>r.ex!=='stub');Store.save();}
@@ -1929,6 +2146,7 @@ NavLog.add('запуск, версия '+APP_VERSION);
   else if(f.scr.s==='run'&&f.d>0){cur={s:'ex',p:f.scr.p};curD=f.d-1;show(cur);selfBack();}   // перезагрузка во время игры → к выбору уровня
   else if(f.scr.s==='wrun'&&f.d>0){cur={s:'warm'};curD=f.d-1;show(cur);selfBack();}
   else{cur=f.scr;curD=f.d;history.replaceState(appState(cur,curD),'');show(cur);}}
+})();
 </script>
 </body>
 </html>
