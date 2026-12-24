@@ -284,6 +284,20 @@ main.run .strip .tm{margin-left:auto}
 .qz-o button.bad{border-color:var(--danger);background:#fbe3e3}.qz-o button.good{border-color:var(--ok);background:#dff3e5}
 .qz-n{font-size:40px;font-weight:600;color:#1b2430}
 .qz-sw{width:56px;height:56px;border-radius:10px;border:2px solid #2b3442;display:block}
+/* Укладка фигур */
+.pk{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px;gap:6px}
+.pk-b{flex:none;display:flex;justify-content:center;padding-top:6px}
+.pk-g{display:grid;gap:2px;touch-action:manipulation}
+.pk-c{background:#eef1f5;border:1px solid #c9d0db;border-radius:4px}.pk-c.f{border-color:transparent}
+.pk-n{background:transparent}
+.pk-m{min-height:22px;text-align:center;color:var(--danger);font-size:15px}
+.pk-t{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;overflow-y:auto}
+.pk-p{width:76px;height:76px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px;touch-action:manipulation}
+.pk-p.sel{border-color:var(--accent);background:#eaf2ff}
+.pk-a{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk-a button{min-height:50px;border-radius:12px;background:#eef2f7;font-size:17px;font-weight:600;color:#3b4656;touch-action:manipulation}
+.pk-a button:disabled{color:#c2cad6}.pk-a button.press{background:#bcd3f7}
+
 
 
 
@@ -471,7 +485,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.31',APP_DATE='24.12.2026';
+const APP_VERSION='0.32',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -624,7 +638,7 @@ const SECTIONS=[
   {id:'count',name:'Счёт',color:'#1f9a8a',desc:'Устный счёт и прикидка',planned:['Счёт в уме на время','Прикидка и проценты','2048']},
   {id:'logic',name:'Логика',color:'#1f6feb',desc:'Рассуждение и выводы',planned:['Судоку','Японский кроссворд']},
   {id:'flex',name:'Гибкость мышления',color:'#b07d12',desc:'Переключение между правилами',planned:['Переключение задач']},
-  {id:'space',name:'Пространственное мышление',color:'#c2477a',desc:'Фигуры, виды, развёртки',planned:['Пятнашки','Вращение фигур','Развёртка куба','Виды и кубики','Танграм']},
+  {id:'space',name:'Пространственное мышление',color:'#c2477a',desc:'Фигуры, виды, развёртки',planned:['Пятнашки','Вращение фигур','Развёртка куба','Виды и кубики','Укладка фигур']},
   {id:'reaction',name:'Реакция',color:'#d93a3a',desc:'Быстрота отклика',planned:['Время реакции','Ловля целей']},
   {id:'rest',name:'Отдых',color:'#3a9a52',desc:'Разгрузка без спешки',planned:['Дыхание по ритму','Спокойные игры без таймера','Фоновые звуки с таймером']},
 ];
@@ -3359,6 +3373,174 @@ Registry.register(quizModule({N:8,PEN:5,
     levels:[{id:'1',name:'Лёгкий',hint:'что напротив'},{id:'2',name:'Средний',hint:'какой кубик'},{id:'3',name:'Сложный',hint:'какой кубик, похожие варианты'}]}}));
 
 /* =====================================================================
+   Итерация 7: сгибы и отверстия, укладка фигур
+   ===================================================================== */
+
+/* ---------- Сгибы и отверстия: квадратный лист 4×4 складывают пополам 1–3 раза и прокалывают.
+   Какие отверстия будут на развёрнутом листе? Сгиб: 'L' — левую половину на правую, 'R' — правую
+   на левую, 'T' — верхнюю на нижнюю, 'B' — нижнюю на верхнюю ---------- */
+const FoldGen=(()=>{
+  const N=4;
+  function region(folds){let r=[0,N,0,N];const st=[r.slice()];
+    for(const f of folds){const[x0,x1,y0,y1]=r,mx=(x0+x1)/2,my=(y0+y1)/2;
+      r=f==='L'?[mx,x1,y0,y1]:f==='R'?[x0,mx,y0,y1]:f==='T'?[x0,x1,my,y1]:[x0,x1,y0,my];st.push(r.slice());}
+    return st;}
+  // отражение клетки относительно линии сгиба i (по положению листа перед этим сгибом)
+  function refl(st,folds,i,[x,y]){const[x0,x1,y0,y1]=st[i],mx=(x0+x1)/2,my=(y0+y1)/2;
+    return folds[i]==='L'||folds[i]==='R'?[2*mx-1-x,y]:[x,2*my-1-y];}
+  function unfold(folds,holes){const st=region(folds);let S=holes.map(h=>h.slice());
+    for(let i=folds.length-1;i>=0;i--)S=S.concat(S.map(p=>refl(st,folds,i,p)));
+    const k=new Set();return S.filter(p=>{const s=p.join();if(k.has(s))return false;k.add(s);return true;}).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
+  const key=S=>S.map(p=>p.join(':')).sort().join(' ');
+  function task(lv){
+    // на сложном 3 сгиба и 1 прокол (при 2 проколах развёрнутый лист весь в дырах — неверных вариантов не придумать)
+    let nf=lv==='1'?1:lv==='2'?2:3,nh=1;
+    for(let it=0;;it++){if(it>200){nf=2;nh=lv==='3'?2:1;}
+      const folds=[];let w=N,h=N;
+      while(folds.length<nf){const v=Math.random()<.5;if(v&&w>1){folds.push(pick(['L','R']));w/=2;}else if(!v&&h>1){folds.push(pick(['T','B']));h/=2;}}
+      const st=region(folds),[x0,x1,y0,y1]=st[st.length-1],cells=[];for(let x=x0;x<x1;x++)for(let y=y0;y<y1;y++)cells.push([x,y]);
+      if(cells.length<nh)continue;
+      const holes=shuffleA(cells).slice(0,nh),right=unfold(folds,holes),opts=[right],seen=new Set([key(right)]);
+      // правдоподобные ошибки: отразить не по той оси, развернуть не до конца, сдвинуть на клетку, зеркально
+      const cands=[];
+      const alt=folds.map(f=>({L:'T',R:'B',T:'L',B:'R'})[f]);cands.push(unfold(alt,holes).filter(p=>p.every(v=>v>=0&&v<N)));
+      cands.push(unfold(folds.slice(0,-1),holes.map(p=>refl(st,folds,folds.length-1,p))));
+      cands.push(right.map(([x,y])=>[N-1-x,y]),right.map(([x,y])=>[x,N-1-y]),right.map(([x,y])=>[y,x]));
+      for(const d of[[1,0],[-1,0],[0,1],[0,-1]])cands.push(right.map(([x,y])=>[x+d[0],y+d[1]]));
+      for(const c of shuffleA(cands)){if(opts.length>=4)break;if(!c.length||c.some(p=>p.some(v=>v<0||v>=N)))continue;if(!seen.has(key(c))){seen.add(key(c));opts.push(c);}}
+      if(opts.length<4)continue;
+      const o=shuffleA(opts);return{folds,holes,opts:o,ans:o.findIndex(x=>key(x)===key(right))};}}
+  return{N,region,unfold,task,key};})();
+
+/* ---------- Укладка фигур: заполнить поле (прямоугольник или силуэт) данными фигурами из клеток.
+   Поле разрезается на случайные фигуры — так задача всегда решаема ---------- */
+const PackGen=(()=>{
+  const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+  const norm=c=>{const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);};
+  const rot=c=>norm(c.map(([x,y])=>[-y,x])),flip=c=>norm(c.map(([x,y])=>[-x,y]));
+  // силуэт: связная фигура из клеток, без дыр по краю
+  function blob(n,w,h){for(;;){const S=new Set([`${w>>1},${h>>1}`]);const L=[[w>>1,h>>1]];
+      while(L.length<n){const[x,y]=pick(L),[dx,dy]=pick(DIRS),q=[x+dx,y+dy];if(q[0]<0||q[1]<0||q[0]>=w||q[1]>=h||S.has(q.join()))continue;
+        // предпочитаем клетки с несколькими соседями — силуэт плотнее
+        const nb=DIRS.filter(([a,b])=>S.has([q[0]+a,q[1]+b].join())).length;if(nb<2&&Math.random()<.6)continue;S.add(q.join());L.push(q);}
+      return L;}}
+  function cut(cells,sizes){
+    for(let t=0;t<400;t++){
+      const left=new Set(cells.map(c=>c.join())),pieces=[];let ok=true;
+      const order=cells.slice().sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+      for(const s0 of order){if(!left.has(s0.join()))continue;
+        const want=pick(sizes),pc=[s0];left.delete(s0.join());
+        while(pc.length<want){const fr=[];for(const[x,y]of pc)for(const[a,b]of DIRS){const k=[x+a,y+b].join();if(left.has(k))fr.push([x+a,y+b]);}
+          if(!fr.length)break;const q=pick(fr);left.delete(q.join());pc.push(q);}
+        if(pc.length<Math.min(...sizes)){ok=false;break;}pieces.push(pc);}
+      if(ok)return pieces;}
+    return null;}
+  const LV={1:{w:4,h:3,sizes:[3,4],shape:'rect'},2:{w:5,h:4,sizes:[4,5],shape:'rect'},3:{w:6,h:6,n:20,sizes:[4,5],shape:'blob'}};
+  function generate(lv){
+    const L=LV[lv]||LV[1];
+    for(let it=0;;it++){
+      const cells=L.shape==='rect'?[...Array(L.w*L.h)].map((_,i)=>[i%L.w,Math.floor(i/L.w)]):blob(L.n,L.w,L.h);
+      const P=cut(cells,L.sizes);if(!P)continue;
+      // одинаковых фигур не надо — путают
+      const keys=P.map(p=>{let c=norm(p),best=null;for(let f=0;f<2;f++){for(let r=0;r<4;r++){const k=c.map(q=>q.join(':')).join(' ');if(!best||k<best)best=k;c=rot(c);}c=flip(c);}return best;});
+      if(new Set(keys).size!==keys.length&&it<300)continue;   // одинаковые фигуры путают; если никак — пусть будут
+      const pieces=P.map(p=>{let c=norm(p);for(let r=rndI(0,3);r>0;r--)c=rot(c);if(Math.random()<.4)c=flip(c);return c;});
+      const mx=Math.min(...cells.map(c=>c[0])),my=Math.min(...cells.map(c=>c[1]));
+      return{board:cells.map(([x,y])=>[x-mx,y-my]),pieces,sol:P.map(p=>p.map(([x,y])=>[x-mx,y-my]))};}}
+  return{generate,norm,rot,flip,LV};})();
+
+/* --- Сгибы и отверстия (Пространственное мышление). Лист складывают пополам (по шагам слева направо)
+       и прокалывают. Какие отверстия будут на развёрнутом листе? 8 заданий; очки = время + 5 с за ошибку. --- */
+function foldSvg(t){
+  const N=FoldGen.N,S=10,st=FoldGen.region(t.folds),G=8,W=N*S,np=t.folds.length+1,cols=np>3?2:np;let out='',k=0;
+  // шаги слева направо; больше трёх — в два ряда, чтобы картинки были крупнее
+  const panel=(r,inner)=>{const x=(k%cols)*(W+G),y=Math.floor(k/cols)*(W+G);k++;const s=`<g transform="translate(${x},${y})"><rect x="0" y="0" width="${W}" height="${W}" fill="none" stroke="#c9d0db" stroke-dasharray="2 2"/>
+    <rect x="${r[0]*S}" y="${r[2]*S}" width="${(r[1]-r[0])*S}" height="${(r[3]-r[2])*S}" fill="#fff" stroke="#2b3442" stroke-width="1.2"/>${inner}</g>`;return s;};
+  t.folds.forEach((f,i)=>{const r=st[i],mx=(r[0]+r[1])/2*S,my=(r[2]+r[3])/2*S,cx=(r[0]+r[1])/2*S,cy=(r[2]+r[3])/2*S;
+    const line=f==='L'||f==='R'?`<line x1="${mx}" y1="${r[2]*S}" x2="${mx}" y2="${r[3]*S}" stroke="#d93a3a" stroke-dasharray="2.5 2"/>`:`<line x1="${r[0]*S}" y1="${my}" x2="${r[1]*S}" y2="${my}" stroke="#d93a3a" stroke-dasharray="2.5 2"/>`;
+    const q=(r[1]-r[0])*S/4,p=(r[3]-r[2])*S/4;
+    const[a,b]=f==='L'?[[cx-q,cy],[cx+q,cy]]:f==='R'?[[cx+q,cy],[cx-q,cy]]:f==='T'?[[cx,cy-p],[cx,cy+p]]:[[cx,cy+p],[cx,cy-p]];
+    const bend=f==='L'||f==='R'?[ (a[0]+b[0])/2,cy-Math.max(6,p*1.3)]:[cx+Math.max(6,q*1.3),(a[1]+b[1])/2];
+    const ang=Math.atan2(b[1]-bend[1],b[0]-bend[0]);
+    out+=panel(r,line+`<path d="M${a[0]} ${a[1]}Q${bend[0]} ${bend[1]} ${b[0]} ${b[1]}" fill="none" stroke="#1f6feb" stroke-width="1.4"/><path d="M${b[0]} ${b[1]}L${b[0]-4*Math.cos(ang-.5)} ${b[1]-4*Math.sin(ang-.5)}L${b[0]-4*Math.cos(ang+.5)} ${b[1]-4*Math.sin(ang+.5)}Z" fill="#1f6feb"/>`);});
+  const last=st[st.length-1];
+  out+=panel(last,t.holes.map(([hx,hy])=>`<circle cx="${hx*S+S/2}" cy="${hy*S+S/2}" r="2.6" fill="#1b2430"/>`).join(''));
+  const rows=Math.ceil(np/cols);
+  return svgWrap(out,[0,0,cols*(W+G)-G,rows*(W+G)-G],3);}
+function sheetSvg(holes){const N=FoldGen.N,S=10;
+  return svgWrap(`<rect x="0" y="0" width="${N*S}" height="${N*S}" fill="#fff" stroke="#2b3442" stroke-width="1.2"/>`+[1,2,3].map(k=>`<path d="M${k*S} 0V${N*S}M0 ${k*S}H${N*S}" stroke="#eef1f5" stroke-width=".6"/>`).join('')+holes.map(([x,y])=>`<circle cx="${x*S+S/2}" cy="${y*S+S/2}" r="2.6" fill="#1b2430"/>`).join(''),[0,0,N*S,N*S],3);}
+Registry.register(quizModule({N:8,PEN:5,
+  gen:lv=>FoldGen.task(lv),
+  render:t=>({title:'Лист сложили и прокололи. Какие отверстия будут на развёрнутом листе?',q:foldSvg(t),opts:t.opts.map(sheetSvg)}),
+  mod:{id:'folding',title:'Сгибы и отверстия',section:'space',warmup:{maxLevel:'1',min:1.5},
+    desc:'Квадратный лист складывают пополам по красной линии (синяя стрелка — какая половина ложится сверху), затем прокалывают. Выберите, как будет выглядеть лист, если его развернуть. 8 заданий, ошибка — +5 секунд.',
+    levels:[{id:'1',name:'Лёгкий',hint:'1 сгиб'},{id:'2',name:'Средний',hint:'2 сгиба'},{id:'3',name:'Сложный',hint:'3 сгиба'}]}}));
+
+/* --- Укладка фигур (Пространственное мышление). Заполните поле всеми фигурами без пропусков.
+       Нажмите фигуру внизу, при нужде поверните или отразите её, затем нажмите клетку поля.
+       Нажатие на уложенную фигуру возвращает её. Уровень 3 — силуэт, как в танграме.
+       Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  const COL=['#e3893b','#1f6feb','#3a9a52','#c2477a','#8a5cd6','#1f9a8a','#d4a106'];
+  let c=null,root=null,box=null,G=null,cur=[],sel=-1,onRes=null,msgT=0,W=0,H=0;
+  const inBoard=new Set(),placed=()=>cur.filter(p=>p.at).length;
+  const cellsOf=p=>p.c.map(([x,y])=>[x+p.at[0],y+p.at[1]]);
+  function owner(){const m=new Map();cur.forEach((p,i)=>{if(p.at)cellsOf(p).forEach(q=>m.set(q.join(),i));});return m;}
+  function info(){c.setInfo(`Уложено: ${placed()} из ${cur.length}`);}
+  function say(t){const m=box.querySelector('.pk-m');m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{if(box)m.textContent='';},1500);}
+  const mini=(cells,col)=>{const w=Math.max(...cells.map(p=>p[0]))+1,h=Math.max(...cells.map(p=>p[1]))+1;
+    return svgWrap(cells.map(([x,y])=>`<rect x="${x*10}" y="${y*10}" width="10" height="10" fill="${col}" stroke="#fff" stroke-width="1"/>`).join(''),[0,0,w*10,h*10],1);};
+  function draw(){
+    const own=owner();let h='';
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y,o=own.get(k);
+      h+=inBoard.has(k)?`<div class="pk-c${o!=null?' f':''}" data-x="${x}" data-y="${y}"${o!=null?` style="background:${COL[o%COL.length]}"`:''}></div>`:'<div class="pk-n"></div>';}
+    box.querySelector('.pk-g').innerHTML=h;
+    box.querySelector('.pk-t').innerHTML=cur.map((p,i)=>p.at?'':`<button class="pk-p${i===sel?' sel':''}" data-p="${i}">${mini(p.c,COL[i%COL.length])}</button>`).join('');
+    box.querySelectorAll('[data-a]').forEach(b=>b.disabled=sel<0);}
+  function place(x,y){
+    const p=cur[sel],own=owner();
+    for(const[ax,ay]of p.c){const at=[x-ax,y-ay],cs=p.c.map(([a,b])=>[a+at[0],b+at[1]]);
+      if(cs.every(q=>inBoard.has(q.join())&&!own.has(q.join()))){p.at=at;sel=cur.findIndex(q=>!q.at);return true;}}
+    return false;}
+  function win(){if(placed()===cur.length){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{pieces:cur.length,cells:inBoard.size}});}}
+  function down(e){if(!c)return;
+    const a=e.target.closest('[data-a]'),pb=e.target.closest('.pk-p'),cell=e.target.closest('.pk-c');
+    if(a){e.preventDefault();if(sel<0)return;const p=cur[sel];p.c=a.dataset.a==='r'?PackGen.rot(p.c):PackGen.flip(p.c);if(c.effects.press)fxFlash(a,'press',120);draw();return;}
+    if(pb){e.preventDefault();const i=+pb.dataset.p;sel=sel===i?-1:i;draw();return;}
+    if(cell){e.preventDefault();const x=+cell.dataset.x,y=+cell.dataset.y,o=owner().get(x+','+y);
+      if(o!=null){cur[o].at=null;sel=o;draw();info();return;}   // нажали уложенную — вернуть её
+      if(sel<0){say('Сначала выберите фигуру внизу');return;}
+      if(place(x,y)){draw();info();win();}else say('Сюда не помещается');}}
+  function layout(){if(!box)return;const g=box.querySelector('.pk-g'),avW=root.clientWidth-16,avH=root.clientHeight*0.5;
+    const s=Math.max(26,Math.min(64,Math.floor(Math.min(avW/W,avH/H))));g.style.gridTemplateColumns=`repeat(${W},${s}px)`;g.style.gridAutoRows=s+'px';}
+  return{
+    id:'packing',title:'Укладка фигур',section:'space',warmup:{maxLevel:'1',min:1.5},
+    desc:'Заполните поле всеми фигурами без пропусков. Нажмите фигуру внизу, при нужде поверните (↻) или отразите (⇋) её, затем нажмите клетку поля — фигура ляжет туда. Нажатие на уложенную фигуру возвращает её.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'прямоугольник 4×3'},{id:'2',name:'Средний',hint:'прямоугольник 5×4'},{id:'3',name:'Силуэт',hint:'фигура как в танграме, 20 клеток'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка на мгновение подсвечивается'}],
+    summary:r=>r.extra?`Фигур: <b>${r.extra.pieces}</b> · клеток: ${r.extra.cells}`:'',
+    progress:()=>c?`Уложено фигур: <b>${placed()}</b> из ${cur.length}`:'',
+    save:()=>c&&G?{G,cur:cur.map(p=>({c:p.c,at:p.at})),sel}:null,
+    _st:()=>({G,cur}),
+    start(ctx){
+      c=ctx;root=ctx.root;sel=0;
+      const R=ctx.resume,okC=a=>Array.isArray(a)&&a.length&&a.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isInteger));
+      if(R&&R.G&&okC(R.G.board)&&Array.isArray(R.cur)&&R.cur.every(p=>p&&okC(p.c)&&(p.at===null||(Array.isArray(p.at)&&p.at.length===2)))){G=R.G;cur=R.cur.map(p=>({c:p.c,at:p.at}));sel=Number.isInteger(R.sel)?R.sel:-1;}
+      else{G=PackGen.generate(ctx.level.id);cur=G.pieces.map(p=>({c:p,at:null}));}
+      inBoard.clear();G.board.forEach(q=>inBoard.add(q.join()));
+      W=Math.max(...G.board.map(q=>q[0]))+1;H=Math.max(...G.board.map(q=>q[1]))+1;
+      box=document.createElement('div');box.className='pk';
+      box.innerHTML=`<div class="pk-b"><div class="pk-g"></div></div><div class="pk-m"></div><div class="pk-t"></div>
+        <div class="pk-a"><button data-a="r">↻ Повернуть</button><button data-a="f">⇋ Отразить</button></div>`;
+      root.appendChild(box);box.addEventListener('pointerdown',down);
+      draw();info();layout();onRes=layout;addEventListener('resize',onRes);ctx.startTimer();},
+    stop(){clearTimeout(msgT);if(box)box.removeEventListener('pointerdown',down);if(onRes)removeEventListener('resize',onRes);box=null;c=null;root=null;onRes=null;}
+  };
+})());
+
+/* =====================================================================
    6. ИНТЕРФЕЙС: экраны и переходы (кнопка «Назад» телефона работает как стрелка в шапке)
    ===================================================================== */
 const view=$('#view');
@@ -3817,6 +3999,8 @@ const ADAPT={
   views:{1:[35,90],2:[50,120],3:[70,160]},
   rotate:{1:[30,80],2:[45,110],3:[70,160]},
   cubenet:{1:[40,100],2:[60,150],3:[80,200]},
+  folding:{1:[35,90],2:[50,120],3:[70,160]},
+  packing:{1:[20,60],2:[40,120],3:[60,180]},
 };
 function rateRec(mod,r){
   if(!r||r.mode!=='train')return null;
