@@ -243,6 +243,35 @@ main.run .strip .tm{margin-left:auto}
 .mz-st{fill:#bfe8cc}.mz-ex{fill:#f6c9c9}
 .mz-p{fill:none;stroke:#6aa6ea;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .mz-h{fill:var(--accent)}
+.copy{margin-top:8px;font-size:13px;color:var(--muted)}
+/* Трубы */
+.pp{display:block;touch-action:manipulation}
+.pp-bg{fill:#fff;stroke:#e3e8ef;stroke-width:.3}
+.pp-l{stroke:#5a6478;stroke-width:2.2;stroke-linecap:round;fill:none}
+.pp-t.on .pp-l{stroke:#2f7fe0}
+.pp-s{fill:#2f7fe0}.pp-e{fill:#fff;stroke:#5a6478;stroke-width:1}.pp-t.on .pp-e{stroke:#2f7fe0}
+.pp-t.press .pp-bg{fill:#e3eefc}
+/* Лазер */
+.lz{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;gap:10px}
+.lz-g{display:block;touch-action:manipulation}
+.lz-bg{fill:#fff;stroke:#34405a;stroke-width:.6}.lz-gr{stroke:#e3e8ef;stroke-width:.3}
+.lz-mb{fill:#f4f6f9}.lz-ml{stroke:#34405a;stroke-width:1.4;stroke-linecap:round}
+.lz-m.press .lz-mb{fill:#cfe0fb}
+.lz-st{font-size:7px;text-anchor:middle;fill:#d4a106}
+.lz-src{fill:var(--danger)}.lz-goal{fill:#fff;stroke:var(--danger);stroke-width:.9}.lz-goal2{fill:var(--danger)}
+.lz-beam{fill:none;stroke:var(--danger);stroke-width:1;stroke-linejoin:round;opacity:.85}
+.lz-show{min-height:50px;padding:0 22px;border-radius:12px;background:#eef2f7;font-size:17px;font-weight:600;color:#3b4656;width:100%;max-width:360px}
+/* Сокобан */
+.sb{position:absolute;inset:0;display:flex;flex-direction:column;padding:6px}
+.sb-w{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.sb-g{display:grid;grid-auto-rows:1fr;touch-action:none}
+.sb-x{background:#f1efe9;position:relative}
+.sb-x.w{background:#5a6478}
+.sb-x.g::before{content:'';position:absolute;inset:34%;border-radius:50%;background:#e0a33a}
+.sb-x.b::after{content:'';position:absolute;inset:9%;border-radius:4px;background:#b07a3a;border:2px solid #7a5022}
+.sb-x.b.ok::after{background:#3a9a52;border-color:#24703a}
+.sb-x.p::after{content:'';position:absolute;inset:16%;border-radius:50%;background:var(--accent)}
+
 
 .sw-h.okf{background:#d8f0df}.sw-h.badf{background:#f6d4d4}.lg-t.badf{background:#f6d4d4}
 
@@ -428,7 +457,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.29',APP_DATE='24.12.2026';
+const APP_VERSION='0.30',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -2792,6 +2821,310 @@ Registry.register((()=>{
 })());
 
 /* =====================================================================
+   Генераторы итерации 5: трубы, лазер, сокобан
+   ===================================================================== */
+
+/* ---------- Трубы: дерево труб по всему полю от источника в центре; каждую плитку повернули случайно.
+   Стороны клетки — биты: 1 верх, 2 право, 4 низ, 8 лево. Поворот по часовой: верх→право→низ→лево ---------- */
+const PipeGen=(()=>{
+  const DIR=[[-1,0,1,4],[0,1,2,8],[1,0,4,1],[0,-1,8,2]];
+  const rot=(m,k)=>{k=((k%4)+4)%4;for(let i=0;i<k;i++)m=((m<<1)|(m>>3))&15;return m;};
+  function generate(n){
+    const conn=new Array(n*n).fill(0),src=Math.floor(n/2)*n+Math.floor(n/2),inT=new Array(n*n).fill(false);
+    inT[src]=true;const front=[src];
+    // случайное дерево (алгоритм Прима): ветвистое, без длинных одиночных коридоров
+    while(front.length){
+      const fi=Math.floor(Math.random()*front.length),x=front[fi],r=Math.floor(x/n),c=x%n;
+      const nb=DIR.filter(([dr,dc])=>{const a=r+dr,b=c+dc;return a>=0&&b>=0&&a<n&&b<n&&!inT[a*n+b];});
+      // не больше трёх выходов у клетки — крестов почти нет
+      let deg=0;for(let k=0;k<4;k++)if(conn[x]&(1<<k))deg++;
+      if(!nb.length||deg>=3){front.splice(fi,1);continue;}
+      const[dr,dc,b,ob]=nb[Math.floor(Math.random()*nb.length)],y=(r+dr)*n+c+dc;
+      conn[x]|=b;conn[y]|=ob;inT[y]=true;front.push(y);}
+    if(inT.some(v=>!v))return generate(n);
+    // повороты: плитка повёрнута на rot[i]·90°; хотя бы половина не на месте
+    let rt;do{rt=conn.map(m=>[0,1,2,3][Math.floor(Math.random()*4)]);}while(solvedState(conn,rt,n,src));
+    return{n,conn,rot:rt,src};}
+  const cur=(conn,rt,i)=>rot(conn[i],rt[i]);
+  // сколько плиток соединено с источником (по совпадающим концам); все и без открытых концов — решено
+  function lit(conn,rt,n,src){
+    const seen=new Set([src]),st=[src];let loose=false;
+    while(st.length){const x=st.pop(),r=Math.floor(x/n),c=x%n,m=cur(conn,rt,x);
+      for(const[dr,dc,b,ob]of DIR){if(!(m&b))continue;const a=r+dr,bb=c+dc;
+        if(a<0||bb<0||a>=n||bb>=n){loose=true;continue;}
+        const y=a*n+bb;if(!(cur(conn,rt,y)&ob)){loose=true;continue;}
+        if(!seen.has(y)){seen.add(y);st.push(y);}}}
+    return{seen,loose};}
+  function solvedState(conn,rt,n,src){const L=lit(conn,rt,n,src);return L.seen.size===n*n&&!L.loose;}
+  return{generate,lit,solvedState,rot,cur,DIR};})();
+
+/* ---------- Лазер: луч входит слева, зеркала «/» и «\» поворачивают его. Нужно повернуть зеркала так,
+   чтобы луч прошёл через все звёзды и вышел к мишени. Луч скрыт — его можно показать кнопкой ---------- */
+const LaserGen=(()=>{
+  const MV=[[-1,0],[0,1],[1,0],[0,-1]];          // 0 вверх, 1 вправо, 2 вниз, 3 влево
+  const turn=(d,m)=>m==='/'?[1,0,3,2][d]:[3,2,1,0][d];
+  // путь луча: список клеток и где вышел {side,k}
+  function trace(G,mir){
+    const n=G.n,path=[];let r=G.start,c=-1,d=1;
+    for(let s=0;s<n*n*4;s++){
+      r+=MV[d][0];c+=MV[d][1];
+      if(r<0||c<0||r>=n||c>=n)return{path,exit:{r,c}};
+      const i=r*n+c;path.push(i);if(mir[i])d=turn(d,mir[i]);}
+    return{path,exit:null};}
+  function ok(G,mir){const t=trace(G,mir);return!!t.exit&&t.exit.r===G.goal.r&&t.exit.c===G.goal.c&&G.stars.every(s=>t.path.includes(s));}
+  function generate(n,turns,stars,decoys){
+    for(let t=0;t<500;t++){
+      const mir=new Array(n*n).fill(''),used=new Array(n*n).fill(false);
+      let r=Math.floor(Math.random()*n),c=-1,d=1;const start=r,path=[];let k=0,bad=false;
+      for(let s=0;s<n*n*2;s++){
+        const nr=r+MV[d][0],nc=c+MV[d][1];
+        if(nr<0||nc<0||nr>=n||nc>=n)break;
+        const i=nr*n+nc;if(used[i]){bad=true;break;}
+        r=nr;c=nc;used[i]=true;path.push(i);
+        // поворот: только если новая сторона не упирается сразу в край и клетка не первая
+        if(k<turns&&path.length>1&&Math.random()<0.45){
+          const m=Math.random()<.5?'/':'\\',nd=turn(d,m),tr=r+MV[nd][0],tc=c+MV[nd][1];
+          if(tr>=0&&tc>=0&&tr<n&&tc<n&&!used[tr*n+tc]){mir[i]=m;d=nd;k++;}}}
+      if(bad||k<turns)continue;
+      const ex={r:r+MV[d][0],c:c+MV[d][1]};
+      const plain=path.filter(i=>!mir[i]);if(plain.length<stars)continue;
+      const st=shuffleA(plain.slice()).slice(0,stars);
+      const free=shuffleA([...Array(n*n).keys()].filter(i=>!used[i]));
+      for(const i of free.slice(0,decoys))mir[i]=Math.random()<.5?'/':'\\';
+      const G={n,start,goal:ex,stars:st,cells:[...Array(n*n).keys()].filter(i=>mir[i])};
+      // начальное положение — случайное, но не решённое
+      let m0;do{m0=mir.map(x=>x?(Math.random()<.5?'/':'\\'):'');}while(ok(G,m0));
+      return Object.assign(G,{sol:mir,mir:m0});}
+    return null;}
+  return{trace,ok,generate,turn};})();
+
+/* ---------- Сокобан: толкайте ящики на отмеченные места. Уровень строится «задом наперёд»:
+   ящики стоят на местах, кладовщик их тянет — так уровень всегда решаем. Из нескольких берём
+   тот, где ящики нужно толкать дольше всего (по точному перебору) ---------- */
+const SokoGen=(()=>{
+  const MV=[[-1,0],[0,1],[1,0],[0,-1]];
+  // стены: 1; комната с внешней стеной и несколькими внутренними блоками
+  function room(n,blocks){
+    const W=new Array(n*n).fill(0);for(let i=0;i<n;i++){W[i]=W[(n-1)*n+i]=W[i*n]=W[i*n+n-1]=1;}
+    for(let b=0;b<blocks;b++){const r=1+Math.floor(Math.random()*(n-2)),c=1+Math.floor(Math.random()*(n-2));W[r*n+c]=1;}
+    // все свободные клетки связны
+    const fr=[...Array(n*n).keys()].filter(i=>!W[i]);if(!fr.length)return null;
+    const seen=new Set([fr[0]]),st=[fr[0]];while(st.length){const x=st.pop();for(const[dr,dc]of MV){const y=x+dr*n+dc;if(!W[y]&&!seen.has(y)){seen.add(y);st.push(y);}}}
+    return seen.size===fr.length?W:null;}
+  function reach(W,n,boxes,p){const seen=new Set([p]),st=[p];
+    while(st.length){const x=st.pop();for(const[dr,dc]of MV){const y=x+dr*n+dc;if(!W[y]&&!boxes.has(y)&&!seen.has(y)){seen.add(y);st.push(y);}}}
+    return seen;}
+  // точный перебор по толчкам: наименьшее число толчков (null — не уложились)
+  function solve(W,n,goals,boxes0,p0,cap=150000){
+    const gs=new Set(goals),key=(b,p)=>{const r=reach(W,n,b,p);return[...b].sort((x,y)=>x-y).join(',')+'|'+Math.min(...r);};
+    const start={b:new Set(boxes0),p:p0},seen=new Set([key(start.b,start.p)]);let q=[start],d=0;
+    while(q.length){
+      if([...q[0].b].length&&q.some(s=>[...s.b].every(x=>gs.has(x))))return d;
+      const nq=[];
+      for(const s of q){const R=reach(W,n,s.b,s.p);
+        for(const x of s.b)for(const[dr,dc]of MV){const from=x-dr*n-dc,to=x+dr*n+dc;
+          if(!R.has(from)||W[to]||s.b.has(to))continue;
+          const nb=new Set(s.b);nb.delete(x);nb.add(to);
+          // тупик: ящик в углу не на месте
+          if(!gs.has(to)){const up=W[to-n],dn=W[to+n],lf=W[to-1],rt=W[to+1];if((up||dn)&&(lf||rt))continue;}
+          const k=key(nb,x);if(seen.has(k))continue;seen.add(k);if(seen.size>cap)return null;nq.push({b:nb,p:x});}}
+      q=nq;d++;}
+    return null;}
+  function make(n,nb,blocks,pulls){
+    const W=room(n,blocks);if(!W)return null;
+    const fr=shuffleA([...Array(n*n).keys()].filter(i=>!W[i]));if(fr.length<nb+4)return null;
+    const goals=fr.slice(0,nb),boxes=new Set(goals);let p=fr[nb];
+    // кладовщик тянет ящики: стоит рядом с ящиком и отходит назад, ящик едет за ним
+    for(let s=0;s<pulls;s++){
+      const R=[...reach(W,n,boxes,p)];
+      const opts=[];for(const x of boxes)for(const[dr,dc]of MV){const pp=x+dr*n+dc,back=pp+dr*n+dc;
+        if(R.includes(pp)&&!W[back]&&!boxes.has(back))opts.push([x,pp,back]);}
+      if(!opts.length)break;
+      const[x,pp,back]=opts[Math.floor(Math.random()*opts.length)];boxes.delete(x);boxes.add(pp);p=back;}
+    if([...boxes].some(b=>goals.includes(b)))return null;   // все ящики сдвинуты со своих мест
+    // кладовщика — в случайную доступную клетку
+    const R=[...reach(W,n,boxes,p)];p=R[Math.floor(Math.random()*R.length)];
+    return{n,W,goals,boxes:[...boxes],p};}
+  const LV={1:{n:7,b:2,blocks:3,pulls:30,min:5},2:{n:8,b:3,blocks:5,pulls:60,min:8},3:{n:9,b:3,blocks:8,pulls:90,min:12}};
+  function generate(lv){
+    const L=LV[lv]||LV[1];let best=null;const t0=Date.now();
+    for(let t=0;t<300;t++){if(best&&(best.push>=L.min||Date.now()-t0>300))break;
+      const g=make(L.n,L.b,L.blocks,L.pulls);if(!g)continue;
+      const d=solve(g.W,g.n,g.goals,g.boxes,g.p);if(d==null)continue;
+      if(!best||d>best.push)best=Object.assign(g,{push:d});}
+    return best;}
+  return{generate,solve,reach,LV,MV};})();
+
+
+/* --- Трубы (Пространственное мышление). Поворачивайте плитки нажатием (по часовой), чтобы все трубы
+       соединились в одну сеть от источника в центре и ни один конец не остался открытым.
+       Очки = время в секундах (меньше — лучше), повороты — отдельно. --- */
+Registry.register((()=>{
+  const LV={1:5,2:7,3:9};
+  let c=null,root=null,svg=null,G=null,rt=null,taps=0,onRes=null;
+  function info(){c.setInfo(`Поворотов: ${taps}`);}
+  function draw(){
+    const L=c.effects.flow?PipeGen.lit(G.conn,rt,G.n,G.src).seen:null,n=G.n,S=10,h=S/2,out=[];
+    for(let i=0;i<n*n;i++){const x=(i%n)*S,y=Math.floor(i/n)*S,m=PipeGen.cur(G.conn,rt,i),on=L&&L.has(i);
+      let d='';[[1,h,0],[2,S,h],[4,h,S],[8,0,h]].forEach(([b,ex,ey])=>{if(m&b)d+=`M${x+h} ${y+h}L${x+ex} ${y+ey}`;});
+      const deg=[1,2,4,8].filter(b=>m&b).length;
+      out.push(`<g class="pp-t${on?' on':''}" data-i="${i}"><rect x="${x}" y="${y}" width="${S}" height="${S}" class="pp-bg"/><path d="${d}" class="pp-l"/>${i===G.src?`<rect x="${x+2.6}" y="${y+2.6}" width="4.8" height="4.8" rx="1" class="pp-s"/>`:deg===1?`<circle cx="${x+h}" cy="${y+h}" r="1.9" class="pp-e"/>`:''}</g>`);}
+    svg.innerHTML=out.join('');}
+  function down(e){if(!c)return;const g=e.target.closest('.pp-t');if(!g)return;e.preventDefault();
+    const i=+g.dataset.i;rt[i]=(rt[i]+1)%4;taps++;draw();info();
+    if(c.effects.press)fxFlash(svg.querySelector(`.pp-t[data-i="${i}"]`),'press',150);
+    if(PipeGen.solvedState(G.conn,rt,G.n,G.src)){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{size:G.n,taps}});}}
+  function layout(){if(!svg)return;const s=Math.max(200,Math.floor(Math.min(root.clientWidth,root.clientHeight)-8));svg.style.width=svg.style.height=s+'px';}
+  return{
+    id:'pipes',title:'Соедини трубы',section:'space',warmup:{maxLevel:'1',min:1},
+    desc:'Нажимайте на плитки, чтобы повернуть их по часовой стрелке. Соедините все трубы в одну сеть от источника (квадрат в центре), чтобы ни один конец не остался открытым.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'5×5'},{id:'2',name:'Средний',hint:'7×7'},{id:'3',name:'Сложный',hint:'9×9'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Повёрнутая плитка на мгновение подсвечивается'},
+             {id:'flow',name:'Подсветка воды',hint:'Трубы, соединённые с источником, — синим (это подсказка)'}],
+    summary:r=>r.extra?`Поле: <b>${r.extra.size}×${r.extra.size}</b> · поворотов: ${r.extra.taps}`:'',
+    progress:()=>c?`Соединено с источником: <b>${PipeGen.lit(G.conn,rt,G.n,G.src).seen.size}</b> из ${G.n*G.n}`:'',
+    save:()=>c&&G?{G,rt:rt.slice(),taps}:null,
+    _G:()=>({G,rt}),
+    start(ctx){
+      c=ctx;root=ctx.root;taps=0;const n=LV[ctx.level.id]||5;
+      const R=ctx.resume,okA=(a,mx)=>Array.isArray(a)&&a.length===n*n&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=mx);
+      if(R&&R.G&&R.G.n===n&&okA(R.G.conn,15)&&okA(R.rt,3)&&Number.isInteger(R.G.src)){G=R.G;rt=R.rt.slice();taps=nInt(R.taps);}
+      else{G=PipeGen.generate(n);rt=G.rot.slice();}
+      root.classList.add('center');
+      svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${n*10} ${n*10}`);svg.classList.add('pp');root.appendChild(svg);
+      svg.addEventListener('pointerdown',down);layout();onRes=layout;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    stop(){if(svg)svg.removeEventListener('pointerdown',down);if(onRes)removeEventListener('resize',onRes);if(root)root.classList.remove('center');svg=null;c=null;root=null;onRes=null;}
+  };
+})());
+
+/* --- Лазер (Внимание). Луч входит слева (красный треугольник) и отражается от зеркал. Нажатием
+       поверните зеркала («/» ↔ «\»), чтобы луч прошёл через все звёзды и попал в мишень.
+       Луч не виден — проследите его в уме; кнопка «Показать луч» показывает его на 1,5 с
+       (в тренировке +5 с). Очки = время в секундах со штрафом (меньше — лучше). --- */
+Registry.register((()=>{
+  const LV={1:[5,3,1,2],2:[6,5,2,4],3:[7,7,3,7]},PEN=5;
+  let c=null,root=null,box=null,svg=null,G=null,mir=null,checks=0,beamT=0,showBeam=false,onRes=null;
+  function info(){c.setInfo(`Проверок луча: ${checks}`);}
+  function draw(){
+    const n=G.n,S=10,h=S/2,out=[`<rect x="0" y="0" width="${n*S}" height="${n*S}" class="lz-bg"/>`];
+    for(let k=1;k<n;k++)out.push(`<path d="M${k*S} 0V${n*S}M0 ${k*S}H${n*S}" class="lz-gr"/>`);
+    G.stars.forEach(i=>out.push(`<text x="${(i%n)*S+h}" y="${Math.floor(i/n)*S+h}" dy=".35em" class="lz-st">★</text>`));
+    G.cells.forEach(i=>{const x=(i%n)*S,y=Math.floor(i/n)*S;
+      out.push(`<g class="lz-m" data-i="${i}"><rect x="${x}" y="${y}" width="${S}" height="${S}" class="lz-mb"/><path d="${mir[i]==='/'?`M${x+1.5} ${y+S-1.5}L${x+S-1.5} ${y+1.5}`:`M${x+1.5} ${y+1.5}L${x+S-1.5} ${y+S-1.5}`}" class="lz-ml"/></g>`);});
+    const gy=G.start*S+h;out.push(`<path d="M-8 ${gy-3.5}L-2 ${gy}L-8 ${gy+3.5}Z" class="lz-src"/>`);
+    const gr=G.goal.r,gc=G.goal.c,tx=gc<0?-h:gc>=n?n*S+h:gc*S+h,ty=gr<0?-h:gr>=n?n*S+h:gr*S+h;
+    out.push(`<circle cx="${tx}" cy="${ty}" r="3.6" class="lz-goal"/><circle cx="${tx}" cy="${ty}" r="1.5" class="lz-goal2"/>`);
+    if(showBeam){const t=LaserGen.trace(G,mir),pts=[[-2,gy]].concat(t.path.map(i=>[(i%n)*S+h,Math.floor(i/n)*S+h]));
+      if(t.exit){const e=t.exit;pts.push([e.c<0?-h:e.c>=n?n*S+h:e.c*S+h,e.r<0?-h:e.r>=n?n*S+h:e.r*S+h]);}
+      out.push(`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="lz-beam"/>`);}
+    svg.innerHTML=out.join('');}
+  function check(){if(LaserGen.ok(G,mir)){const t=c.elapsed();c.finish({score:t/1000+(c.train?checks*PEN:0),timeMs:t,extra:{checks,penalty:checks*PEN,mirrors:G.cells.length}});return true;}return false;}
+  function down(e){if(!c)return;
+    if(e.target.closest('.lz-show')){e.preventDefault();checks++;info();showBeam=true;draw();clearTimeout(beamT);beamT=setTimeout(()=>{if(c){showBeam=false;draw();}},1500);return;}
+    const g=e.target.closest('.lz-m');if(!g)return;e.preventDefault();
+    const i=+g.dataset.i;mir[i]=mir[i]==='/'?'\\':'/';draw();
+    if(c.effects.press)fxFlash(svg.querySelector(`.lz-m[data-i="${i}"]`),'press',150);
+    check();}
+  function layout(){if(!svg)return;const s=Math.max(200,Math.floor(Math.min(root.clientWidth-8,root.clientHeight-80)));svg.style.width=svg.style.height=s+'px';}
+  return{
+    id:'laser',title:'Лазер',section:'attention',warmup:{maxLevel:'1',min:1},
+    desc:'Луч входит слева (красный треугольник) и отражается от зеркал. Нажимайте на зеркала, чтобы повернуть их, — луч должен пройти через все звёзды и попасть в мишень. Луч не виден: проследите его в уме. «Показать луч» — на 1,5 секунды, в тренировке +5 секунд.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'5×5, 1 звезда'},{id:'2',name:'Средний',hint:'6×6, 2 звезды'},{id:'3',name:'Сложный',hint:'7×7, 3 звезды, лишние зеркала'}],
+    score:{unit:'с (со штрафом)',short:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Повёрнутое зеркало на мгновение подсвечивается'}],
+    summary:r=>r.extra?`Проверок луча: <b>${r.extra.checks}</b>${r.extra.penalty?` · штраф ${r.extra.penalty} с`:''}`:'',
+    progress:()=>c?`Проверок луча: <b>${checks}</b> · зеркал: ${G.cells.length}`:'',
+    save:()=>c&&G?{G,mir:mir.slice(),checks}:null,
+    _G:()=>({G,mir}),
+    start(ctx){
+      c=ctx;root=ctx.root;checks=0;showBeam=false;const[n,t,s,d]=LV[ctx.level.id]||LV[1];
+      const R=ctx.resume;
+      if(R&&R.G&&R.G.n===n&&Array.isArray(R.mir)&&R.mir.length===n*n&&R.mir.every(x=>x===''||x==='/'||x==='\\')&&Array.isArray(R.G.cells)&&Array.isArray(R.G.stars)&&R.G.goal){G=R.G;mir=R.mir.slice();checks=nInt(R.checks);}
+      else{G=LaserGen.generate(n,t,s,d);mir=G.mir.slice();}
+      box=document.createElement('div');box.className='lz';
+      box.innerHTML=`<div class="lz-w"></div><button class="lz-show">Показать луч</button>`;
+      svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`-10 -10 ${n*10+20} ${n*10+20}`);svg.classList.add('lz-g');
+      box.querySelector('.lz-w').appendChild(svg);root.appendChild(box);
+      box.addEventListener('pointerdown',down);layout();onRes=layout;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    pause(){clearTimeout(beamT);showBeam=false;if(svg)draw();},
+    stop(){clearTimeout(beamT);if(box)box.removeEventListener('pointerdown',down);if(onRes)removeEventListener('resize',onRes);box=null;svg=null;c=null;root=null;onRes=null;}
+  };
+})());
+
+/* --- Сокобан (Логика). Толкайте ящики на отмеченные места. Ящик можно только толкать (не тянуть),
+       и только один за раз. Нажмите соседнюю клетку — шаг или толчок; дальнюю свободную — кладовщик
+       дойдёт сам. Можно смахивать пальцем, на ПК — стрелки. Уровень всегда решаем.
+       Очки = время в секундах (меньше — лучше), ходы и толчки — отдельно. --- */
+Registry.register((()=>{
+  let c=null,root=null,box=null,gridEl=null,G=null,boxes=null,p=0,moves=0,pushes=0,hist=[],onRes=null,sw=null;
+  const n=()=>G.n,onGoal=()=>[...boxes].filter(b=>G.goals.includes(b)).length;
+  function info(){c.setInfo(`Ходов: ${moves} · толчков: ${pushes}`);}
+  function draw(){
+    const N=n();let h='';
+    for(let i=0;i<N*N;i++){const w=G.W[i],g=G.goals.includes(i),b=boxes.has(i);
+      h+=`<div class="sb-x${w?' w':''}${g?' g':''}${b?' b':''}${b&&g?' ok':''}${i===p?' p':''}" data-i="${i}"></div>`;}
+    gridEl.innerHTML=h;box.querySelector('[data-u]').disabled=!hist.length;}
+  function snap(){hist.push({b:[...boxes],p,moves,pushes});if(hist.length>200)hist.shift();}
+  function step(d){
+    const N=n(),[dr,dc]=SokoGen.MV[d],to=p+dr*N+dc;if(G.W[to])return false;
+    if(boxes.has(to)){const t2=to+dr*N+dc;if(G.W[t2]||boxes.has(t2))return false;snap();boxes.delete(to);boxes.add(t2);p=to;moves++;pushes++;return true;}
+    snap();p=to;moves++;return true;}
+  function after(){draw();info();if(onGoal()===G.goals.length){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{moves,pushes,best:G.push}});}}
+  function walkTo(x){ // путь по свободным клеткам (без толчков)
+    const N=n(),prev=new Map([[p,-1]]),q=[p];
+    while(q.length){const y=q.shift();if(y===x)break;for(const[dr,dc]of SokoGen.MV){const z=y+dr*N+dc;if(!G.W[z]&&!boxes.has(z)&&!prev.has(z)){prev.set(z,y);q.push(z);}}}
+    if(!prev.has(x))return false;
+    const path=[];for(let y=x;y!==p;y=prev.get(y))path.unshift(y);
+    snap();const m0=moves;hist.pop();hist.push({b:[...boxes],p,moves:m0,pushes});   // вся прогулка — один шаг отмены
+    p=x;moves+=path.length;return true;}
+  function tapCell(x){
+    const N=n(),dr=Math.floor(x/N)-Math.floor(p/N),dc=x%N-p%N;
+    if(Math.abs(dr)+Math.abs(dc)===1){const d=SokoGen.MV.findIndex(m=>m[0]===dr&&m[1]===dc);if(step(d))after();return;}
+    if(!G.W[x]&&!boxes.has(x)&&x!==p&&walkTo(x))after();}
+  function pdown(e){if(!c)return;
+    if(e.target.closest('[data-u]')){e.preventDefault();const s=hist.pop();if(s){boxes=new Set(s.b);p=s.p;moves=s.moves;pushes=s.pushes;draw();info();}return;}
+    const cell=e.target.closest('.sb-x');if(!cell)return;e.preventDefault();sw={x:e.clientX,y:e.clientY,i:+cell.dataset.i,id:e.pointerId};}
+  function pup(e){if(!sw||e.pointerId!==sw.id||!c)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,i=sw.i;sw=null;
+    if(Math.max(Math.abs(dx),Math.abs(dy))>28){const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);if(step(d))after();}   // смахивание — шаг в ту сторону
+    else tapCell(i);}
+  function onKey(e){if(!c)return;const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(d!=null){e.preventDefault();if(step(d))after();}
+    else if((e.key==='z'||e.key==='я')&&(e.ctrlKey||e.metaKey)){e.preventDefault();const s=hist.pop();if(s){boxes=new Set(s.b);p=s.p;moves=s.moves;pushes=s.pushes;draw();info();}}}
+  function layout(){if(!gridEl)return;const N=n(),bar=box.querySelector('[data-u]').offsetHeight+10;
+    const s=Math.max(180,Math.floor(Math.min(root.clientWidth-8,root.clientHeight-bar-8)/N)*N);gridEl.style.width=gridEl.style.height=s+'px';}
+  return{
+    id:'sokoban',title:'Сокобан',section:'logic',warmup:{maxLevel:'1',min:1.5},
+    desc:'Толкайте ящики на отмеченные места. Ящик можно только толкать, и только один за раз. Нажмите соседнюю клетку — шаг или толчок, дальнюю свободную — кладовщик дойдёт сам. Можно смахивать пальцем. Ошиблись — «Отменить».',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'2 ящика'},{id:'2',name:'Средний',hint:'3 ящика'},{id:'3',name:'Сложный',hint:'3 ящика, тесная комната'}],
+    score:{unit:'с',better:'low'},
+    summary:r=>r.extra?`Ходов: <b>${r.extra.moves}</b> · толчков: ${r.extra.pushes} (минимум ${r.extra.best})`:'',
+    progress:()=>c?`На местах ящиков: <b>${onGoal()}</b> из ${G.goals.length} · ходов: ${moves}`:'',
+    save:()=>c&&G?{G,boxes:[...boxes],p,moves,pushes,hist:hist.slice(-50)}:null,
+    _st:()=>({G,boxes:[...boxes],p}),
+    start(ctx){
+      c=ctx;root=ctx.root;moves=0;pushes=0;hist=[];sw=null;
+      const R=ctx.resume,N=SokoGen.LV[ctx.level.id]?SokoGen.LV[ctx.level.id].n:7;
+      const okG=g=>g&&g.n===N&&Array.isArray(g.W)&&g.W.length===N*N&&Array.isArray(g.goals)&&g.goals.length>0;
+      if(R&&okG(R.G)&&Array.isArray(R.boxes)&&R.boxes.length===R.G.goals.length&&Number.isInteger(R.p)){G=R.G;boxes=new Set(R.boxes);p=R.p;moves=nInt(R.moves);pushes=nInt(R.pushes);hist=Array.isArray(R.hist)?R.hist:[];}
+      else{G=SokoGen.generate(ctx.level.id);boxes=new Set(G.boxes);p=G.p;}
+      box=document.createElement('div');box.className='sb';
+      box.innerHTML=`<div class="sb-w"><div class="sb-g" style="grid-template-columns:repeat(${N},1fr)"></div></div><button class="pr-u" data-u="1">↶ Отменить</button>`;
+      gridEl=box.querySelector('.sb-g');root.appendChild(box);
+      box.addEventListener('pointerdown',pdown);addEventListener('pointerup',pup);addEventListener('keydown',onKey);
+      layout();onRes=layout;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    pause(){sw=null;},
+    stop(){if(box)box.removeEventListener('pointerdown',pdown);removeEventListener('pointerup',pup);removeEventListener('keydown',onKey);if(onRes)removeEventListener('resize',onRes);
+      box=null;gridEl=null;c=null;root=null;onRes=null;sw=null;}
+  };
+})());
+
+/* =====================================================================
    6. ИНТЕРФЕЙС: экраны и переходы (кнопка «Назад» телефона работает как стрелка в шапке)
    ===================================================================== */
 const view=$('#view');
@@ -3244,6 +3577,9 @@ const ADAPT={
   switch:{1:[25,45],2:[35,60],3:[50,85]},
   kenken:{1:[45,150],2:[150,420],3:[300,900]},
   maze:{1:[10,30],2:[25,70],3:[45,120]},
+  pipes:{1:[20,60],2:[60,180],3:[120,360]},
+  laser:{1:[20,60],2:[45,150],3:[90,300]},
+  sokoban:{1:[30,120],2:[90,300],3:[150,480]},
 };
 function rateRec(mod,r){
   if(!r||r.mode!=='train')return null;
@@ -3433,7 +3769,7 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 $('#menuBtn').onclick=async()=>{
   const m=Store.data.meta;
   const k=await choose('Меню',
-    `Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Хранилище: ${Store.info().backend==='idb'?'IndexedDB':'localStorage'}, ${Math.max(1,Math.round(Store.info().size/1024))} КБ<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}`,
+    `Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Хранилище: ${Store.info().backend==='idb'?'IndexedDB':'localStorage'}, ${Math.max(1,Math.round(Store.info().size/1024))} КБ<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}<div class="copy">© 2026 Сергей Добычин. Все права защищены.</div>`,
     [{k:'st',l:'Статистика'},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()]},{k:'log',l:'Журнал переходов'},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng'},{k:'up',l:'Проверить обновления'},{k:null,l:'Закрыть',cls:'cnl'}]);
   if(k==='st'){if(cur.s!=='stats')go({s:'stats'});}
   else if(k==='ad'){const v=await choose('Адаптивная сложность','Когда уровень освоен (3 хороших результата подряд) или даётся тяжело (2 трудных подряд):',
