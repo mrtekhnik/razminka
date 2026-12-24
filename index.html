@@ -365,9 +365,27 @@ main.run .strip .tm{margin-left:auto}
 .pz-t{position:absolute;left:2px;top:2px;border-radius:10px;background:#3b5b8a;color:#fff;font-weight:700;font-size:inherit;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .pz-t.press{background:#5d82bd}
 /* дыхание */
+#modal .dlg.wide{max-width:none;width:calc(100% - 12px);max-height:98vh;padding:12px 10px}#modal .dlg.wide h3{margin:0 0 4px}
+#modal .dlg.wide .dbtns{display:flex;gap:8px}#modal .dlg.wide .dbtns button{flex:1;margin:0}
+.cal-t{margin-bottom:8px}.cal-box{display:flex;justify-content:center}
+.cal-card{border:3px solid var(--accent);border-radius:12px;background:#eaf2ff;box-sizing:border-box;flex:none}
+.cal-ctl{display:flex;align-items:center;gap:8px;margin-top:10px}.cal-ctl input{flex:1}
+.cal-b{min-width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:24px}
+.ac{position:absolute;inset:0;display:flex;flex-direction:column;padding:12px 16px;overflow:auto}
+.ac-intro{display:flex;flex-direction:column;gap:10px;margin:auto 0;text-align:center}.ac-big{font-size:26px;font-weight:700;color:#1d4f6e}
+.ac-txt{font-size:17px}.ac-test{flex:1;display:flex;flex-direction:column}
+.ac-sign{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;min-height:160px}.ac-cv{image-rendering:pixelated}
+.ac-btns{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,64px);gap:6px;justify-content:center;margin:8px 0}
+.ac-b{border-radius:12px;border:1px solid var(--line);background:#fff;font-size:30px}
+.ac-up{grid-column:2;grid-row:1}.ac-left{grid-column:1;grid-row:2}.ac-right{grid-column:3;grid-row:2}.ac-down{grid-column:2;grid-row:3}
+.gb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;background:#808080}
+.gb-g{display:grid;gap:14px}.gb-p{padding:4px;border-radius:12px;border:3px solid transparent;background:#808080;line-height:0}
+.gb-p.good{border-color:#1a8a4a}.gb-p.bad{border-color:#d93a3a}
 .bf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:10px 14px;gap:6px;overflow:auto}
 .bf-n{font-size:14px;color:var(--muted)}
-.bf-fig{width:100%;max-width:420px;flex:1;min-height:170px;display:flex;align-items:center;justify-content:center}.bf-fig.hidden{display:none}
+.bf-fig{width:100%;max-width:900px;flex:1;min-height:170px;display:flex}
+.bf-field{position:relative;flex:1;background:#f2f6fb;border-radius:14px}
+.bf-dot{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#e3893b}.bf-fig.hidden{display:none}
 /* без поля с точкой текст — по центру */.bf-fig.hidden+.bf-t{margin-top:auto}
 .bf-fig.hidden~.bf-t{font-size:30px}.bf-fig.hidden~.bf-x{font-size:19px}
 .bf-svg{width:100%;height:100%;max-height:300px}
@@ -552,7 +570,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.37',APP_DATE='24.12.2026';
+const APP_VERSION='0.38',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -589,8 +607,9 @@ async function choose(title,html,opts,noHist,ext={}){   // noHist — окно �
   await histSettled();
   return new Promise(res=>{
     const m=$('#modal'),back=ext.nested?'__back':null;
-    m.innerHTML=`<div class="dlg" role="dialog">${ext.nested?`<div class="dlg-h"><button class="dlg-back" aria-label="Назад">‹</button><h3>${esc(title)}</h3></div>`:`<h3>${esc(title)}</h3>`}${html?`<div class="dtext">${html}</div>`:''}<div class="dbtns">${opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}">${esc(o.l)}</button>`).join('')}</div>${ext.foot?`<div class="dfoot">${ext.foot}</div>`:''}</div>`;
+    m.innerHTML=`<div class="dlg${ext.wide?' wide':''}" role="dialog">${ext.nested?`<div class="dlg-h"><button class="dlg-back" aria-label="Назад">‹</button><h3>${esc(title)}</h3></div>`:`<h3>${esc(title)}</h3>`}${html?`<div class="dtext">${html}</div>`:''}<div class="dbtns">${opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}">${esc(o.l)}</button>`).join('')}</div>${ext.foot?`<div class="dfoot">${ext.foot}</div>`:''}</div>`;
     m.classList.remove('hidden');
+    if(ext.onShow)try{ext.onShow(m);}catch(e){console.error(e);}
     if(!noHist&&activeTap())history.pushState(Object.assign({},history.state,{modal:1},ext.menu?{menu:1}:{}),'');
     // keep — пункт открывает вложенное окно: запись истории меню остаётся (шаг назад вернёт в меню)
     const close=(v,fromPop,keep)=>{m.classList.add('hidden');m.innerHTML='';m.onclick=null;modalClose=null;modalEsc=null;
@@ -713,7 +732,7 @@ const SECTIONS=[
   {id:'flex',name:'Гибкость мышления',color:'#b07d12',desc:'Переключение между правилами',planned:['Переключение задач']},
   {id:'space',name:'Пространственное мышление',color:'#c2477a',desc:'Фигуры, виды, развёртки',planned:['Пятнашки','Вращение фигур','Развёртка куба','Виды и кубики','Укладка фигур']},
   {id:'reaction',name:'Реакция',color:'#d93a3a',desc:'Быстрота отклика',planned:['Время реакции','Ловля целей']},
-  {id:'body',name:'Глаза и шея',color:'#2f8ab0',desc:'Отдых для глаз, шеи и плеч',planned:['Гимнастика для глаз','Шея и плечи']},
+  {id:'body',name:'Глаза и шея',color:'#2f8ab0',desc:'Зрение, отдых для глаз, шеи и плеч',planned:['Гимнастика для глаз','Шея и плечи','Острота зрения вблизи','Тренажёр Габора']},
   {id:'rest',name:'Отдых',color:'#3a9a52',desc:'Разгрузка без спешки',planned:['Дыхание по ритму','Фоновые звуки с таймером']},
 ];
 const secById=id=>SECTIONS.find(s=>s.id===id);
@@ -1269,12 +1288,12 @@ function guideModule(cfg){
     const s=steps[i],fg=box.querySelector('.bf-fig');
     // рисунков нет (решение пользователя): поле с точкой — только в упражнениях, где глаза следят за точкой
     fg.classList.toggle('hidden',!s.dot);
-    fg.innerHTML=s.dot?`<svg class="bf-svg" viewBox="0 0 300 220"><rect x="20" y="12" width="260" height="196" rx="14" fill="#f2f6fb"/><circle class="bf-dot" cx="150" cy="110" r="14" fill="#e3893b"/></svg>`:'';}
+    fg.innerHTML=s.dot?'<div class="bf-field"><i class="bf-dot"></i></div>':'';}   // поле на всё свободное место — большая амплитуда
   function frame(){
     if(!c||ended)return;raf=requestAnimationFrame(frame);
     const s=steps[i];if(!s||!s.dot||c.paused)return;
     const el=(c.elapsed()-t0)/1000,per=s.per||4,f=el/per*2*Math.PI,k=s.dot==='circ'&&el>s.s/2;
-    const [x,y]=PATH[s.dot](f,k),d=box.querySelector('.bf-dot');if(d){d.setAttribute('cx',150+x*112);d.setAttribute('cy',110+y*80);}}
+    const [x,y]=PATH[s.dot](f,k),d=box.querySelector('.bf-dot');if(d){d.style.left=(50+x*45).toFixed(2)+'%';d.style.top=(50+y*45).toFixed(2)+'%';}}
   function update(){
     if(!c||ended||c.paused)return;
     const s=steps[i],left=s.s-(c.elapsed()-t0)/1000;
@@ -1355,6 +1374,158 @@ Registry.register(guideModule({id:'neck',title:'Шея и плечи',
       {t:'Раскрыть грудь',x:'Сцепите руки за спиной, отведите плечи назад, грудь вперёд. Держите.',s:20},
       {t:'Потянуться вверх',x:'Поднимите руки вверх и потянитесь всем телом. Опустите и повторите.',s:20}]},
   ]}));
+
+/* --- Калибровка экрана по банковской карте (ISO 7810: 85,60 × 53,98 мм).
+       Хранится число CSS-пикселей в миллиметре: Store.settings().pxmm. Нужна тесту остроты и тренажёру Габора. --- */
+const CARD_MM={w:53.98,h:85.6};   // карта стоит вертикально — так помещается на экране телефона
+function pxPerMm(){const v=Store.settings().pxmm;return typeof v==='number'&&v>1.5&&v<20?v:null;}
+async function calibrate(nested){
+  let v=pxPerMm()||96/25.4;
+  const html=`<div class="cal-t">Приложите банковскую карту к экрану и подгоните рамку точно по её краям.</div>
+    <div class="cal-box"><div class="cal-card" id="calCard"></div></div>
+    <div class="cal-ctl"><button class="cal-b" id="calM" aria-label="Меньше">−</button><input type="range" id="calR" min="2" max="10" step="0.01" aria-label="Размер"><button class="cal-b" id="calP" aria-label="Больше">+</button></div>`;
+  const k=await choose('Калибровка экрана',html,[{k:'ok',l:'Сохранить',cls:'pri'},{k:null,l:'Закрыть',cls:'cnl'}],false,{nested,wide:true,onShow:m=>{
+    const card=m.querySelector('#calCard'),r=m.querySelector('#calR');
+    const set=x=>{v=Math.min(10,Math.max(2,x));r.value=v;card.style.width=(CARD_MM.w*v).toFixed(1)+'px';card.style.height=(CARD_MM.h*v).toFixed(1)+'px';};
+    set(v);r.oninput=()=>set(+r.value);m.querySelector('#calM').onclick=()=>set(v-0.02);m.querySelector('#calP').onclick=()=>set(v+0.02);}});
+  if(k==='ok'){Store.settings().pxmm=Math.round(v*1000)/1000;Store.save();toast('Калибровка сохранена');}
+  return k;}
+
+/* --- Острота зрения вблизи (40 см). Знак — «Е» в четырёх поворотах; размер по логМАР:
+       высота знака = 5′ · 10^logMAR на 40 см = 0,5818 мм · 10^logMAR. Строки от 1,0 до −0,1 через 0,1;
+       в строке 5 знаков, зачёт — 3 и больше верных. Результат — десятичная острота 10^−logMAR (1,0 — норма).
+       Знак рисуется на холсте в пикселях экрана, толщина штриха — целое число пикселей; в итог идёт фактический размер. --- */
+Registry.register((()=>{
+  const N=5,NEED=3,DIST=400,H0=DIST*Math.tan(5/60*Math.PI/180);   // H0 ≈ 0,5818 мм
+  const DIRS=['up','right','down','left'],ARW={up:'↑',right:'→',down:'↓',left:'←'};
+  let c=null,box=null,S=null,ended=false;
+  const rnd=n=>Math.floor(Math.random()*n);
+  // размер знака в пикселях экрана для строки L; u — толщина штриха
+  function unitFor(L){const dpr=window.devicePixelRatio||1,px=(pxPerMm()||96/25.4)*dpr;return Math.max(1,Math.round(H0*Math.pow(10,L)*px/5));}
+  function actualL(u){const dpr=window.devicePixelRatio||1,px=(pxPerMm()||96/25.4)*dpr;return Math.log10(u*5/px/H0);}
+  const dec=L=>Math.pow(10,-L);
+  function fmtDec(x){return x.toFixed(x<0.1?2:1).replace('.',',');}
+  function drawE(){
+    const cv=box.querySelector('.ac-cv'),u=unitFor(S.L),dpr=window.devicePixelRatio||1,sz=u*5;
+    cv.width=sz;cv.height=sz;cv.style.width=sz/dpr+'px';cv.style.height=sz/dpr+'px';
+    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sz,sz);g.fillStyle='#000';
+    // «Е» на сетке 5×5, ножки вправо; поворот под направление «открытой» стороны
+    const cells=[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[0,4],[1,4],[2,4],[3,4],[4,4]];
+    const rot={right:(x,y)=>[x,y],down:(x,y)=>[4-y,x],left:(x,y)=>[4-x,4-y],up:(x,y)=>[y,4-x]}[S.dir];
+    for(const [x,y] of cells){const [a,b]=rot(x,y);g.fillRect(a*u,b*u,u,u);}}
+  function newSign(){let d;do{d=DIRS[rnd(4)];}while(S.dir===d&&Math.random()<.7);S.dir=d;drawE();info();}
+  function info(){c.setInfo(`Строка ${fmtDec(dec(S.L))} · знак ${S.i+1} из ${N}`);}
+  function showPhase(){
+    box.querySelector('.ac-intro').classList.toggle('hidden',S.ph!=='intro');
+    box.querySelector('.ac-test').classList.toggle('hidden',S.ph!=='test');
+    if(S.ph==='intro'){const cal=pxPerMm();
+      box.querySelector('.ac-cal').innerHTML=cal?'Экран откалиброван.':'<b>Сначала откалибруйте экран</b> — без этого размер знаков будет неточным.';
+      box.querySelector('#acCal').textContent=cal?'Калибровка заново':'Калибровка';
+      box.querySelector('#acGo').disabled=!cal;c.setInfo(c.level.id==='L'?'Левый глаз':'Правый глаз');}
+    else newSign();}
+  function answer(d){
+    if(!c||ended||c.paused||S.ph!=='test')return;
+    S.i++;if(d===S.dir)S.ok++;
+    const left=N-S.i;
+    if(S.ok>=NEED||S.ok+left<NEED){   // строка решена
+      const pass=S.ok>=NEED;
+      if(pass){S.best=S.L;S.lastPassU=unitFor(S.L);}
+      else S.fail=Math.min(S.fail==null?9:S.fail,S.L);
+      // следующая строка: меньше после зачёта, крупнее после провала, пока не найдена граница
+      let nx=pass?Math.round((S.L-0.1)*10)/10:Math.round((S.L+0.1)*10)/10;
+      if(pass&&(S.fail!=null&&nx<=S.fail||nx<-0.1||unitFor(nx)===unitFor(S.L)&&unitFor(S.L)===1)){end();return;}
+      if(!pass&&(S.best!=null||nx>1.0)){end();return;}
+      S.L=nx;S.i=0;S.ok=0;}
+    newSign();}
+  function end(){if(ended)return;ended=true;
+    if(S.best==null){c.finish({score:dec(1.1),extra:{lost:false,eye:c.level.id,logmar:1.1,below:true}});return;}
+    const L=actualL(S.lastPassU),a=Math.round(dec(L)*100)/100;
+    c.finish({score:a,extra:{eye:c.level.id,logmar:Math.round(L*100)/100}});}
+  function onKey(e){if(!c||S.ph!=='test')return;const m={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left'}[e.key];if(m){e.preventDefault();answer(m);}}
+  return{
+    id:'acuity',title:'Острота зрения вблизи',section:'body',warmup:false,ownTimer:true,levelLabel:'Глаз',
+    desc:'Проверка на расстоянии 40 см (вытянутая рука, согнутая в локте). Закройте ладонью другой глаз, очки для чтения — как обычно. Нажимайте стрелку туда, куда смотрят «ножки» буквы Е; не видно — угадайте. Нужна калибровка экрана по банковской карте. Это не медицинская проверка: если зрение ухудшилось — к окулисту.',
+    modes:['train'],levels:[{id:'R',name:'Правый глаз',hint:'левый закрыт'},{id:'L',name:'Левый глаз',hint:'правый закрыт'}],
+    score:{unit:'острота (1,0 — норма)',short:'',better:'high'},
+    summary:r=>r.extra?(r.extra.below?'Самая крупная строка не прочитана — острота ниже 0,1':`Вблизи, 40 см: <b>${fmtDec(r.score)}</b> · логМАР ${String(r.extra.logmar).replace('.',',')}`):'',
+    progress:()=>c&&S?(S.ph==='intro'?'Подготовка':`Строка <b>${fmtDec(dec(S.L))}</b> · знак ${S.i+1} из ${N} · верно ${S.ok}`):'',
+    save:()=>c&&!ended&&S&&S.ph==='test'?{L:S.L,i:S.i,ok:S.ok,best:S.best,fail:S.fail,lastPassU:S.lastPassU}:null,
+    _s:()=>S,
+    start(ctx){
+      c=ctx;ended=false;const R=ctx.resume;
+      S=R&&typeof R.L==='number'&&R.L>=-0.1&&R.L<=1?{ph:'test',L:R.L,i:Math.min(nInt(R.i),N-1),ok:nInt(R.ok),best:typeof R.best==='number'?R.best:null,fail:typeof R.fail==='number'?R.fail:null,lastPassU:nInt(R.lastPassU)||null,dir:null}
+        :{ph:'intro',L:0.5,i:0,ok:0,best:null,fail:null,lastPassU:null,dir:null};
+      box=document.createElement('div');box.className='ac';
+      box.innerHTML=`<div class="ac-intro"><div class="ac-big">${ctx.level.id==='L'?'Закройте правый глаз':'Закройте левый глаз'}</div>
+          <div class="ac-txt">Держите телефон в 40 см от глаз. Нажимайте стрелку туда, куда смотрят «ножки» буквы Е.</div>
+          <div class="ac-cal small muted"></div><button class="big alt" id="acCal">Калибровка</button><button class="big" id="acGo">Начать</button></div>
+        <div class="ac-test hidden"><div class="ac-sign"><canvas class="ac-cv"></canvas></div>
+          <div class="ac-btns">${['up','left','right','down'].map(d=>`<button data-d="${d}" class="ac-b ac-${d}" aria-label="${d}">${ARW[d]}</button>`).join('')}</div></div>`;
+      ctx.root.appendChild(box);
+      box.querySelector('#acCal').onclick=async()=>{await calibrate(false);if(c&&S.ph==='intro')showPhase();};
+      box.querySelector('#acGo').onclick=()=>{if(!pxPerMm())return;S.ph='test';ctx.startTimer();showPhase();};
+      box.querySelector('.ac-btns').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d]');if(b){e.preventDefault();answer(b.dataset.d);}});
+      addEventListener('keydown',onKey);
+      if(S.ph==='test')ctx.startTimer();
+      showPhase();},
+    stop(){removeEventListener('keydown',onKey);box=null;c=null;}
+  };
+})());
+
+/* --- Тренажёр Габора (на пробу). Пятна Габора — полосы под гауссовым «окном». Одно пятно наклонено иначе — найти его.
+       Контраст меняется лесенкой: верно — бледнее (×0,8), ошибка — ярче (×1,25). Результат — порог контраста, %
+       (среднее по последним 8 заданиям; меньше — лучше). Размер пятна ~12 мм (по калибровке, если она есть). --- */
+Registry.register((()=>{
+  const LV={1:{n:4,dth:30},2:{n:6,dth:20},3:{n:9,dth:12}},TRIALS=30,REST_N=20;
+  let c=null,box=null,cfg=null,S=null,ended=false,lock=0,tm=0;
+  const rnd=n=>Math.floor(Math.random()*n);
+  function patch(cv,theta,contrast){
+    const dpr=window.devicePixelRatio||1,mm=(pxPerMm()||96/25.4),cssSz=Math.round(12*mm),sz=Math.round(cssSz*dpr);
+    cv.width=sz;cv.height=sz;cv.style.width=cssSz+'px';cv.style.height=cssSz+'px';
+    const g=cv.getContext('2d'),im=g.createImageData(sz,sz),d=im.data,s=sz/6,f=4/sz*2*Math.PI,ct=Math.cos(theta),st=Math.sin(theta),ph=Math.random()*Math.PI*2;
+    for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){
+      const dx=x-sz/2,dy=y-sz/2,r2=dx*dx+dy*dy,env=Math.exp(-r2/(2*s*s));
+      const v=128+127*contrast*env*Math.sin((dx*ct+dy*st)*f+ph),k=(y*sz+x)*4;d[k]=d[k+1]=d[k+2]=v;d[k+3]=255;}
+    g.putImageData(im,0,0);}
+  function trial(){
+    if(S.k>=(c.train?TRIALS:REST_N)){end();return;}
+    S.odd=rnd(cfg.n);const base=rnd(4)*Math.PI/4,sign=Math.random()<.5?-1:1;
+    const grid=box.querySelector('.gb-g');grid.innerHTML='';grid.style.gridTemplateColumns=`repeat(${cfg.n===4?2:3},auto)`;
+    for(let i=0;i<cfg.n;i++){const b=document.createElement('button');b.className='gb-p';b.dataset.i=i;const cv=document.createElement('canvas');b.appendChild(cv);grid.appendChild(b);
+      patch(cv,base+(i===S.odd?sign*cfg.dth*Math.PI/180:0),S.con);}
+    info();}
+  function info(){c.setInfo(`Задание ${S.k+1} из ${c.train?TRIALS:REST_N} · контраст ${fmtPct(S.con)}`);}
+  const fmtPct=x=>(x*100<10?(x*100).toFixed(1):Math.round(x*100)).toString().replace('.',',')+'%';
+  function answer(i,b){
+    if(!c||ended||c.paused||performance.now()<lock)return;
+    const ok=i===S.odd;S.hist.push(S.con);S.k++;if(ok)S.right++;
+    if(c.effects.hl){b.classList.add(ok?'good':'bad');if(!ok)box.querySelector(`.gb-p[data-i="${S.odd}"]`).classList.add('good');}
+    S.con=Math.min(1,Math.max(0.005,S.con*(ok?0.8:1.25)));
+    lock=performance.now()+(ok?300:900);clearTimeout(tm);tm=setTimeout(()=>{if(c&&!ended&&!c.paused)trial();},ok?300:900);}
+  function end(){if(ended)return;ended=true;clearTimeout(tm);
+    const last=S.hist.slice(-8),thr=Math.exp(last.reduce((a,x)=>a+Math.log(x),0)/Math.max(1,last.length));
+    c.finish({score:Math.round(thr*1000)/10,timeMs:Math.round(c.elapsed()),extra:{right:S.right,trials:S.k}});}
+  return{
+    id:'gabor',title:'Тренажёр Габора',section:'body',warmup:false,
+    desc:'Экспериментальный тренажёр контрастной чувствительности. Среди пятен с полосами одно наклонено иначе — нажмите на него. Угадали — пятна бледнее, ошиблись — ярче. Польза таких тренировок для зрения научно спорная — это на пробу.',
+    modes:['train','rest'],levels:[{id:'1',name:'4 пятна',hint:'наклон отличается на 30°'},{id:'2',name:'6 пятен',hint:'на 20°'},{id:'3',name:'9 пятен',hint:'на 12°'}],
+    score:{unit:'% контраста (порог)',short:'%',better:'low'},
+    effects:[{id:'hl',name:'Подсветка ответа',hint:'Верное пятно — зелёным, ошибка — красным'}],
+    summary:r=>r.extra?`Верно: <b>${r.extra.right}</b> из ${r.extra.trials}`:'',
+    progress:()=>c&&S?`Задание <b>${Math.min(S.k+1,c.train?TRIALS:REST_N)}</b> из ${c.train?TRIALS:REST_N} · контраст ${fmtPct(S.con)}`:'',
+    save:()=>c&&!ended&&S?{k:S.k,con:S.con,right:S.right,hist:S.hist.slice(-20)}:null,
+    _s:()=>S,
+    pause(){clearTimeout(tm);},resume(){if(c&&!ended)trial();},   // после паузы — новое задание
+    start(ctx){
+      c=ctx;ended=false;lock=0;cfg=LV[ctx.level.id]||LV[1];const R=ctx.resume;
+      S=R&&Number.isFinite(R.con)&&R.con>0&&R.con<=1?{k:nInt(R.k),con:R.con,right:nInt(R.right),hist:Array.isArray(R.hist)?R.hist.filter(Number.isFinite):[],odd:0}:{k:0,con:0.5,right:0,hist:[],odd:0};
+      box=document.createElement('div');box.className='gb';box.innerHTML='<div class="gb-g"></div>';
+      box.addEventListener('pointerdown',e=>{const b=e.target.closest('.gb-p');if(b){e.preventDefault();answer(+b.dataset.i,b);}});
+      ctx.root.appendChild(box);ctx.startTimer();trial();},
+    stop(){clearTimeout(tm);box=null;c=null;}
+  };
+})());
+
 
 
 /* --- Струп-тест (Внимание). Слово — название цвета, напечатанное другим цветом.
@@ -4350,7 +4521,7 @@ function renderExIntro(id){
     <div class="card small">${esc(mod.desc)}</div>
     ${mod.modes.length>1?`<div class="lbl">Режим</div>
     <div class="seg">${mod.modes.map(m=>`<button data-mode="${m}" class="${m===mode?'on':''}">${MODES[m]}</button>`).join('')}</div>
-    <div class="small muted" style="margin:-4px 4px 12px">${mode==='train'?'Время и очки идут в статистику.':'Без таймера и очков — учитывается только факт занятия.'}</div>`:`<div class="small muted" style="margin:0 4px 12px">Без очков — учитывается только факт занятия.</div>`}
+    <div class="small muted" style="margin:-4px 4px 12px">${mode==='train'?'Время и очки идут в статистику.':'Без таймера и очков — учитывается только факт занятия.'}</div>`:`<div class="small muted" style="margin:0 4px 12px">${mode==='train'?'Результат идёт в статистику.':'Без очков — учитывается только факт занятия.'}</div>`}
     <div class="lbl">${esc(mod.levelLabel||'Уровень сложности')}</div>
     <div class="lvls">${mod.levels.map(l=>`<button class="lvl ${l.id===level.id?'on':''}" data-lvl="${esc(l.id)}"><b>${esc(l.name)}</b>${l.hint?`<span>${esc(l.hint)}</span>`:''}</button>`).join('')}</div>
     ${mod.options&&mod.options.length?`<div class="lbl">Настройки игры</div>
@@ -4466,7 +4637,7 @@ function showResult(mod,mode,level,rec,saved){
   view.innerHTML=`<h2>${esc(mod.title)}</h2><div class="card res">${body}${saved?'':'<div class="muted small" style="margin-top:8px">Результат не сохранён</div>'}</div>
     ${train?adaptHtml(mod,level):''}
     <button class="big" id="againBtn">Ещё раз</button>
-    <button class="big alt" id="lvlBtn">${mod.modes.length>1?'Сменить уровень или режим':'Сменить комплекс'}</button>
+    <button class="big alt" id="lvlBtn">${mod.modes.length>1?'Сменить уровень или режим':'Сменить '+(mod.levelLabel||'уровень').toLowerCase()}</button>
     <button class="big alt" id="homeBtn">К разделам</button>`;
   $('#againBtn').onclick=e=>{const l=e.currentTarget.dataset.lvl;runEx(mod,mode,l?mod.levels.find(x=>x.id===l):level);};
   adaptBind(mod,level);
@@ -4866,7 +5037,7 @@ async function openMenu(hasEntry){   // hasEntry — запись меню в и
   for(let again=hasEntry;;again=true){
     const m=Store.data.meta;
     const k=await choose('Меню','',
-      [{k:'help',l:'Справка',keep:true},{k:'st',l:'Статистика',keep:true},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()],keep:true},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng',keep:true},{k:'up',l:'Проверить обновления'},{k:'log',l:'Журнал переходов',keep:true},{k:null,l:'Закрыть',cls:'cnl'}],
+      [{k:'help',l:'Справка',keep:true},{k:'st',l:'Статистика',keep:true},{k:'cal',l:'Калибровка экрана',keep:true},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()],keep:true},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng',keep:true},{k:'up',l:'Проверить обновления'},{k:'log',l:'Журнал переходов',keep:true},{k:null,l:'Закрыть',cls:'cnl'}],
       again,{menu:true,foot:`Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Хранилище: ${Store.info().backend==='idb'?'IndexedDB':'localStorage'}, ${Math.max(1,Math.round(Store.info().size/1024))} КБ<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}<div class="copy">© 2026 Сергей Добычин. Все права защищены.</div>`});
     // справка и статистика открываются поверх записи меню: «Назад» с них — снова меню (шаг назад)
     if(k==='help'){await histSettled();location.href='help.html';return;}
@@ -4874,6 +5045,7 @@ async function openMenu(hasEntry){   // hasEntry — запись меню в и
     if(k==='ad'){const v=await choose('Адаптивная сложность','Когда уровень освоен (3 хороших результата подряд) или даётся тяжело (2 трудных подряд):',
         [{k:'suggest',l:'Предлагать сменить уровень'+(adaptMode()==='suggest'?' ✓':'')},{k:'auto',l:'Менять уровень самой'+(adaptMode()==='auto'?' ✓':'')},{k:'off',l:'Выключить'+(adaptMode()==='off'?' ✓':'')},{k:null,l:'Закрыть',cls:'cnl'}],false,{nested:true});
       if(v==='__back')continue;await closeMenuEntry();if(v){Store.settings().adaptMode=v;Store.save();toast('Сохранено');}return;}
+    if(k==='cal'){const v=await calibrate(true);if(v==='__back')continue;await closeMenuEntry();return;}
     if(k==='log'){const L=NavLog.list().slice(-40).reverse();
       const k2=await choose('Журнал переходов',`<div class="small" style="font-family:monospace;font-size:12px;line-height:1.35;max-height:55vh;overflow:auto" id="navLog">${L.length?L.map(x=>esc(`${x.t} ${x.ev} | d${x.d} ${x.s} | len${x.hl} act${x.act} | ${x.st}`)).join('<br>'):'пусто'}</div>`,
         [{k:'clr',l:'Очистить журнал',cls:'dng'},{k:null,l:'Закрыть',cls:'cnl'}],false,{nested:true});
