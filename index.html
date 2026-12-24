@@ -541,7 +541,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.35',APP_DATE='24.12.2026';
+const APP_VERSION='0.36',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -580,7 +580,7 @@ async function choose(title,html,opts,noHist,ext={}){   // noHist — окно �
     const m=$('#modal'),back=ext.nested?'__back':null;
     m.innerHTML=`<div class="dlg" role="dialog">${ext.nested?`<div class="dlg-h"><button class="dlg-back" aria-label="Назад">‹</button><h3>${esc(title)}</h3></div>`:`<h3>${esc(title)}</h3>`}${html?`<div class="dtext">${html}</div>`:''}<div class="dbtns">${opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}">${esc(o.l)}</button>`).join('')}</div>${ext.foot?`<div class="dfoot">${ext.foot}</div>`:''}</div>`;
     m.classList.remove('hidden');
-    if(!noHist&&activeTap())history.pushState(Object.assign({},history.state,{modal:1}),'');
+    if(!noHist&&activeTap())history.pushState(Object.assign({},history.state,{modal:1},ext.menu?{menu:1}:{}),'');
     // keep — пункт открывает вложенное окно: запись истории меню остаётся (шаг назад вернёт в меню)
     const close=(v,fromPop,keep)=>{m.classList.add('hidden');m.innerHTML='';m.onclick=null;modalClose=null;modalEsc=null;
       if(!fromPop&&!keep&&history.state&&history.state.modal)selfBack();
@@ -4138,6 +4138,7 @@ addEventListener('popstate',e=>{
   if(wasModal&&same)return;                 // закрыли окно — экран под ним не трогаем (игра не перезапускается)
   if(!wasModal&&inGame()){running.back(f);return;} // «Назад» во время игры: пауза, ещё раз — выход с записью
   routePop(f);
+  if(!wasModal&&e.state&&e.state.menu&&!inGame())openMenu(true);   // вернулись со статистики на запись меню — снова меню
 });
 function routePop(f){
   if(f.scr.s==='run'&&f.d>0){cur={s:'ex',p:f.scr.p};curD=f.d-1;show(cur);selfBack();return;} // на запись игры — к выбору уровня
@@ -4156,7 +4157,10 @@ function dropSaved(mod){if(Store.settings().saved[mod.id]){delete Store.settings
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(running)running.pause(true);autosave();}});
 // во время паузы клавиатура не доходит до игры; Esc — пауза / продолжить (на ПК)
 addEventListener('keydown',e=>{
-  if(!running||modalClose)return;
+  if(modalClose)return;
+  // Esc вне игры (экраны, итог игры) — шаг назад, как системная «Назад»
+  if(e.key==='Escape'&&!inGame()){e.preventDefault();if(cur.s!=='home')goBack();return;}
+  if(!running)return;
   if(e.key==='Escape'){e.preventDefault();running.ctx.paused?running.resume():running.pause(false);return;}
   if(running.ctx.paused){e.stopImmediatePropagation();if(e.key==='Enter'||e.key===' '){e.preventDefault();running.resume();}}},true);
 addEventListener('pagehide',autosave);
@@ -4713,17 +4717,20 @@ async function importStats(text){
   if(p.error){await choose('Импорт невозможен',esc(p.error),[{k:1,l:'Понятно',cls:'pri'}]);return;}
   const cur=Store.data.results,have=new Set(cur.map(r=>r.id));
   const newOnes=p.results.filter(r=>!have.has(r.id)).length;
+  for(let again=false;;again=true){   // «Заменить» открывает вложенное окно; шаг назад — снова этот выбор
   const k=await choose('Загрузить статистику',
     `В файле занятий: <b>${p.results.length}</b>${p.skipped?` (пропущено повреждённых: ${p.skipped})`:''}.<br>Сейчас в приложении: <b>${cur.length}</b>. Новых из файла: <b>${newOnes}</b>.`,
-    [{k:'merge',l:'Объединить (добавить новые)',cls:'pri'},{k:'replace',l:'Заменить всё содержимым файла',cls:'dng'},{k:null,l:'Отмена',cls:'cnl'}]);
+    [{k:'merge',l:'Объединить (добавить новые)',cls:'pri'},{k:'replace',l:'Заменить всё содержимым файла',cls:'dng',keep:true},{k:null,l:'Отмена',cls:'cnl'}],again);
   if(!k)return;
-  if(k==='replace'&&!await confirmAsk('Заменить статистику?',`Текущие ${cur.length} занятий будут удалены и заменены данными из файла.`,'Заменить','pri dng'))return;
+  if(k==='replace'){const v=await choose('Заменить статистику?',`Текущие ${cur.length} занятий будут удалены и заменены данными из файла.`,[{k:true,l:'Заменить',cls:'pri dng'},{k:null,l:'Закрыть',cls:'cnl'}],false,{nested:true});
+    if(v==='__back')continue;await closeMenuEntry();if(v!==true)return;}
   const d=Store.data;
   d.results=k==='replace'?p.results.slice():cur.concat(p.results.filter(r=>!have.has(r.id)));
   const hw=new Set((d.warmups||[]).map(w=>w.id));
   d.warmups=k==='replace'?p.warmups.slice():(d.warmups||[]).concat(p.warmups.filter(w=>!hw.has(w.id)));
   d.meta.lastImport=new Date().toISOString();
-  if(Store.save()){toast(k==='replace'?`Загружено занятий: ${d.results.length}`:`Добавлено занятий: ${newOnes}`,3500);refresh();}}
+  if(Store.save()){toast(k==='replace'?`Загружено занятий: ${d.results.length}`:`Добавлено занятий: ${newOnes}`,3500);refresh();}
+  return;}}
 
 $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{await importStats(await f.text());}catch(err){toast('Не удалось прочитать файл');}};
@@ -4734,14 +4741,16 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 /* Меню. Вложенные окна (адаптивность, журнал, очистка) — со стрелкой «‹»: шаг назад возвращает в меню */
 // закрыть меню целиком после вложенного окна: снять и запись истории меню
 async function closeMenuEntry(){await histSettled();if(history.state&&history.state.modal)await selfBack();}
-$('#menuBtn').onclick=async()=>{
-  for(let again=false;;again=true){
+$('#menuBtn').onclick=()=>openMenu(false);
+async function openMenu(hasEntry){   // hasEntry — запись меню в истории уже есть
+  for(let again=hasEntry;;again=true){
     const m=Store.data.meta;
     const k=await choose('Меню','',
-      [{k:'help',l:'Справка'},{k:'st',l:'Статистика'},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()],keep:true},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng',keep:true},{k:'up',l:'Проверить обновления'},{k:'log',l:'Журнал переходов',keep:true},{k:null,l:'Закрыть',cls:'cnl'}],
-      again,{foot:`Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Хранилище: ${Store.info().backend==='idb'?'IndexedDB':'localStorage'}, ${Math.max(1,Math.round(Store.info().size/1024))} КБ<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}<div class="copy">© 2026 Сергей Добычин. Все права защищены.</div>`});
+      [{k:'help',l:'Справка',keep:true},{k:'st',l:'Статистика',keep:true},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()],keep:true},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng',keep:true},{k:'up',l:'Проверить обновления'},{k:'log',l:'Журнал переходов',keep:true},{k:null,l:'Закрыть',cls:'cnl'}],
+      again,{menu:true,foot:`Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Хранилище: ${Store.info().backend==='idb'?'IndexedDB':'localStorage'}, ${Math.max(1,Math.round(Store.info().size/1024))} КБ<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}<div class="copy">© 2026 Сергей Добычин. Все права защищены.</div>`});
+    // справка и статистика открываются поверх записи меню: «Назад» с них — снова меню (шаг назад)
     if(k==='help'){await histSettled();location.href='help.html';return;}
-    if(k==='st'){if(cur.s!=='stats')go({s:'stats'});return;}
+    if(k==='st'){if(cur.s!=='stats')go({s:'stats'});else await closeMenuEntry();return;}
     if(k==='ad'){const v=await choose('Адаптивная сложность','Когда уровень освоен (3 хороших результата подряд) или даётся тяжело (2 трудных подряд):',
         [{k:'suggest',l:'Предлагать сменить уровень'+(adaptMode()==='suggest'?' ✓':'')},{k:'auto',l:'Менять уровень самой'+(adaptMode()==='auto'?' ✓':'')},{k:'off',l:'Выключить'+(adaptMode()==='off'?' ✓':'')},{k:null,l:'Закрыть',cls:'cnl'}],false,{nested:true});
       if(v==='__back')continue;await closeMenuEntry();if(v){Store.settings().adaptMode=v;Store.save();toast('Сохранено');}return;}
@@ -4756,7 +4765,7 @@ $('#menuBtn').onclick=async()=>{
       if(v==='__back')continue;await closeMenuEntry();if(v===true){Store.data.results=[];Store.save();toast('Статистика очищена');refresh();}return;}
     if(k==='up')checkUpdate();
     return;}
-};
+}
 
 let swReg=null;
 function showUpd(){$('#updBar').classList.remove('hidden');}
@@ -4791,8 +4800,10 @@ NavLog.add('запуск, версия '+APP_VERSION);
   if(!f){history.replaceState(appState({s:'home'},0),'');cur={s:'home'};curD=0;show(cur);}
   else if(f.scr.s==='run'&&f.d>0){cur={s:'ex',p:f.scr.p};curD=f.d-1;show(cur);selfBack();}   // перезагрузка во время игры → к выбору уровня
   else if(f.scr.s==='wrun'&&f.d>0){cur={s:'warm'};curD=f.d-1;show(cur);selfBack();}
-  else{cur=f.scr;curD=f.d;history.replaceState(appState(cur,curD),'');show(cur);}}
+  else{cur=f.scr;curD=f.d;if(!history.state.menu)history.replaceState(appState(cur,curD),'');show(cur);}}
+if(history.state&&history.state.menu)openMenu(true);   // вернулись из справки на запись меню — снова меню
 })();
+addEventListener('pageshow',e=>{if(e.persisted&&history.state&&history.state.menu&&!modalClose)openMenu(true);});   // то же из кэша страниц
 </script>
 </body>
 </html>
