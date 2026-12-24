@@ -173,6 +173,64 @@ main.run .strip .tm{margin-left:auto}
 .ng-m button.on{background:var(--accent);color:#fff}
 .ng-m .sq{width:18px;height:18px;background:currentColor;border-radius:3px;display:inline-block}
 .ng-m i{font-style:normal}
+/* Мосты */
+.hs{display:flex;flex-direction:column;align-items:center}
+.hs-g{display:block;touch-action:manipulation}
+.hs-b{stroke:#34405a;stroke-width:.7;stroke-linecap:round}
+.hs-i circle{fill:#fff;stroke:#34405a;stroke-width:.6}
+.hs-i text{font-size:5px;font-weight:700;text-anchor:middle;fill:#1b2430;pointer-events:none}
+.hs-i.sel circle{fill:#b3cdf5;stroke:var(--accent)}
+.hs-i.ok circle{fill:#eef1f5;stroke:#b8c2d1}.hs-i.ok text{fill:#9aa5b4}
+.hs-i.bad circle{stroke:var(--danger)}.hs-i.bad text{fill:var(--danger)}
+.hs-i.press circle{fill:#cfe0fb}
+.hs-m{min-height:26px;font-size:15px;color:var(--danger);text-align:center;padding-top:4px}
+/* Логические задачи */
+.lg{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px}
+.lg-cls{flex:1;min-height:60px;overflow-y:auto;touch-action:pan-y;font-size:15px;line-height:1.3}
+.lg-cl{padding:5px 4px;border-bottom:1px solid #eef1f5;cursor:pointer}
+.lg-cl span{color:var(--muted);margin-right:6px}
+.lg-cl.used{color:#a8b2bf;text-decoration:line-through}
+.lg-m{min-height:22px;font-size:15px;text-align:center;color:var(--ok)}.lg-m.err{color:var(--danger)}
+.lg-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+.lg-t th{font-weight:600;color:#4a5566;padding:4px 2px;text-align:center;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.lg-t tr th:first-child{text-align:left;width:22%}
+.lg-t td{padding:2px}
+.lg-v{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px;color:#2559c9;padding:2px;touch-action:manipulation}
+.lg-v.empty{color:#b8c2d1}.lg-v.sel{border:2px solid var(--accent);background:#eaf2ff}
+.lg-pick{flex:none;min-height:84px;padding-top:6px}
+.lg-pt{font-size:13px;color:var(--muted);text-align:center;margin-bottom:4px}
+.lg-ob{display:flex;gap:6px}
+.lg-ob button{flex:1;min-height:48px;border-radius:12px;background:#eef2f7;font-size:15px;font-weight:600;color:#3b4656;padding:2px;touch-action:manipulation}
+.lg-ob button.dim{color:#b8c2d1}.lg-ob button.on{background:var(--accent);color:#fff}
+.lg-ob button.clr{flex:.55;color:var(--danger)}
+.lg-ob button.press{outline:3px solid var(--accent)}
+/* Переливания */
+.pr-w{position:absolute;inset:0;display:flex;flex-direction:column;padding:10px}
+.pr-goal{text-align:center;font-size:19px;margin-bottom:8px}
+.pr-j{flex:1;display:flex;gap:12px;align-items:stretch;justify-content:center;min-height:0}
+.pj{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-radius:14px;padding:6px 4px;touch-action:manipulation}
+.pj.sel{background:#eaf2ff;outline:2px solid var(--accent)}
+.pj-v{font-size:16px;font-weight:600;margin-bottom:6px;white-space:nowrap}
+.pj-b{position:relative;width:78%;border:3px solid #5a6478;border-top:0;border-radius:0 0 12px 12px;background:#fff;overflow:hidden}
+.pj-w{position:absolute;left:0;right:0;bottom:0;background:#6aa6ea}
+.pj-b i{position:absolute;left:0;width:22%;border-top:1px solid #9aa5b4}
+.pj-t{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:8px}
+.pj-t button{min-height:44px;border-radius:10px;background:#eef2f7;font-size:15px;font-weight:600;color:#3b4656;touch-action:manipulation}
+.pj-t button.press{outline:3px solid var(--accent)}
+.pr-u{margin-top:10px;min-height:48px;border-radius:12px;background:#eef2f7;font-size:16px;font-weight:600;color:#3b4656}
+.pr-u:disabled{color:#c2cad6}
+/* Переключение задач */
+.sw{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px;gap:8px}
+.sw-h{flex:1;border:2px solid var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:#fafbfc}
+.sw-h.on{border-color:#9aa5b4;background:#fff}
+.sw-r{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:14px;color:var(--muted)}
+.sw-s{font-size:64px;font-weight:700;letter-spacing:6px;color:#1b2430}
+.sw-k{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw-k button{min-height:84px;border-radius:14px;background:#eef2f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:manipulation}
+.sw-k b{font-size:19px;color:#1b2430}.sw-k span{font-size:17px;color:#4a5566}
+.sw-k button.press{background:#bcd3f7}
+.sw-h.okf{background:#d8f0df}.sw-h.badf{background:#f6d4d4}.lg-t.badf{background:#f6d4d4}
+
 
 /* пятнашки */
 .pz{position:relative;background:#e3e8ef;border-radius:12px}
@@ -355,7 +413,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.27',APP_DATE='24.12.2026';
+const APP_VERSION='0.28',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -506,6 +564,7 @@ const SECTIONS=[
   {id:'memory',name:'Память',color:'#8a5cd6',desc:'Удержание и воспроизведение',planned:['Пары (мемори)','Запомни последовательность','N-back']},
   {id:'count',name:'Счёт',color:'#1f9a8a',desc:'Устный счёт и прикидка',planned:['Счёт в уме на время','Прикидка и проценты','2048']},
   {id:'logic',name:'Логика',color:'#1f6feb',desc:'Рассуждение и выводы',planned:['Судоку','Японский кроссворд','Логические задачи с таблицей']},
+  {id:'flex',name:'Гибкость мышления',color:'#b07d12',desc:'Переключение между правилами',planned:['Переключение задач']},
   {id:'space',name:'Пространственное мышление',color:'#c2477a',desc:'Фигуры, виды, развёртки',planned:['Пятнашки','Вращение фигур','Развёртка куба','Три вида детали','Танграм']},
   {id:'reaction',name:'Реакция',color:'#d93a3a',desc:'Быстрота отклика',planned:['Время реакции','Ловля целей']},
   {id:'rest',name:'Отдых',color:'#3a9a52',desc:'Разгрузка без спешки',planned:['Дыхание по ритму','Спокойные игры без таймера','Фоновые звуки с таймером']},
@@ -2089,6 +2148,414 @@ Registry.register((()=>{
 })());
 
 /* =====================================================================
+   Генераторы итерации 4: мосты, логические задачи, переливания
+   ===================================================================== */
+
+/* ---------- Мосты: острова с числами на поле n×n. Соединить мостами по горизонтали и вертикали:
+   между двумя островами не больше двух мостов, мосты не пересекаются, все острова связаны,
+   число на острове = сколько мостов от него отходит ---------- */
+const HashiGen=(()=>{
+  // пары островов, которые можно соединить: на одной линии и между ними нет других островов
+  function pairs(isl,n){
+    const at=new Map(isl.map((p,k)=>[p.r*n+p.c,k])),out=[];
+    isl.forEach((p,a)=>{
+      for(let c=p.c+1;c<n;c++){const b=at.get(p.r*n+c);if(b!=null){out.push({a,b,h:true,r:p.r,c1:p.c,c2:c});break;}}
+      for(let r=p.r+1;r<n;r++){const b=at.get(r*n+p.c);if(b!=null){out.push({a,b,h:false,c:p.c,r1:p.r,r2:r});break;}}});
+    // пересечения: горизонтальная и вертикальная пара крест-накрест
+    out.forEach(e=>e.x=[]);
+    out.forEach((e,i)=>{if(!e.h)return;out.forEach((f,j)=>{if(f.h)return;if(f.c>e.c1&&f.c<e.c2&&e.r>f.r1&&e.r<f.r2){e.x.push(j);f.x.push(i);}});});
+    return out;}
+  function connected(isl,E,cnt){
+    const seen=new Set([0]),st=[0];
+    while(st.length){const a=st.pop();E.forEach((e,i)=>{if(!cnt[i])return;const o=e.a===a?e.b:e.b===a?e.a:-1;if(o>=0&&!seen.has(o)){seen.add(o);st.push(o);}});}
+    return seen.size===isl.length;}
+  function solve(isl,n,limit,cap=200000){
+    const E=pairs(isl,n),cnt=new Array(E.length).fill(-1),deg=new Array(isl.length).fill(0),of=isl.map(()=>[]);
+    E.forEach((e,i)=>{of[e.a].push(i);of[e.b].push(i);});
+    let sols=0,first=null,nodes=0,over=false;
+    function feasible(k){let mx=deg[k];for(const i of of[k])if(cnt[i]<0&&!E[i].x.some(j=>cnt[j]>0))mx+=2;return deg[k]<=isl[k].v&&mx>=isl[k].v;}
+    (function rec(p){
+      if(over)return;if(++nodes>cap){over=true;return;}
+      if(p===E.length){if(isl.every((s,k)=>deg[k]===s.v)&&connected(isl,E,cnt)){sols++;if(!first)first=cnt.slice();}return;}
+      const e=E[p];
+      for(let v=0;v<=2;v++){
+        if(v&&e.x.some(j=>cnt[j]>0))break;
+        cnt[p]=v;deg[e.a]+=v;deg[e.b]+=v;
+        if(feasible(e.a)&&feasible(e.b)&&e.x.every(j=>cnt[j]>=0||true))rec(p+1);
+        deg[e.a]-=v;deg[e.b]-=v;cnt[p]=-1;if(sols>=limit||over)return;}})(0);
+    return{count:over?-1:sols,first,E};}
+  function grow(n,target){
+    const g=new Array(n*n).fill(0); // 0 пусто, 1 остров, 2 мост
+    const isl=[{r:Math.floor(Math.random()*n),c:Math.floor(Math.random()*n)}];g[isl[0].r*n+isl[0].c]=1;
+    const links=[];
+    for(let t=0;t<4000&&isl.length<target;t++){
+      const a=Math.floor(Math.random()*isl.length),p=isl[a],[dr,dc]=[[0,1],[0,-1],[1,0],[-1,0]][Math.floor(Math.random()*4)];
+      const free=[];for(let k=1;;k++){const r=p.r+dr*k,c=p.c+dc*k;if(r<0||c<0||r>=n||c>=n||g[r*n+c])break;free.push([r,c]);}
+      if(free.length<2)continue;
+      const d=1+Math.floor(Math.random()*(free.length-1)),[r,c]=free[d];
+      // новый остров не вплотную к другим
+      if([[0,1],[0,-1],[1,0],[-1,0]].some(([a2,b2])=>{const rr=r+a2,cc=c+b2;return rr>=0&&cc>=0&&rr<n&&cc<n&&g[rr*n+cc]===1;}))continue;
+      for(let k=0;k<d;k++){const[rr,cc]=free[k];g[rr*n+cc]=2;}
+      g[r*n+c]=1;isl.push({r,c});links.push([a,isl.length-1,Math.random()<0.4?2:1]);}
+    if(isl.length<target)return null;
+    // числа по построенному решению + иногда дополнительные мосты между соседями на одной линии
+    const E=pairs(isl,n),cnt=new Array(E.length).fill(0);
+    const find=(a,b)=>E.findIndex(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a));
+    for(const[a,b,v]of links){const i=find(a,b);if(i<0)return null;cnt[i]=v;}
+    E.forEach((e,i)=>{if(!cnt[i]&&Math.random()<0.3&&!e.x.some(j=>cnt[j]>0))cnt[i]=1;});
+    isl.forEach(s=>s.v=0);E.forEach((e,i)=>{isl[e.a].v+=cnt[i];isl[e.b].v+=cnt[i];});
+    return isl;}
+  function generate(n,target){
+    let any=null;const t0=Date.now();
+    for(let t=0;t<60;t++){if(any&&Date.now()-t0>400)break;
+      const isl=grow(n,target);if(!isl)continue;
+      const s=solve(isl,n,2);if(s.count===1)return{isl,unique:true};if(!any&&s.count>0)any=isl;}
+    return any?{isl:any,unique:false}:null;}
+  return{pairs,solve,generate,connected};})();
+
+/* ---------- Логические задачи: у каждого человека по одному предмету из каждой группы.
+   Подсказки подбираются, пока решение не станет единственным, лишние убираются ---------- */
+const LogicGen=(()=>{
+  const NAMES=[{n:'Анна',g:'Анны',i:'Анной'},{n:'Борис',g:'Бориса',i:'Борисом'},{n:'Вера',g:'Веры',i:'Верой'},{n:'Глеб',g:'Глеба',i:'Глебом'}];
+  const CATS=[
+    {id:'drink',name:'Напиток',items:['чай','кофе','сок','какао'],pred:x=>`пьёт ${x}`,neg:x=>`не пьёт ${x}`},
+    {id:'pet',name:'Питомец',items:['кошка','собака','попугай','хомяк'],acc:['кошку','собаку','попугая','хомяка'],pred:(x,k)=>`держит ${k}`,neg:(x,k)=>`не держит ${k}`},
+    {id:'hobby',name:'Увлечение',items:['шахматы','бег','рисование','музыка'],ins:['шахматами','бегом','рисованием','музыкой'],pred:(x,k)=>`увлекается ${k}`,neg:(x,k)=>`не увлекается ${k}`},
+    {id:'car',name:'Машина',items:['красная','синяя','белая','чёрная'],pre:['красной','синей','белой','чёрной'],pred:(x,k)=>`ездит на ${k} машине`,neg:(x,k)=>`не ездит на ${k} машине`}];
+  const HOUSE={id:'house',name:'Дом',items:['№1','№2','№3','№4'],pred:x=>`живёт в доме ${x}`,neg:x=>`не живёт в доме ${x}`};
+  const perms=n=>{const o=[],a=[...Array(n).keys()];(function p(k){if(k===n){o.push(a.slice());return;}for(let i=k;i<n;i++){[a[k],a[i]]=[a[i],a[k]];p(k+1);[a[k],a[i]]=[a[i],a[k]];}})(0);return o;};
+  const form=(cat,j)=>cat.acc?cat.acc[j]:cat.ins?cat.ins[j]:cat.pre?cat.pre[j]:cat.items[j];
+  const predOf=(cat,j,neg)=>(neg?cat.neg:cat.pred)(cat.items[j],form(cat,j));
+  // ссылка на человека: [-1, имя] или [номер группы, предмет]
+  function who(cats,cand,ref){if(ref[0]<0)return ref[1];return cand[ref[0]].indexOf(ref[1]);}
+  function truth(cats,cand,cl){
+    const a=who(cats,cand,cl.a),b=who(cats,cand,cl.b);
+    if(cl.t==='is')return a===b;if(cl.t==='not')return a!==b;
+    const H=cats.findIndex(c=>c.id==='house'),pa=cand[H][a],pb=cand[H][b];
+    if(cl.t==='left')return pa<pb;if(cl.t==='next')return Math.abs(pa-pb)===1;return false;}
+  function subj(cats,ref,cap){if(ref[0]<0)return NAMES[ref[1]].n;return `${cap?'Т':'т'}от, кто ${predOf(cats[ref[0]],ref[1])},`;}
+  function text(cats,cl){
+    const A=cl.a,B=cl.b;
+    if(cl.t==='is'||cl.t==='not'){
+      const s=subj(cats,A,true);
+      if(B[0]<0)return A[0]<0?'':`${s} — это ${NAMES[B[1]].n}.`.replace(', —',' —');
+      return `${s} ${predOf(cats[B[0]],B[1],cl.t==='not')}.`;}
+    const obj=B[0]<0?(cl.t==='left'?NAMES[B[1]].g:NAMES[B[1]].i):(cl.t==='left'?`того, кто ${predOf(cats[B[0]],B[1])}`:`тем, кто ${predOf(cats[B[0]],B[1])}`);
+    return `${subj(cats,A,true)} живёт ${cl.t==='left'?'левее':'рядом с'} ${obj}.`;}
+  function randRef(cats,n,noName){const k=Math.floor(Math.random()*(cats.length+(noName?0:1)))-(noName?0:1);return k<0?[-1,Math.floor(Math.random()*n)]:[k,Math.floor(Math.random()*n)];}
+  function randClue(cats,sol,n,pos){
+    for(let t=0;t<200;t++){
+      const H=cats.findIndex(c=>c.id==='house');
+      let tp=pos&&Math.random()<0.35?(Math.random()<0.5?'left':'next'):(Math.random()<0.45?'is':'not');
+      const A=randRef(cats,n),B=randRef(cats,n);
+      if(A[0]===B[0])continue;if(A[0]<0&&B[0]<0)continue;
+      if((tp==='left'||tp==='next')&&(A[0]===H||B[0]===H))continue;
+      if(A[0]===H&&(tp==='is'||tp==='not')&&B[0]>=0&&Math.random()<0.5)continue;
+      const cl={t:tp,a:A,b:B};
+      // в is/not имя — первым
+      if((tp==='is'||tp==='not')&&B[0]<0){cl.a=B;cl.b=A;}
+      if(!truth(cats,sol,cl))continue;
+      if((tp==='left'||tp==='next')&&who(cats,sol,cl.a)===who(cats,sol,cl.b))continue;
+      return cl;}
+    return null;}
+  // n человек, k групп; pos — добавить дома 1..n и подсказки «левее»/«рядом»
+  function generate(n,k,pos){
+    for(let t=0;t<20;t++){
+      const cats=CATS.slice().sort(()=>Math.random()-.5).slice(0,k).map(c=>Object.assign({},c,{items:c.items.slice(0,n),acc:c.acc&&c.acc.slice(0,n),ins:c.ins&&c.ins.slice(0,n),pre:c.pre&&c.pre.slice(0,n)}));
+      if(pos)cats.push(Object.assign({},HOUSE,{items:HOUSE.items.slice(0,n)}));
+      const P=perms(n),sol=cats.map(()=>P[Math.floor(Math.random()*P.length)]);
+      // все варианты: для каждой группы — перестановка (кому какой предмет)
+      let all=[[]];for(let g=0;g<cats.length;g++){const nx=[];for(const a of all)for(const p of P)nx.push(a.concat([p]));all=nx;}
+      let live=all;const clues=[];
+      for(let s=0;s<60&&live.length>1;s++){
+        const cl=randClue(cats,sol,n,pos);if(!cl)continue;
+        const nx=live.filter(c=>truth(cats,c,cl));if(nx.length===live.length)continue;
+        live=nx;clues.push(cl);}
+      if(live.length!==1)continue;
+      // убрать лишние подсказки
+      for(let i=clues.length-1;i>=0;i--){const rest=clues.filter((_,j)=>j!==i);
+        if(all.filter(c=>rest.every(cl=>truth(cats,c,cl))).length===1)clues.splice(i,1);}
+      return{names:NAMES.slice(0,n).map(x=>x.n),cats:cats.map(c=>({id:c.id,name:c.name,items:c.items})),sol,clues:clues.sort(()=>Math.random()-.5).map(cl=>({cl,text:text(cats,cl)}))};}
+    return null;}
+  return{generate,truth,NAMES,CATS,HOUSE};})();
+
+/* ---------- Переливания: сосуды заданного объёма. Ход — перелить из одного в другой (до пустого
+   или до полного), на уровнях с краном ещё «наполнить» и «вылить». Цель — ровно X литров
+   в любом сосуде. Минимальное число ходов считаем перебором в ширину ---------- */
+const PourGen=(()=>{
+  function moves(st,cap,tap){
+    const out=[];
+    for(let i=0;i<cap.length;i++){
+      if(tap){if(st[i]<cap[i])out.push({t:'fill',i});if(st[i]>0)out.push({t:'empty',i});}
+      for(let j=0;j<cap.length;j++)if(i!==j&&st[i]>0&&st[j]<cap[j])out.push({t:'pour',i,j});}
+    return out;}
+  function apply(st,cap,m){const s=st.slice();
+    if(m.t==='fill')s[m.i]=cap[m.i];else if(m.t==='empty')s[m.i]=0;
+    else{const v=Math.min(s[m.i],cap[m.j]-s[m.j]);s[m.i]-=v;s[m.j]+=v;}return s;}
+  // наименьшее число ходов до каждого объёма в каком-нибудь сосуде
+  function dist(start,cap,tap){
+    const seen=new Map([[start.join(),0]]),q=[start],best={};
+    while(q.length){const s=q.shift(),d=seen.get(s.join());
+      s.forEach(v=>{if(best[v]==null)best[v]=d;});
+      for(const m of moves(s,cap,tap)){const t=apply(s,cap,m),k=t.join();if(!seen.has(k)){seen.set(k,d+1);q.push(t);}}}
+    return best;}
+  const SETS={1:{caps:[[3,5],[4,7],[5,8],[3,7],[5,9],[4,9]],tap:true,min:4,max:7},
+              2:{caps:[[8,5,3],[10,7,3],[12,7,5],[9,7,4],[11,6,4]],tap:false,min:5,max:9},
+              3:{caps:[[3,5,8],[4,7,10],[5,6,11],[3,7,12],[5,7,13],[4,9,11]],tap:true,min:6,max:10}};
+  function generate(lv){
+    const S=SETS[lv]||SETS[1];
+    for(let t=0;t<100;t++){
+      const cap=S.caps[Math.floor(Math.random()*S.caps.length)].slice();
+      const start=S.tap?cap.map(()=>0):cap.map((c,i)=>i===0?c:0);
+      const b=dist(start,cap,S.tap),ok=Object.keys(b).map(Number).filter(v=>v>0&&b[v]>=S.min&&b[v]<=S.max&&!start.includes(v));
+      if(!ok.length)continue;
+      const goal=ok[Math.floor(Math.random()*ok.length)];
+      return{cap,start,tap:S.tap,goal,best:b[goal]};}
+    return null;}
+  return{moves,apply,dist,generate,SETS};})();
+
+
+/* --- Мосты (Пространственное мышление). Соедините острова мостами по горизонтали и вертикали:
+       число на острове — сколько мостов от него отходит, между двумя островами не больше двух мостов,
+       мосты не пересекаются, все острова связаны. Нажмите остров, затем соседний на той же линии:
+       0 → 1 → 2 → 0 мостов. Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  const LV={1:[7,8],2:[9,13],3:[11,18]};
+  let c=null,root=null,box=null,svg=null,n=7,isl=null,E=null,cnt=null,sel=-1,onRes=null,msgT=0;
+  const deg=k=>E.reduce((s,e,i)=>s+(e.a===k||e.b===k?cnt[i]:0),0);
+  const done=()=>isl.filter((s,k)=>deg(k)===s.v).length;
+  function info(){c.setInfo(`Острова: ${done()} из ${isl.length}`);}
+  function say(t){const m=box.querySelector('.hs-m');m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{if(box)m.textContent='';},1600);}
+  function draw(){
+    const S=10,h=S/2,L=[];
+    E.forEach((e,i)=>{if(!cnt[i])return;const A=isl[e.a],B=isl[e.b],x1=A.c*S+h,y1=A.r*S+h,x2=B.c*S+h,y2=B.r*S+h;
+      const offs=cnt[i]===2?[-1.1,1.1]:[0];
+      offs.forEach(o=>L.push(`<line x1="${x1+(e.h?0:o)}" y1="${y1+(e.h?o:0)}" x2="${x2+(e.h?0:o)}" y2="${y2+(e.h?o:0)}" class="hs-b"/>`));});
+    const I=isl.map((s,k)=>{const d=deg(k),cls=['hs-i',k===sel?'sel':'',c.effects.done&&d===s.v?'ok':'',c.effects.errors&&d>s.v?'bad':''].join(' ');
+      return `<g class="${cls}" data-k="${k}"><rect x="${s.c*S}" y="${s.r*S}" width="${S}" height="${S}" fill="transparent"/><circle cx="${s.c*S+h}" cy="${s.r*S+h}" r="${h*0.8}"/><text x="${s.c*S+h}" y="${s.r*S+h}" dy=".36em">${s.v}</text></g>`;}).join('');
+    svg.innerHTML=L.join('')+I;}
+  function connectedAll(){return HashiGen.connected(isl,E,cnt);}
+  function tap(k){
+    if(sel<0||sel===k){sel=sel===k?-1:k;draw();return;}
+    const i=E.findIndex(e=>(e.a===sel&&e.b===k)||(e.a===k&&e.b===sel));
+    if(i<0){sel=k;draw();return;}   // не на одной линии — выбираем новый остров
+    if(!cnt[i]&&E[i].x.some(j=>cnt[j]>0)){say('Мост пересекал бы другой');sel=-1;draw();return;}
+    cnt[i]=(cnt[i]+1)%3;sel=-1;draw();info();
+    if(isl.every((s,q)=>deg(q)===s.v)&&connectedAll()){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{size:n,islands:isl.length}});}
+    else if(isl.every((s,q)=>deg(q)===s.v))say('Все числа верны, но острова не связаны в одну сеть');}
+  function down(e){if(!c)return;const g=e.target.closest('.hs-i');if(!g){if(sel>=0){sel=-1;draw();}return;}
+    e.preventDefault();if(c.effects.press)fxFlash(g,'press',150);tap(+g.dataset.k);}
+  function layout(){if(!svg)return;const s=Math.max(200,Math.floor(Math.min(root.clientWidth-4,root.clientHeight-34)));svg.style.width=svg.style.height=s+'px';}
+  return{
+    id:'bridges',title:'Мосты',section:'space',warmup:{maxLevel:'1',min:1.5},
+    desc:'Соедините острова мостами по горизонтали и вертикали. Число на острове — сколько мостов от него отходит; между двумя островами не больше двух мостов; мосты не пересекаются; все острова должны быть связаны. Нажмите остров, затем соседний: 0 → 1 → 2 → 0 мостов.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'7×7, 8 островов'},{id:'2',name:'Средний',hint:'9×9, 13 островов'},{id:'3',name:'Сложный',hint:'11×11, 18 островов'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатый остров на мгновение подсвечивается'},
+             {id:'done',name:'Подсветка готовых островов',hint:'Остров бледнеет, когда мостов столько, сколько нужно'},
+             {id:'errors',name:'Подсветка ошибок',hint:'Остров с лишними мостами — красным'}],
+    summary:r=>r.extra?`Поле: <b>${r.extra.size}×${r.extra.size}</b> · островов: ${r.extra.islands}`:'',
+    progress:()=>c?`Готово островов: <b>${done()}</b> из ${isl.length}`:'',
+    save:()=>c&&isl?{n,isl,cnt:cnt.slice()}:null,
+    _st:()=>({isl,E,cnt}),
+    start(ctx){
+      c=ctx;root=ctx.root;sel=-1;const[sz,k]=LV[ctx.level.id]||LV[1];n=sz;
+      const R=ctx.resume;
+      if(R&&R.n===n&&Array.isArray(R.isl)&&R.isl.length>1&&R.isl.every(s=>s&&[s.r,s.c,s.v].every(x=>Number.isInteger(x)&&x>=0)&&s.r<n&&s.c<n)){isl=R.isl;E=HashiGen.pairs(isl,n);
+        cnt=Array.isArray(R.cnt)&&R.cnt.length===E.length&&R.cnt.every(x=>x===0||x===1||x===2)?R.cnt.slice():new Array(E.length).fill(0);}
+      else{isl=HashiGen.generate(n,k).isl;E=HashiGen.pairs(isl,n);cnt=new Array(E.length).fill(0);}
+      root.classList.add('center');
+      box=document.createElement('div');box.className='hs';
+      box.innerHTML=`<svg class="hs-g" viewBox="0 0 ${n*10} ${n*10}"></svg><div class="hs-m"></div>`;
+      svg=box.querySelector('svg');root.appendChild(box);
+      svg.addEventListener('pointerdown',down);layout();onRes=layout;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    stop(){clearTimeout(msgT);if(svg)svg.removeEventListener('pointerdown',down);if(onRes)removeEventListener('resize',onRes);if(root)root.classList.remove('center');
+      box=null;svg=null;c=null;root=null;onRes=null;}
+  };
+})());
+
+/* --- Логические задачи (Логика). У каждого человека по одному предмету из каждой группы,
+       по подсказкам нужно понять, у кого что. Нажмите клетку таблицы и выберите вариант.
+       Подсказку можно нажать, чтобы зачеркнуть. Решение всегда одно.
+       Очки = время в секундах (меньше — лучше), неверные проверки — отдельно. --- */
+Registry.register((()=>{
+  const LV={1:[3,2,false],2:[4,3,false],3:[4,2,true]};
+  let c=null,box=null,P=null,val=null,used=null,sel=null,errs=0,lastBad='',msgT=0;
+  const N=()=>P.names.length,K=()=>P.cats.length,filled=()=>val.flat().filter(v=>v>=0).length;
+  function info(){c.setInfo(`Заполнено: ${filled()} из ${N()*K()}`+(c.train&&errs?` · ошибок: ${errs}`:''));}
+  function say(t,err){const m=box.querySelector('.lg-m');m.textContent=t;m.className='lg-m'+(err?' err':'');clearTimeout(msgT);msgT=setTimeout(()=>{if(box)m.textContent='';},2200);}
+  function draw(){
+    box.querySelectorAll('.lg-cl').forEach((el,i)=>el.classList.toggle('used',!!used[i]));
+    box.querySelectorAll('.lg-v').forEach(el=>{const p=+el.dataset.p,g=+el.dataset.g,v=val[p][g];
+      el.textContent=v>=0?P.cats[g].items[v]:'?';el.classList.toggle('empty',v<0);el.classList.toggle('sel',!!(sel&&sel.p===p&&sel.g===g));});
+    const pk=box.querySelector('.lg-pick');
+    if(!sel){pk.innerHTML='<div class="muted small" style="text-align:center;padding:8px">Нажмите клетку таблицы</div>';return;}
+    const g=sel.g,taken=new Set(val.map((r,p)=>p!==sel.p?r[g]:-1));
+    pk.innerHTML=`<div class="lg-pt">${esc(P.names[sel.p])} · ${esc(P.cats[g].name.toLowerCase())}</div><div class="lg-ob">${P.cats[g].items.map((it,j)=>`<button data-o="${j}" class="${taken.has(j)?'dim':''}${val[sel.p][g]===j?' on':''}">${esc(it)}</button>`).join('')}<button data-o="-1" class="clr">✕</button></div>`;}
+  function check(){
+    if(filled()<N()*K())return;
+    const ok=val.every((r,p)=>r.every((v,g)=>P.sol[g][p]===v));
+    if(ok){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{errors:errs,people:N(),groups:K()}});return;}
+    const key=JSON.stringify(val);if(key===lastBad)return;lastBad=key;
+    errs++;info();say('Есть ошибка — проверьте подсказки',true);
+    if(c.effects.error)fxFlash(box.querySelector('.lg-t'),'badf',400);}
+  // подсказку зачёркиваем по обычному нажатию (click), чтобы прокрутка списка её не задевала
+  function clk(e){if(!c||c.paused)return;const cl=e.target.closest('.lg-cl');if(!cl)return;used[+cl.dataset.i]=!used[+cl.dataset.i];draw();}
+  function down(e){if(!c)return;
+    const cell=e.target.closest('.lg-v'),o=e.target.closest('[data-o]');
+    if(cell){e.preventDefault();sel={p:+cell.dataset.p,g:+cell.dataset.g};draw();return;}
+    if(o&&sel){e.preventDefault();if(c.effects.press)fxFlash(o,'press',120);
+      const v=+o.dataset.o;val[sel.p][sel.g]=v;
+      // следующая пустая клетка в той же строке — удобно заполнять подряд
+      if(v>=0){const g2=val[sel.p].findIndex(x=>x<0);sel=g2>=0?{p:sel.p,g:g2}:null;}
+      draw();info();check();}}
+  return{
+    id:'logicgrid',title:'Логические задачи',section:'logic',warmup:{maxLevel:'1',min:1.5},
+    desc:'У каждого человека по одному предмету из каждой группы. По подсказкам выясните, у кого что: нажмите клетку таблицы и выберите вариант. Подсказку можно нажать, чтобы зачеркнуть. Дома стоят в ряд: №1 — левее всех.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'3 человека, 2 группы'},{id:'2',name:'Средний',hint:'4 человека, 3 группы'},{id:'3',name:'Сложный',hint:'4 человека, дома в ряд: «левее», «рядом»'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка на мгновение подсвечивается'},
+             {id:'error',name:'Подсветка ошибки',hint:'Таблица на мгновение подсвечивается красным, если решение неверное'}],
+    summary:r=>r.extra?`Неверных проверок: <b>${r.extra.errors}</b>`:'',
+    progress:()=>c?`Заполнено клеток: <b>${filled()}</b> из ${N()*K()}`:'',
+    save:()=>c&&P?{P,val:val.map(r=>r.slice()),used:used.slice(),errs}:null,
+    _P:()=>P,
+    start(ctx){
+      c=ctx;sel=null;errs=0;lastBad='';const[n,k,pos]=LV[ctx.level.id]||LV[1];
+      const R=ctx.resume;
+      if(R&&R.P&&Array.isArray(R.P.names)&&R.P.names.length===n&&Array.isArray(R.P.cats)&&Array.isArray(R.P.clues)&&Array.isArray(R.val)&&R.val.length===n&&R.val.every(r=>Array.isArray(r)&&r.length===R.P.cats.length)){
+        P=R.P;val=R.val.map(r=>r.slice());used=Array.isArray(R.used)?R.used.slice():[];errs=nInt(R.errs);}
+      else{P=LogicGen.generate(n,k,pos);val=P.names.map(()=>P.cats.map(()=>-1));used=[];}
+      box=document.createElement('div');box.className='lg';
+      box.innerHTML=`<div class="lg-cls">${P.clues.map((q,i)=>`<div class="lg-cl" data-i="${i}"><span>${i+1}.</span>${esc(q.text)}</div>`).join('')}</div>
+        <div class="lg-m"></div>
+        <table class="lg-t"><tr><th></th>${P.cats.map(g=>`<th>${esc(g.name)}</th>`).join('')}</tr>
+        ${P.names.map((nm,p)=>`<tr><th>${esc(nm)}</th>${P.cats.map((g,j)=>`<td><button class="lg-v" data-p="${p}" data-g="${j}"></button></td>`).join('')}</tr>`).join('')}</table>
+        <div class="lg-pick"></div>`;
+      box.addEventListener('pointerdown',down);box.addEventListener('click',clk);ctx.root.appendChild(box);
+      draw();info();ctx.startTimer();},
+    stop(){clearTimeout(msgT);if(box){box.removeEventListener('pointerdown',down);box.removeEventListener('click',clk);}box=null;c=null;}
+  };
+})());
+
+/* --- Переливания (Счёт). Сосуды разного объёма. Нажмите сосуд, затем другой — вода переливается,
+       пока первый не опустеет или второй не наполнится. На уровнях с краном сосуд можно наполнить
+       или вылить. Цель — ровно столько литров в любом сосуде.
+       Очки = время в секундах (меньше — лучше), ходы и минимум ходов — отдельно. --- */
+Registry.register((()=>{
+  let c=null,box=null,G=null,cur=null,hist=[],moves=0,sel=-1;
+  function info(){c.setInfo(`Цель: ${G.goal} л · ходов: ${moves}`);}
+  function draw(){
+    const mx=Math.max(...G.cap);
+    box.querySelector('.pr-j').innerHTML=G.cap.map((cp,i)=>`<div class="pj${i===sel?' sel':''}" data-j="${i}">
+      <div class="pj-v">${cur[i]} из ${cp} л</div>
+      <div class="pj-b" style="height:${Math.round(30+70*cp/mx)}%"><div class="pj-w" style="height:${cur[i]/cp*100}%"></div>${[...Array(cp-1)].map((_,k)=>`<i style="bottom:${(k+1)/cp*100}%"></i>`).join('')}</div>
+      ${G.tap?`<div class="pj-t"><button data-f="${i}">Наполнить</button><button data-e="${i}">Вылить</button></div>`:''}</div>`).join('');
+    box.querySelector('[data-u]').disabled=!hist.length;}
+  function act(m){
+    hist.push(cur.slice());cur=PourGen.apply(cur,G.cap,m);moves=hist.length;sel=-1;draw();info();
+    if(cur.includes(G.goal)){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{moves,best:G.best,goal:G.goal,cap:G.cap.join('/')}});}}
+  function down(e){if(!c)return;
+    const f=e.target.closest('[data-f]'),em=e.target.closest('[data-e]'),u=e.target.closest('[data-u]'),j=e.target.closest('.pj');
+    if(f){e.preventDefault();const i=+f.dataset.f;if(c.effects.press)fxFlash(f,'press',120);if(cur[i]<G.cap[i])act({t:'fill',i});return;}
+    if(em){e.preventDefault();const i=+em.dataset.e;if(c.effects.press)fxFlash(em,'press',120);if(cur[i]>0)act({t:'empty',i});return;}
+    if(u){e.preventDefault();if(hist.length){cur=hist.pop();moves=hist.length;sel=-1;draw();info();}return;}
+    if(j){e.preventDefault();const i=+j.dataset.j;
+      if(sel<0){if(cur[i]>0){sel=i;draw();}return;}
+      if(sel===i){sel=-1;draw();return;}
+      if(cur[i]>=G.cap[i]){sel=cur[i]>0?i:-1;draw();return;}
+      act({t:'pour',i:sel,j:i});}}
+  return{
+    id:'pour',title:'Переливания',section:'count',warmup:{maxLevel:'1',min:1},
+    desc:'Нажмите сосуд, затем другой — вода переливается, пока первый не опустеет или второй не наполнится. На уровнях с краном сосуд можно «Наполнить» или «Вылить». Получите ровно столько литров, сколько указано в цели, в любом сосуде.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'2 сосуда и кран'},{id:'2',name:'Средний',hint:'3 сосуда, без крана'},{id:'3',name:'Сложный',hint:'3 сосуда и кран'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка на мгновение подсвечивается'}],
+    summary:r=>r.extra?`Ходов: <b>${r.extra.moves}</b> · минимум: ${r.extra.best}`:'',
+    progress:()=>c?`Цель: <b>${G.goal} л</b> · ходов: ${moves}`:'',
+    save:()=>c&&G?{G,cur:cur.slice(),hist:hist.map(h=>h.slice()),moves}:null,
+    _G:()=>({G,cur}),
+    start(ctx){
+      c=ctx;sel=-1;hist=[];moves=0;
+      const R=ctx.resume,okS=(a,cap)=>Array.isArray(a)&&a.length===cap.length&&a.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=cap[i]);
+      if(R&&R.G&&Array.isArray(R.G.cap)&&R.G.cap.length>=2&&okS(R.cur,R.G.cap)&&Number.isInteger(R.G.goal)){G=R.G;cur=R.cur.slice();hist=Array.isArray(R.hist)?R.hist.filter(h=>okS(h,G.cap)):[];moves=nInt(R.moves);}
+      else{G=PourGen.generate(ctx.level.id);cur=G.start.slice();}
+      box=document.createElement('div');box.className='pr-w';
+      box.innerHTML=`<div class="pr-goal">Цель: <b>${G.goal} л</b> в любом сосуде</div><div class="pr-j"></div><button class="pr-u" data-u="1">↶ Отменить ход</button>`;
+      box.addEventListener('pointerdown',down);ctx.root.appendChild(box);
+      draw();info();ctx.startTimer();},
+    stop(){if(box)box.removeEventListener('pointerdown',down);box=null;c=null;}
+  };
+})());
+
+/* --- Переключение задач (Гибкость мышления). Пара «цифра + буква» появляется в верхней или нижней
+       половине. Сверху — оцените цифру (чётная или нечётная), снизу — букву (гласная или согласная).
+       Очки = время в секундах + 2 с за каждую ошибку (меньше — лучше); отдельно — «цена переключения»:
+       насколько медленнее ответ сразу после смены правила. --- */
+Registry.register((()=>{
+  const LV={1:{n:16,mode:'alt'},2:{n:24,mode:'rnd'},3:{n:32,mode:'rnd'}};
+  const VOW='АЕИОУЫЭЮЯ',CON='БВГДЖЗКЛМНПРСТФХЧШ',PEN=2;
+  let c=null,box=null,cfg=null,seq=[],k=0,errs=0,t0=0,lock=0,rtS=[],rtR=[],ended=false;
+  function gen(n,mode){
+    const out=[];
+    for(let i=0;i<n;i++){
+      const top=mode==='alt'?Math.floor(i/2)%2===0:(i===0?Math.random()<.5:(Math.random()<.5?out[i-1].top:!out[i-1].top));
+      const even=Math.random()<.5,vow=Math.random()<.5;
+      const d=even?[2,4,6,8][rndI(0,3)]:[3,5,7,9][rndI(0,3)],l=vow?VOW[rndI(0,VOW.length-1)]:CON[rndI(0,CON.length-1)];
+      out.push({top,d,l,even,vow});}
+    return out;}
+  function show(){
+    if(k>=seq.length){end();return;}
+    const q=seq[k];
+    box.querySelectorAll('.sw-h').forEach(h=>{const isTop=h.dataset.h==='t';h.querySelector('.sw-s').textContent=isTop===q.top?`${q.d}${q.l}`:'';h.classList.toggle('on',isTop===q.top);});
+    t0=performance.now();
+    c.setInfo(`${k+1} из ${seq.length}`+(c.train&&errs?` · ошибок: ${errs}`:''));}
+  function answer(left){
+    if(!c||ended||c.paused||performance.now()<lock)return;
+    const q=seq[k],right=q.top?q.even:q.vow,ok=left===right,rt=performance.now()-t0;
+    if(ok){if(k>0)(q.top!==seq[k-1].top?rtS:rtR).push(rt);if(c.effects.right)fxFlash(box.querySelector('.sw-h.on'),'okf',250);}
+    else{errs++;lock=performance.now()+300;if(c.effects.error)fxFlash(box.querySelector('.sw-h.on'),'badf',350);}
+    k++;show();}
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  function end(){if(ended)return;ended=true;const t=c.elapsed(),s=avg(rtS),r=avg(rtR);
+    c.finish({score:t/1000+(c.train?errs*PEN:0),timeMs:t,extra:{errors:errs,trials:seq.length,penalty:errs*PEN,switchCost:s!=null&&r!=null?Math.round(s-r):null}});}
+  function down(e){const b=e.target.closest('[data-a]');if(!b||!c)return;e.preventDefault();if(c.effects.press)fxFlash(b,'press',120);answer(b.dataset.a==='l');}
+  function onKey(e){if(!c)return;if(e.key==='ArrowLeft'||e.key==='f'||e.key==='а'){e.preventDefault();answer(true);}else if(e.key==='ArrowRight'||e.key==='j'||e.key==='о'){e.preventDefault();answer(false);}}
+  return{
+    id:'switch',title:'Переключение задач',section:'flex',warmup:{maxLevel:'2',min:0.8},
+    desc:'Появляется пара «цифра и буква». Если она в верхней половине — оцените цифру: чётная или нечётная. Если в нижней — букву: гласная или согласная. Отвечайте кнопками внизу. Ошибка добавляет 2 секунды.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'По очереди',hint:'16 заданий, правило меняется каждые 2'},{id:'2',name:'Вперемешку',hint:'24 задания, смена правила неожиданная'},{id:'3',name:'Длинный',hint:'32 задания вперемешку'}],
+    score:{unit:'с (со штрафом)',short:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка на мгновение подсвечивается'},
+             {id:'right',name:'Подсветка верного ответа',hint:'Половина на мгновение подсвечивается зелёным'},
+             {id:'error',name:'Подсветка ошибки',hint:'Половина на мгновение подсвечивается красным'}],
+    summary:r=>r.extra?`Ошибок: <b>${r.extra.errors}</b>${r.extra.penalty?` · штраф ${r.extra.penalty} с`:''}${r.extra.switchCost!=null?`<br>Цена переключения: <b>${r.extra.switchCost>0?'+':''}${r.extra.switchCost} мс</b> на ответ после смены правила`:''}`:'',
+    progress:()=>c?`Задание <b>${Math.min(k+1,seq.length)}</b> из ${seq.length}`:'',
+    save:()=>c&&!ended?{seq,k,errs,rtS,rtR}:null,
+    _q:()=>seq[k],
+    start(ctx){
+      c=ctx;cfg=LV[ctx.level.id]||LV[1];k=0;errs=0;lock=0;rtS=[];rtR=[];ended=false;
+      const R=ctx.resume;
+      if(R&&Array.isArray(R.seq)&&R.seq.length===cfg.n&&R.seq.every(q=>q&&typeof q.top==='boolean'&&Number.isInteger(q.d)&&typeof q.l==='string')){
+        seq=R.seq;k=Math.min(nInt(R.k),cfg.n-1);errs=nInt(R.errs);rtS=Array.isArray(R.rtS)?R.rtS.filter(x=>typeof x==='number'):[];rtR=Array.isArray(R.rtR)?R.rtR.filter(x=>typeof x==='number'):[];}
+      else seq=gen(cfg.n,cfg.mode);
+      box=document.createElement('div');box.className='sw';
+      box.innerHTML=`<div class="sw-h" data-h="t"><div class="sw-r">Цифра: чётная или нечётная?</div><div class="sw-s"></div></div>
+        <div class="sw-h" data-h="b"><div class="sw-r">Буква: гласная или согласная?</div><div class="sw-s"></div></div>
+        <div class="sw-k"><button data-a="l"><b>Чётная</b><span>Гласная</span></button><button data-a="r"><b>Нечётная</b><span>Согласная</span></button></div>`;
+      box.addEventListener('pointerdown',down);addEventListener('keydown',onKey);ctx.root.appendChild(box);
+      ctx.startTimer();show();},
+    resume(){if(c&&!ended)t0=performance.now();},   // время ответа после паузы считаем заново
+    stop(){if(box)box.removeEventListener('pointerdown',down);removeEventListener('keydown',onKey);box=null;c=null;}
+  };
+})());
+
+/* =====================================================================
    6. ИНТЕРФЕЙС: экраны и переходы (кнопка «Назад» телефона работает как стрелка в шапке)
    ===================================================================== */
 const view=$('#view');
@@ -2535,6 +3002,10 @@ const ADAPT={
   skyscrapers:{1:[45,150],2:[150,420],3:[300,900]},
   binairo:{1:[60,180],2:[150,420],3:[300,900]},
   nonogram:{1:[30,90],2:[90,240],3:[180,480]},
+  bridges:{1:[60,180],2:[150,420],3:[300,900]},
+  logicgrid:{1:[60,180],2:[180,480],3:[240,600]},
+  pour:{1:[30,120],2:[45,180],3:[60,240]},
+  switch:{1:[25,45],2:[35,60],3:[50,85]},
 };
 function rateRec(mod,r){
   if(!r||r.mode!=='train')return null;
