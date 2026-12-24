@@ -297,6 +297,15 @@ main.run .strip .tm{margin-left:auto}
 .pk-a{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pk-a button{min-height:50px;border-radius:12px;background:#eef2f7;font-size:17px;font-weight:600;color:#3b4656;touch-action:manipulation}
 .pk-a button:disabled{color:#c2cad6}.pk-a button.press{background:#bcd3f7}
+/* Найди отличия */
+.df{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:4px}
+.df-s{display:block;border:2px solid #9aa5b4;border-radius:8px;touch-action:manipulation}
+/* Слежение за объектами */
+.mo{position:absolute;inset:0;overflow:hidden;touch-action:manipulation}
+.mo-b{position:absolute;left:0;top:0;border-radius:50%;background:#8299bd;border:3px solid #5a6e8f;box-sizing:border-box}
+.mo-b.tg{background:#e3893b;border-color:#b0611d}.mo-b.pk{background:#1f6feb;border-color:#174ea8}
+.mo-b.ok{background:#3a9a52;border-color:#24703a}.mo-b.bad{background:#d93a3a;border-color:#a32525}.mo-b.miss{border:4px dashed #3a9a52}
+
 
 
 
@@ -485,7 +494,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.32',APP_DATE='24.12.2026';
+const APP_VERSION='0.33',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -3541,6 +3550,187 @@ Registry.register((()=>{
 })());
 
 /* =====================================================================
+   Итерация 8: скрытая фигура, найди отличия, слежение за объектами
+   ===================================================================== */
+
+/* ---------- Скрытая фигура: простая фигура из отрезков по точкам сетки спрятана в одном из четырёх
+   сложных рисунков (тот же размер и поворот). Рисунки — наборы единичных отрезков: по горизонтали,
+   вертикали и диагонали. В неверных рисунках фигуры нет ни при каком сдвиге ---------- */
+const HideGen=(()=>{
+  const D=[[1,0],[0,1],[1,1],[1,-1]];
+  const ek=(a,b)=>{const[p,q]=a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1])?[a,b]:[b,a];return p.join(',')+'-'+q.join(',');};
+  const allEdges=n=>{const o=[];for(let x=0;x<=n;x++)for(let y=0;y<=n;y++)for(const[dx,dy]of D){const X=x+dx,Y=y+dy;if(X<=n&&Y>=0&&Y<=n)o.push([[x,y],[X,Y]]);}return o;};
+  // простая фигура: связная ломаная/контур из k отрезков в квадрате s×s
+  function shape(k,s){for(;;){const E=new Map();let p=[rndI(0,s),rndI(0,s)];const pts=[p];
+      for(let t=0;t<60&&E.size<k;t++){const[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]),q=[p[0]+dx,p[1]+dy];
+        if(q[0]<0||q[1]<0||q[0]>s||q[1]>s)continue;const k2=ek(p,q);if(!E.has(k2))E.set(k2,[p,q]);p=Math.random()<.25?pick(pts):q;pts.push(q);}
+      const es=[...E.values()],xs=es.flat().map(v=>v[0]),ys=es.flat().map(v=>v[1]);
+      if(es.length<k||Math.max(...xs)-Math.min(...xs)<1||Math.max(...ys)-Math.min(...ys)<1)continue;
+      const mx=Math.min(...xs),my=Math.min(...ys);return es.map(([a,b])=>[[a[0]-mx,a[1]-my],[b[0]-mx,b[1]-my]]);}}
+  const ext=sh=>[Math.max(...sh.flat().map(v=>v[0])),Math.max(...sh.flat().map(v=>v[1]))];
+  function contains(fig,sh,n){const F=new Set(fig.map(([a,b])=>ek(a,b))),[w,h]=ext(sh);
+    for(let ox=0;ox+w<=n;ox++)for(let oy=0;oy+h<=n;oy++)if(sh.every(([a,b])=>F.has(ek([a[0]+ox,a[1]+oy],[b[0]+ox,b[1]+oy]))))return true;return false;}
+  function figure(sh,n,extra,withShape){
+    const[w,h]=ext(sh),ox=rndI(0,n-w),oy=rndI(0,n-h),E=new Map();
+    let base=sh.map(([a,b])=>[[a[0]+ox,a[1]+oy],[b[0]+ox,b[1]+oy]]);
+    if(!withShape){base=shuffleA(base.slice()).slice(1);}          // неверный: одного отрезка фигуры нет — похоже, но не то
+    base.forEach(([a,b])=>E.set(ek(a,b),[a,b]));
+    const all=shuffleA(allEdges(n)),start=E.size;
+    for(const[a,b]of all){if(E.size>=start+extra)break;const k=ek(a,b);if(!E.has(k))E.set(k,[a,b]);}
+    return[...E.values()];}
+  const LV={1:{n:4,k:4,s:2,extra:7},2:{n:5,k:5,s:2,extra:14},3:{n:6,k:6,s:3,extra:24}};
+  function task(lv){const L=LV[lv]||LV[1];
+    for(;;){const sh=shape(L.k,L.s),right=figure(sh,L.n,L.extra,true),wrong=[];
+      for(let t=0;t<60&&wrong.length<3;t++){const f=figure(sh,L.n,L.extra,false);if(!contains(f,sh,L.n))wrong.push(f);}
+      if(wrong.length<3)continue;
+      const opts=shuffleA([right,...wrong]);return{n:L.n,sh,opts,ans:opts.indexOf(right)};}}
+  return{shape,figure,contains,task,LV,ext};})();
+
+/* ---------- Найди отличия: сетка предметов (фигура, цвет, размер); на второй картинке K отличий ---------- */
+const DiffGen=(()=>{
+  const SH=['c','s','t','d','st'],CO=['#dc2626','#1d4ed8','#15803d','#eab308','#8a5cd6','#e3893b'];
+  const LV={1:{n:4,k:3,kinds:['shape','color','gone']},2:{n:5,k:5,kinds:['shape','color','gone','size']},3:{n:6,k:7,kinds:['shape','color','gone','size','rot']}};
+  function generate(lv){const L=LV[lv]||LV[1],N=L.n;
+    const A=[...Array(N*N)].map(()=>({s:pick(SH),c:pick(CO),z:pick([.7,.85,1]),r:pick([0,0,45]),jx:rndI(-12,12)/100,jy:rndI(-12,12)/100}));
+    const B=A.map(o=>Object.assign({},o)),diffs=shuffleA([...Array(N*N).keys()]).slice(0,L.k);
+    for(const i of diffs){const kind=pick(L.kinds),o=B[i];
+      if(kind==='shape')o.s=pick(SH.filter(x=>x!==o.s));else if(kind==='color')o.c=pick(CO.filter(x=>x!==o.c));
+      else if(kind==='gone')o.gone=true;else if(kind==='size')o.z=o.z===1?.62:1;else o.r=o.r?0:45;
+      if(kind==='rot'&&(o.s==='c'))o.s='s';}   // круг при повороте не меняется — меняем на квадрат
+    return{n:N,A,B,diffs};}
+  return{generate,LV,SH,CO};})();
+
+/* --- Скрытая фигура (Внимание). В каком из четырёх рисунков спрятана фигура сверху — того же размера
+       и так же повёрнутая? 8 заданий; очки = время + 5 с за ошибку. --- */
+function hideSvg(edges,n,big){const S=10,dots=[];
+  for(let x=0;x<=n;x++)for(let y=0;y<=n;y++)dots.push(`<circle cx="${x*S}" cy="${y*S}" r=".7" fill="#c9d0db"/>`);
+  return svgWrap(dots.join('')+edges.map(([a,b])=>`<line x1="${a[0]*S}" y1="${a[1]*S}" x2="${b[0]*S}" y2="${b[1]*S}" stroke="#1b2430" stroke-width="${big?1.8:1.3}" stroke-linecap="round"/>`).join(''),[0,0,n*S,n*S],3);}
+Registry.register(quizModule({N:8,PEN:5,
+  gen:lv=>HideGen.task(lv),
+  render:t=>{const[w,h]=HideGen.ext(t.sh),m=Math.max(w,h);
+    return{title:'В каком рисунке спрятана эта фигура (того же размера, не повёрнутая)?',q:`<div style="width:${Math.min(100,30+m*22)}%;height:100%;max-width:200px;display:flex;align-items:center">${hideSvg(t.sh,m,true)}</div>`,opts:t.opts.map(o=>hideSvg(o,t.n,false))};},
+  mod:{id:'hidden',title:'Скрытая фигура',section:'attention',warmup:{maxLevel:'1',min:1.5},
+    desc:'Вверху — простая фигура. Найдите рисунок, в котором она спрятана среди других линий: того же размера и так же повёрнутая. 8 заданий, ошибка — +5 секунд.',
+    levels:[{id:'1',name:'Лёгкий',hint:'мало лишних линий'},{id:'2',name:'Средний',hint:'больше линий'},{id:'3',name:'Сложный',hint:'фигура крупнее, линий много'}]}}));
+
+/* --- Найди отличия (Внимание). Две картинки, на нижней несколько отличий: другая фигура, цвет, размер,
+       поворот или предмета нет. Нажимайте на отличия на любой из картинок.
+       Очки = время в секундах + 3 с за промах (меньше — лучше). --- */
+Registry.register((()=>{
+  const PEN=3;
+  let c=null,root=null,box=null,G=null,found=[],errs=0,onRes=null,markT=0;
+  function item(o,i,n){if(o.gone)return '';const x=(i%n)*10+5+o.jx*10,y=Math.floor(i/n)*10+5+o.jy*10,z=o.z*3.6;
+    const tr=`transform="translate(${x} ${y}) rotate(${o.r})"`,f=`fill="${o.c}" stroke="#1b2430" stroke-width=".5"`;
+    if(o.s==='c')return `<circle ${tr} r="${z}" ${f}/>`;
+    if(o.s==='s')return `<rect ${tr} x="${-z*.9}" y="${-z*.9}" width="${z*1.8}" height="${z*1.8}" ${f}/>`;
+    if(o.s==='t')return `<polygon ${tr} points="0,${-z*1.1} ${z},${z*.8} ${-z},${z*.8}" ${f}/>`;
+    if(o.s==='d')return `<polygon ${tr} points="0,${-z*1.2} ${z*.8},0 0,${z*1.2} ${-z*.8},0" ${f}/>`;
+    const p=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?z*.45:z*1.15;p.push(`${(r*Math.cos(a)).toFixed(2)},${(r*Math.sin(a)).toFixed(2)}`);}
+    return `<polygon ${tr} points="${p.join(' ')}" ${f}/>`;}
+  function pic(list,which){const n=G.n;
+    return `<svg class="df-s" data-w="${which}" viewBox="0 0 ${n*10} ${n*10}"><rect width="${n*10}" height="${n*10}" fill="#fff"/>${list.map((o,i)=>item(o,i,n)).join('')}
+      ${found.map(i=>`<circle cx="${(i%n)*10+5}" cy="${Math.floor(i/n)*10+5}" r="5.2" fill="none" stroke="#3a9a52" stroke-width="1.3"/>`).join('')}<g class="df-x"></g></svg>`;}
+  function info(){c.setInfo(`Найдено: ${found.length} из ${G.diffs.length}`+(c.train&&errs?` · промахов: ${errs}`:''));}
+  function draw(){box.querySelector('.df-a').innerHTML=pic(G.A,'a');box.querySelector('.df-b').innerHTML=pic(G.B,'b');layout();}
+  function down(e){if(!c)return;const sv=e.target.closest('.df-s');if(!sv)return;e.preventDefault();
+    const r=sv.getBoundingClientRect(),n=G.n,cx=Math.floor((e.clientX-r.left)/r.width*n),cy=Math.floor((e.clientY-r.top)/r.height*n);
+    if(cx<0||cy<0||cx>=n||cy>=n)return;const i=cy*n+cx;
+    if(found.includes(i))return;
+    if(G.diffs.includes(i)){found.push(i);draw();info();
+      if(found.length===G.diffs.length){const t=c.elapsed();c.finish({score:t/1000+(c.train?errs*PEN:0),timeMs:t,extra:{diffs:G.diffs.length,errors:errs,penalty:errs*PEN}});}
+      return;}
+    errs++;info();
+    // промах: крестик на месте нажатия на секунду
+    const px=(e.clientX-r.left)/r.width*n*10,py=(e.clientY-r.top)/r.height*n*10;
+    box.querySelectorAll('.df-x').forEach(g=>g.innerHTML=`<path d="M${px-2.5} ${py-2.5}L${px+2.5} ${py+2.5}M${px+2.5} ${py-2.5}L${px-2.5} ${py+2.5}" stroke="#d93a3a" stroke-width="1.2"/>`);
+    clearTimeout(markT);markT=setTimeout(()=>{if(box)box.querySelectorAll('.df-x').forEach(g=>g.innerHTML='');},700);}
+  function layout(){if(!box)return;const s=Math.max(150,Math.floor(Math.min(root.clientWidth-12,(root.clientHeight-22)/2)));box.querySelectorAll('.df-s').forEach(v=>{v.style.width=v.style.height=s+'px';});}
+  return{
+    id:'diff',title:'Найди отличия',section:'attention',warmup:{maxLevel:'1',min:1},
+    desc:'На нижней картинке несколько отличий от верхней: другая фигура, цвет, размер, поворот, или предмета нет. Нажимайте на отличия на любой из картинок. Промах — +3 секунды.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'16 предметов, 3 отличия'},{id:'2',name:'Средний',hint:'25 предметов, 5 отличий'},{id:'3',name:'Сложный',hint:'36 предметов, 7 отличий, есть повороты'}],
+    score:{unit:'с (со штрафом)',short:'с',better:'low'},
+    summary:r=>r.extra?`Промахов: <b>${r.extra.errors}</b>${r.extra.penalty?` · штраф ${r.extra.penalty} с`:''}`:'',
+    progress:()=>c?`Найдено отличий: <b>${found.length}</b> из ${G.diffs.length}`:'',
+    save:()=>c&&G?{G,found:found.slice(),errs}:null,
+    _G:()=>G,
+    start(ctx){
+      c=ctx;root=ctx.root;found=[];errs=0;
+      const R=ctx.resume;
+      if(R&&R.G&&Number.isInteger(R.G.n)&&Array.isArray(R.G.A)&&R.G.A.length===R.G.n*R.G.n&&Array.isArray(R.G.B)&&Array.isArray(R.G.diffs)){G=R.G;found=Array.isArray(R.found)?R.found.filter(i=>G.diffs.includes(i)):[];errs=nInt(R.errs);}
+      else G=DiffGen.generate(ctx.level.id);
+      box=document.createElement('div');box.className='df';box.innerHTML='<div class="df-a"></div><div class="df-b"></div>';
+      root.appendChild(box);box.addEventListener('pointerdown',down);
+      draw();info();onRes=layout;addEventListener('resize',onRes);ctx.startTimer();},
+    stop(){clearTimeout(markT);if(box)box.removeEventListener('pointerdown',down);if(onRes)removeEventListener('resize',onRes);box=null;c=null;root=null;onRes=null;}
+  };
+})());
+
+/* --- Слежение за объектами (Внимание). Несколько кружков подсвечены — запомните их. Потом все кружки
+       одинаковые и двигаются; когда остановятся, нажмите те, что были подсвечены. 5 раундов.
+       Очки = доля верно найденных, % (больше — лучше). --- */
+Registry.register((()=>{
+  const ROUNDS=5,LV={1:{n:6,k:2,sec:6,sp:.18},2:{n:8,k:3,sec:7,sp:.22},3:{n:10,k:4,sec:8,sp:.27}};
+  let c=null,root=null,area=null,cfg=null,balls=[],state='',round=0,hits=0,picked=[],raf=0,tm=[],last=0,tEnd=0,ended=false;
+  const clear=()=>{tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);};
+  const later=(f,ms)=>tm.push(setTimeout(()=>{if(c&&!c.paused)f();},ms));
+  function R(){return area.clientWidth*0.055+12;}
+  function info(t){c.setInfo(`Раунд ${Math.min(round+1,ROUNDS)} из ${ROUNDS} · ${t}`);}
+  function place(){
+    const W=area.clientWidth,H=area.clientHeight,r=R();balls=[];
+    for(let i=0;i<cfg.n;i++){let x,y,ok=false;for(let t=0;t<80&&!ok;t++){x=r+Math.random()*(W-2*r);y=r+Math.random()*(H-2*r);ok=balls.every(b=>Math.hypot(b.x-x,b.y-y)>2.4*r);}
+      const a=Math.random()*Math.PI*2,v=cfg.sp*Math.min(W,H);balls.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,tg:i<cfg.k});}
+    area.innerHTML=balls.map((b,i)=>`<div class="mo-b" data-i="${i}"></div>`).join('');}
+  function render(){const r=R();area.querySelectorAll('.mo-b').forEach((el,i)=>{const b=balls[i];el.style.width=el.style.height=2*r+'px';el.style.transform=`translate(${b.x-r}px,${b.y-r}px)`;});}
+  function cls(fn){area.querySelectorAll('.mo-b').forEach((el,i)=>{el.className='mo-b '+(fn(i)||'');});}
+  function startRound(){
+    if(round>=ROUNDS){end();return;}
+    state='show';picked=[];place();render();cls(i=>balls[i].tg?'tg':'');info('запомните');
+    later(()=>{cls(()=>'');state='move';info('следите');last=performance.now();tEnd=last+cfg.sec*1000;raf=requestAnimationFrame(step);},2000);}
+  function step(now){
+    if(!c||state!=='move'||c.paused)return;
+    const dt=Math.min(0.05,(now-last)/1000);last=now;const W=area.clientWidth,H=area.clientHeight,r=R();
+    for(const b of balls){b.x+=b.vx*dt;b.y+=b.vy*dt;
+      if(b.x<r){b.x=r;b.vx=Math.abs(b.vx);}if(b.x>W-r){b.x=W-r;b.vx=-Math.abs(b.vx);}
+      if(b.y<r){b.y=r;b.vy=Math.abs(b.vy);}if(b.y>H-r){b.y=H-r;b.vy=-Math.abs(b.vy);}
+      if(Math.random()<dt*0.6){const a=Math.atan2(b.vy,b.vx)+(Math.random()-.5)*1.2,v=Math.hypot(b.vx,b.vy);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;}}
+    // кружки не проходят друг сквозь друга — отталкиваются
+    for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<2*r&&d>0){const nx=(a.x-b.x)/d,ny=(a.y-b.y)/d,o=(2*r-d)/2;a.x+=nx*o;a.y+=ny*o;b.x-=nx*o;b.y-=ny*o;[a.vx,b.vx]=[b.vx,a.vx];[a.vy,b.vy]=[b.vy,a.vy];}}
+    render();
+    if(now>=tEnd){state='pick';info(`нажмите ${cfg.k}`);return;}
+    raf=requestAnimationFrame(step);}
+  function down(e){if(!c||state!=='pick')return;const el=e.target.closest('.mo-b');if(!el)return;e.preventDefault();
+    const i=+el.dataset.i;if(picked.includes(i))return;picked.push(i);el.classList.add('pk');
+    if(picked.length<cfg.k){info(`нажмите ещё ${cfg.k-picked.length}`);return;}
+    state='res';const h=picked.filter(j=>balls[j].tg).length;hits+=h;
+    cls(j=>balls[j].tg&&picked.includes(j)?'ok':picked.includes(j)?'bad':balls[j].tg?'miss':'');
+    info(`верно ${h} из ${cfg.k}`);round++;later(startRound,1400);}
+  function end(){if(ended)return;ended=true;clear();const tot=ROUNDS*cfg.k;
+    c.finish({score:Math.round(hits/tot*100),extra:{hits,total:tot,balls:cfg.n,targets:cfg.k}});}
+  return{
+    id:'tracking',title:'Слежение за объектами',section:'attention',ownTimer:true,warmup:{maxLevel:'1',min:1.2},
+    desc:'Несколько кружков на 2 секунды подсвечиваются — запомните их. Потом все кружки становятся одинаковыми и двигаются. Когда остановятся, нажмите те, что были подсвечены. 5 раундов.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'6 кружков, следить за 2'},{id:'2',name:'Средний',hint:'8 кружков, следить за 3'},{id:'3',name:'Сложный',hint:'10 кружков, за 4, быстрее'}],
+    score:{unit:'% верно',short:'%',better:'high'},
+    summary:r=>r.extra?`Найдено: <b>${r.extra.hits} из ${r.extra.total}</b>`:'',
+    progress:()=>c?`Раунд <b>${Math.min(round+1,ROUNDS)}</b> из ${ROUNDS} · найдено ${hits}`:'',
+    save:()=>c&&!ended?{round,hits}:null,
+    _st:()=>({state,balls,cfg,round,hits}),
+    start(ctx){
+      c=ctx;root=ctx.root;cfg=LV[ctx.level.id]||LV[1];round=0;hits=0;ended=false;
+      const Rs=ctx.resume;if(Rs){round=Math.min(nInt(Rs.round),ROUNDS-1);hits=nInt(Rs.hits);}
+      area=document.createElement('div');area.className='mo';root.appendChild(area);
+      area.addEventListener('pointerdown',down);ctx.startTimer();startRound();},
+    pause(){clear();state='';},
+    resume(){if(c&&!ended)startRound();},   // после паузы раунд заново
+    stop(){clear();if(area)area.removeEventListener('pointerdown',down);area=null;c=null;root=null;}
+  };
+})());
+
+/* =====================================================================
    6. ИНТЕРФЕЙС: экраны и переходы (кнопка «Назад» телефона работает как стрелка в шапке)
    ===================================================================== */
 const view=$('#view');
@@ -4001,6 +4191,9 @@ const ADAPT={
   cubenet:{1:[40,100],2:[60,150],3:[80,200]},
   folding:{1:[35,90],2:[50,120],3:[70,160]},
   packing:{1:[20,60],2:[40,120],3:[60,180]},
+  hidden:{1:[40,100],2:[60,150],3:[90,200]},
+  diff:{1:[20,60],2:[40,100],3:[60,150]},
+  tracking:{1:[90,70],2:[85,65],3:[80,60]},
 };
 function rateRec(mod,r){
   if(!r||r.mode!=='train')return null;
