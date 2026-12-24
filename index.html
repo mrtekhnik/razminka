@@ -229,6 +229,21 @@ main.run .strip .tm{margin-left:auto}
 .sw-k button{min-height:84px;border-radius:14px;background:#eef2f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:manipulation}
 .sw-k b{font-size:19px;color:#1b2430}.sw-k span{font-size:17px;color:#4a5566}
 .sw-k button.press{background:#bcd3f7}
+/* Калькудоку */
+.kd-g{display:grid;grid-auto-rows:1fr;border:2px solid #34405a;background:#fff}
+.kd-c{position:relative;border-right:1px solid #d3d9e2;border-bottom:1px solid #d3d9e2;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;font-size:inherit;color:#2559c9;touch-action:manipulation}
+.kd-c.kbr{border-right:2px solid #34405a}.kd-c.kbb{border-bottom:2px solid #34405a}
+.kd-c i{position:absolute;top:3%;left:6%;font-style:normal;font-size:.38em;font-weight:700;color:#1b2430;line-height:1}
+.kd-c b{font-weight:400}.kd-c.giv b{color:#1b2430;font-weight:600}
+.kd-c.area{background:#e8eef7}.kd-c.sel{background:#b3cdf5}.kd-c.wrong b{color:var(--danger)}
+/* Лабиринт */
+.mz{display:block;touch-action:none}
+.mz-bg{fill:#fff}.mz-o{fill:none;stroke:#34405a;stroke-width:1}
+.mz-w{stroke:#34405a;stroke-width:.9;stroke-linecap:round;fill:none}
+.mz-st{fill:#bfe8cc}.mz-ex{fill:#f6c9c9}
+.mz-p{fill:none;stroke:#6aa6ea;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.mz-h{fill:var(--accent)}
+
 .sw-h.okf{background:#d8f0df}.sw-h.badf{background:#f6d4d4}.lg-t.badf{background:#f6d4d4}
 
 
@@ -413,7 +428,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.28',APP_DATE='24.12.2026';
+const APP_VERSION='0.29',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -555,6 +570,7 @@ const Store=(()=>{
      levelLabel— (необязательно) подпись вместо «Уровень сложности»
      pause()/resume() — (обязательно для игр со своими таймерами: ритм, показ, исчезающие цели)
                  остановить таймеры / начать текущий шаг заново; время ядро останавливает само
+     retired   — (необязательно) true: упражнение убрано — нет в разделах и разминке, результаты остаются в статистике
      ownTimer  — (необязательно) true: упражнение само показывает время, общий секундомер скрыт
      start(ctx)— запуск; ctx: root, mode, level, train, setInfo(), startTimer(), elapsed(), finish({score,timeMs,extra})
      stop()    — остановка (убрать таймеры и обработчики)
@@ -563,7 +579,7 @@ const SECTIONS=[
   {id:'attention',name:'Внимание',color:'#e3893b',desc:'Сосредоточенность и скорость поиска',planned:['Таблица Шульте','Найди отличия','Струп-тест']},
   {id:'memory',name:'Память',color:'#8a5cd6',desc:'Удержание и воспроизведение',planned:['Пары (мемори)','Запомни последовательность','N-back']},
   {id:'count',name:'Счёт',color:'#1f9a8a',desc:'Устный счёт и прикидка',planned:['Счёт в уме на время','Прикидка и проценты','2048']},
-  {id:'logic',name:'Логика',color:'#1f6feb',desc:'Рассуждение и выводы',planned:['Судоку','Японский кроссворд','Логические задачи с таблицей']},
+  {id:'logic',name:'Логика',color:'#1f6feb',desc:'Рассуждение и выводы',planned:['Судоку','Японский кроссворд']},
   {id:'flex',name:'Гибкость мышления',color:'#b07d12',desc:'Переключение между правилами',planned:['Переключение задач']},
   {id:'space',name:'Пространственное мышление',color:'#c2477a',desc:'Фигуры, виды, развёртки',planned:['Пятнашки','Вращение фигур','Развёртка куба','Три вида детали','Танграм']},
   {id:'reaction',name:'Реакция',color:'#d93a3a',desc:'Быстрота отклика',planned:['Время реакции','Ловля целей']},
@@ -2412,7 +2428,8 @@ Registry.register((()=>{
       if(v>=0){const g2=val[sel.p].findIndex(x=>x<0);sel=g2>=0?{p:sel.p,g:g2}:null;}
       draw();info();check();}}
   return{
-    id:'logicgrid',title:'Логические задачи',section:'logic',warmup:{maxLevel:'1',min:1.5},
+    id:'logicgrid',title:'Логические задачи',section:'logic',warmup:false,
+    retired:true,   // 0.29: убрана по просьбе пользователя — не показывается в разделах и разминке, старые результаты видны в статистике
     desc:'У каждого человека по одному предмету из каждой группы. По подсказкам выясните, у кого что: нажмите клетку таблицы и выберите вариант. Подсказку можно нажать, чтобы зачеркнуть. Дома стоят в ряд: №1 — левее всех.',
     modes:['train','rest'],
     levels:[{id:'1',name:'Лёгкий',hint:'3 человека, 2 группы'},{id:'2',name:'Средний',hint:'4 человека, 3 группы'},{id:'3',name:'Сложный',hint:'4 человека, дома в ряд: «левее», «рядом»'}],
@@ -2556,6 +2573,225 @@ Registry.register((()=>{
 })());
 
 /* =====================================================================
+   Генераторы: калькудоку и лабиринты
+   ===================================================================== */
+
+/* ---------- Калькудоку: латинский квадрат n×n (1..n без повторов в строках и столбцах), поле разбито
+   на области; у области число и действие (+ − × ÷), которые дают её цифры. Решение одно ---------- */
+const KenGen=(()=>{
+  function latin(n){const b=[...Array(n)].map((_,r)=>[...Array(n)].map((_,c)=>(r+c)%n+1));
+    const rows=shuffleA([...Array(n).keys()]),cols=shuffleA([...Array(n).keys()]),sym=shuffleA([...Array(n)].map((_,i)=>i+1));
+    const out=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)out.push(sym[b[rows[r]][cols[c]]-1]);return out;}
+  function cages(n,maxSize){
+    const id=new Array(n*n).fill(-1),list=[];
+    for(const s of shuffleA([...Array(n*n).keys()])){
+      if(id[s]>=0)continue;
+      const want=1+Math.floor(Math.random()*maxSize)+(Math.random()<.5?1:0),cells=[s];id[s]=list.length;
+      while(cells.length<Math.min(want,maxSize)){
+        const fr=[];for(const x of cells){const r=Math.floor(x/n),c=x%n;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([a,b])=>{if(a>=0&&b>=0&&a<n&&b<n&&id[a*n+b]<0)fr.push(a*n+b);});}
+        if(!fr.length)break;const y=fr[Math.floor(Math.random()*fr.length)];id[y]=list.length;cells.push(y);}
+      list.push(cells);}
+    return list;}
+  function label(cells,sol,ops){
+    const v=cells.map(i=>sol[i]);
+    if(v.length===1)return{op:'',t:v[0]};
+    if(v.length===2){const a=Math.max(...v),b=Math.min(...v),o=[];
+      if(ops.includes('÷')&&a%b===0&&a/b>1)o.push('÷','÷');if(ops.includes('−'))o.push('−');if(ops.includes('×'))o.push('×');o.push('+');
+      const op=o[Math.floor(Math.random()*o.length)];return{op,t:op==='÷'?a/b:op==='−'?a-b:op==='×'?a*b:a+b};}
+    const op=ops.includes('×')&&Math.random()<.4?'×':'+';return{op,t:op==='×'?v.reduce((x,y)=>x*y,1):v.reduce((x,y)=>x+y,0)};}
+  // подходят ли значения клеток области (null — ещё не заполнено)
+  function cageOk(cg,vals,n){
+    const known=vals.filter(x=>x),k=vals.length-known.length;
+    if(cg.op==='')return!known.length||known[0]===cg.t;
+    if(cg.op==='+'){const s=known.reduce((a,b)=>a+b,0);return k?s+k<=cg.t&&s+k*n>=cg.t:s===cg.t;}
+    if(cg.op==='×'){const p=known.reduce((a,b)=>a*b,1);if(cg.t%p)return false;return k?p*Math.pow(n,k)>=cg.t:p===cg.t;}
+    if(k)return true;const a=Math.max(...known),b=Math.min(...known);
+    return cg.op==='−'?a-b===cg.t:a===b*cg.t;}
+  function solve(n,cgs,giv,limit,cap=300000){
+    const g=giv?giv.slice():new Array(n*n).fill(0),of=new Array(n*n);cgs.forEach((cg,k)=>cg.cells.forEach(i=>of[i]=k));
+    let cnt=0,first=null,second=null,nodes=0,over=false;
+    function cand(i){const r=Math.floor(i/n),c=i%n;let m=0;
+      for(let d=1;d<=n;d++){let ok=true;for(let j=0;j<n;j++){if(g[r*n+j]===d||g[j*n+c]===d){ok=false;break;}}
+        if(!ok)continue;g[i]=d;const cg=cgs[of[i]];if(cageOk(cg,cg.cells.map(x=>g[x]),n))m|=1<<d;g[i]=0;}
+      return m;}
+    (function rec(){
+      if(over)return;if(++nodes>cap){over=true;return;}
+      let best=-1,bm=0,bn=99;
+      for(let i=0;i<n*n;i++)if(!g[i]){const m=cand(i);let k=0;for(let x=m;x;x&=x-1)k++;if(!k)return;if(k<bn){best=i;bm=m;bn=k;if(k===1)break;}}
+      if(best<0){cnt++;if(!first)first=g.slice();else if(!second)second=g.slice();return;}
+      for(let d=1;d<=n;d++)if(bm&(1<<d)){g[best]=d;rec();g[best]=0;if(cnt>=limit||over)return;}})();
+    return{count:over?-1:cnt,first,second};}
+  const LV={1:{n:4,ops:['+','−'],max:3},2:{n:5,ops:['+','−','×'],max:3},3:{n:6,ops:['+','−','×','÷'],max:4}};
+  function generate(lv){
+    const L=LV[lv]||LV[1],n=L.n;let best=null;const t0=Date.now();
+    for(let t=0;t<40;t++){if(best&&Date.now()-t0>300)break;
+      const sol=latin(n),cgs=cages(n,L.max).map(cells=>Object.assign({cells},label(cells,sol,L.ops)));
+      // одиночные области — уже готовые цифры; их немного
+      if(cgs.filter(c=>c.cells.length===1).length>Math.ceil(n/2))continue;
+      const giv=new Array(n*n).fill(0);let res,k=0;
+      while((res=solve(n,cgs,giv,2)).count!==1&&k++<n*n){
+        const e=[...Array(n*n).keys()].filter(j=>!giv[j]);
+        const i=res.count===2?e.find(j=>res.first[j]!==res.second[j]):e[Math.floor(Math.random()*e.length)];giv[i]=sol[i];}
+      if(res.count!==1)continue;
+      const g=giv.filter(Boolean).length;if(!best||g<best.g)best={n,sol,cgs,giv,g};if(!g)break;}
+    return best;}
+  return{latin,cages,label,cageOk,solve,generate,LV};})();
+
+/* ---------- Лабиринт: идеальный (между любыми двумя клетками ровно один путь), обход в глубину.
+   walls[i] — биты стен клетки: 1 верх, 2 право, 4 низ, 8 лево ---------- */
+const MazeGen=(()=>{
+  const D=[[-1,0,1,4],[0,1,2,8],[1,0,4,1],[0,-1,8,2]];
+  function generate(n){
+    const w=new Array(n*n).fill(15),seen=new Array(n*n).fill(false),st=[0];seen[0]=true;
+    while(st.length){const cur=st[st.length-1],r=Math.floor(cur/n),c=cur%n;
+      const nb=D.filter(([dr,dc])=>{const a=r+dr,b=c+dc;return a>=0&&b>=0&&a<n&&b<n&&!seen[a*n+b];});
+      if(!nb.length){st.pop();continue;}
+      const[dr,dc,bit,ob]=nb[Math.floor(Math.random()*nb.length)],nx=(r+dr)*n+c+dc;
+      w[cur]&=~bit;w[nx]&=~ob;seen[nx]=true;st.push(nx);}
+    return w;}
+  function open(w,n,a,b){const ra=Math.floor(a/n),ca=a%n,rb=Math.floor(b/n),cb=b%n;
+    if(Math.abs(ra-rb)+Math.abs(ca-cb)!==1)return false;
+    const d=D.find(([dr,dc])=>ra+dr===rb&&ca+dc===cb);return!(w[a]&d[2]);}
+  function shortest(w,n){const prev=new Array(n*n).fill(-2),q=[0];prev[0]=-1;
+    while(q.length){const x=q.shift();if(x===n*n-1)break;for(const[dr,dc]of D){const r=Math.floor(x/n)+dr,c=x%n+dc,y=r*n+c;if(r>=0&&c>=0&&r<n&&c<n&&prev[y]===-2&&open(w,n,x,y)){prev[y]=x;q.push(y);}}}
+    const p=[];for(let x=n*n-1;x>=0;x=prev[x])p.unshift(x);return p;}
+  return{generate,open,shortest};})();
+
+
+/* --- Калькудоку (Счёт). Как судоку, но N×N: в каждой строке и столбце цифры 1…N без повторов.
+       Поле разбито на области; число с действием в углу области — что дают её цифры
+       (12+ — сумма 12, 2÷ — одна вдвое больше другой). Решение одно.
+       Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  let c=null,root=null,box=null,gridEl=null,n=4,G=null,val=null,sel=-1,onRes=null,cells=[],of=[];
+  const left=()=>cntIf(val,v=>!v);
+  function dup(i){const r=Math.floor(i/n),cc=i%n,v=val[i];if(!v)return false;
+    for(let j=0;j<n;j++){if(j!==cc&&val[r*n+j]===v)return true;if(j!==r&&val[j*n+cc]===v)return true;}return false;}
+  const cageBad=k=>{const cg=G.cgs[k],v=cg.cells.map(i=>val[i]);return v.every(Boolean)&&!KenGen.cageOk(cg,v,n);};
+  function info(){c.setInfo(`Осталось: ${left()}`);}
+  function draw(){
+    for(let i=0;i<n*n;i++){const el=cells[i];el.querySelector('b').textContent=val[i]||'';el.classList.toggle('sel',i===sel);
+      el.classList.toggle('area',!!(c.effects.area&&sel>=0&&i!==sel&&of[i]===of[sel]));
+      el.classList.toggle('wrong',!!(c.effects.errors&&!G.giv[i]&&val[i]&&(dup(i)||cageBad(of[i]))));}}
+  function solved(){return !left()&&val.every((_,i)=>!dup(i))&&G.cgs.every((_,k)=>!cageBad(k));}
+  function put(d){if(sel<0||G.giv[sel])return;val[sel]=d&&val[sel]===d?0:d;draw();info();
+    if(solved()){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{size:n,cages:G.cgs.length,opened:cntIf(G.giv,Boolean)}});}}
+  function down(e){if(!c)return;
+    const cell=e.target.closest('.kd-c'),k=e.target.closest('[data-k]');
+    if(cell){e.preventDefault();sel=+cell.dataset.i;draw();return;}
+    if(k){e.preventDefault();if(c.effects.press)fxFlash(k,'press',120);put(+k.dataset.k);}}
+  function onKey(e){if(!c)return;const d=+e.key;
+    if(d>=1&&d<=n){e.preventDefault();put(d);}
+    else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){e.preventDefault();put(0);}
+    else if(e.key.startsWith('Arrow')){e.preventDefault();if(sel<0)sel=0;else{const r=Math.floor(sel/n),cc=sel%n;
+      sel=e.key==='ArrowUp'?((r+n-1)%n)*n+cc:e.key==='ArrowDown'?((r+1)%n)*n+cc:e.key==='ArrowLeft'?r*n+(cc+n-1)%n:r*n+(cc+1)%n;}draw();}}
+  return{
+    id:'kenken',title:'Калькудоку',section:'count',warmup:{maxLevel:'1',min:1.5},
+    desc:'Как судоку: в каждой строке и столбце цифры от 1 до N без повторов. Поле разбито на области; число с действием в углу области — что получается из её цифр: «7+» — сумма 7, «2−» — разность 2, «12×» — произведение 12, «2÷» — одна вдвое больше другой.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'4×4, сложение и вычитание'},{id:'2',name:'Средний',hint:'5×5, ещё умножение'},{id:'3',name:'Сложный',hint:'6×6, все четыре действия'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка цифры на мгновение подсвечивается'},
+             {id:'area',name:'Подсветка области',hint:'Клетки области выбранной клетки подсвечиваются'},
+             {id:'errors',name:'Подсветка ошибок',hint:'Повтор цифры или неверная область — красным (это подсказка)'}],
+    summary:r=>r.extra?`Поле: <b>${r.extra.size}×${r.extra.size}</b> · областей: ${r.extra.cages}${r.extra.opened?` · открыто заранее: ${r.extra.opened}`:''}`:'',
+    progress:()=>c?`Осталось клеток: <b>${left()}</b> из ${cntIf(G.giv,x=>!x)}`:'',
+    save:()=>c&&G?{G,val:val.slice()}:null,
+    _G:()=>G,
+    start(ctx){
+      c=ctx;root=ctx.root;sel=-1;n=KenGen.LV[ctx.level.id]?KenGen.LV[ctx.level.id].n:4;
+      const R=ctx.resume,okA=a=>Array.isArray(a)&&a.length===n*n&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=n);
+      if(R&&R.G&&R.G.n===n&&okA(R.G.sol)&&okA(R.G.giv)&&okA(R.val)&&Array.isArray(R.G.cgs)&&R.G.cgs.every(g=>g&&Array.isArray(g.cells)&&g.cells.length)){G=R.G;val=R.val.slice();}
+      else{G=KenGen.generate(ctx.level.id);val=G.giv.slice();}
+      of=new Array(n*n);G.cgs.forEach((g,k)=>g.cells.forEach(i=>of[i]=k));
+      const lab=new Map(G.cgs.map(g=>[Math.min(...g.cells),g]));
+      box=document.createElement('div');box.className='sd';
+      box.innerHTML=`<div class="sd-wrap"><div class="kd-g" style="grid-template-columns:repeat(${n},1fr)">${[...Array(n*n)].map((_,i)=>{const r=Math.floor(i/n),cc=i%n,g=lab.get(i);
+        const br=cc<n-1&&of[i+1]!==of[i],bb=r<n-1&&of[i+n]!==of[i];
+        return `<button class="kd-c${br?' kbr':''}${bb?' kbb':''}${G.giv[i]?' giv':''}" data-i="${i}">${g?`<i>${g.t}${g.op}</i>`:''}<b></b></button>`;}).join('')}</div></div>${padHtml(n)}`;
+      gridEl=box.querySelector('.kd-g');cells=[...box.querySelectorAll('.kd-c')];
+      box.addEventListener('pointerdown',down);addEventListener('keydown',onKey);
+      root.appendChild(box);const lay=()=>padLayout(root,box,gridEl,n,n);lay();onRes=lay;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    stop(){if(box)box.removeEventListener('pointerdown',down);removeEventListener('keydown',onKey);if(onRes)removeEventListener('resize',onRes);
+      box=null;c=null;root=null;cells=[];onRes=null;}
+  };
+})());
+
+/* --- Лабиринт (Пространственное мышление). Проведите пальцем путь от зелёной клетки (вверху слева)
+       до выхода (внизу справа). Назад по своему следу — путь стирается. На ПК — стрелки.
+       Очки = время в секундах (меньше — лучше), длина пути и кратчайший путь — отдельно. --- */
+Registry.register((()=>{
+  const LV={1:8,2:12,3:16};
+  let c=null,root=null,box=null,svg=null,n=8,w=null,path=[],drag=null,onRes=null,steps=0;
+  function info(){c.setInfo(`Шагов: ${path.length-1}`);}
+  function draw(){
+    const S=10,ln=[];
+    for(let i=0;i<n*n;i++){const r=Math.floor(i/n),cc=i%n,x=cc*S,y=r*S;
+      if(w[i]&2&&cc<n-1)ln.push(`M${x+S} ${y}V${y+S}`);if(w[i]&4&&r<n-1)ln.push(`M${x} ${y+S}H${x+S}`);}
+    const pts=path.map(i=>`${(i%n)*S+S/2},${Math.floor(i/n)*S+S/2}`).join(' '),h=path[path.length-1];
+    svg.innerHTML=`<rect x="0" y="0" width="${n*S}" height="${n*S}" class="mz-bg"/>
+      <rect x="${(n-1)*S+1}" y="${(n-1)*S+1}" width="${S-2}" height="${S-2}" rx="2" class="mz-ex"/>
+      <rect x="1" y="1" width="${S-2}" height="${S-2}" rx="2" class="mz-st"/>
+      <polyline points="${pts}" class="mz-p"/>
+      <path d="${ln.join('')}" class="mz-w"/><rect x="0" y="0" width="${n*S}" height="${n*S}" class="mz-o"/>
+      <circle cx="${(h%n)*S+S/2}" cy="${Math.floor(h/n)*S+S/2}" r="${S*0.28}" class="mz-h"/>`;}
+  function step(x){
+    const h=path[path.length-1];if(x===h)return false;
+    const k=path.indexOf(x);
+    if(k>=0&&MazeGen.open(w,n,h,x)){path.length=k+1;return true;}   // назад по следу — стираем
+    if(k<0&&MazeGen.open(w,n,h,x)){path.push(x);steps++;return true;}
+    return false;}
+  // к клетке под пальцем: по прямой, пока нет стены
+  function goTo(x){
+    let moved=false;
+    for(let t=0;t<n*2;t++){const h=path[path.length-1];if(h===x)break;
+      const hr=Math.floor(h/n),hc=h%n,xr=Math.floor(x/n),xc=x%n;
+      let nx;if(hr===xr)nx=h+(xc>hc?1:-1);else if(hc===xc)nx=h+(xr>hr?n:-n);else break;
+      if(!step(nx))break;moved=true;}
+    if(moved){draw();info();if(path[path.length-1]===n*n-1)win();}}
+  function win(){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{size:n,len:path.length-1,best:MazeGen.shortest(w,n).length-1}});}
+  function cellAt(e){const b=svg.getBoundingClientRect(),cs=b.width/n,cc=Math.floor((e.clientX-b.left)/cs),r=Math.floor((e.clientY-b.top)/cs);
+    return r>=0&&cc>=0&&r<n&&cc<n?r*n+cc:-1;}
+  function pdown(e){if(!c)return;e.preventDefault();drag=e.pointerId;
+    const x=cellAt(e);if(x<0)return;
+    const k=path.indexOf(x);if(k>=0&&k<path.length-1){path.length=k+1;draw();info();}   // нажали на свой след — путь отсюда
+    else goTo(x);
+    try{svg.setPointerCapture(e.pointerId);}catch(err){}}
+  function pmove(e){if(drag!==e.pointerId||!c)return;const x=cellAt(e);if(x>=0)goTo(x);}
+  function pup(e){if(drag===e.pointerId)drag=null;}
+  function onKey(e){if(!c)return;const h=path[path.length-1],r=Math.floor(h/n),cc=h%n;let x=-1;
+    if(e.key==='ArrowUp'&&r>0)x=h-n;else if(e.key==='ArrowDown'&&r<n-1)x=h+n;else if(e.key==='ArrowLeft'&&cc>0)x=h-1;else if(e.key==='ArrowRight'&&cc<n-1)x=h+1;
+    if(x>=0){e.preventDefault();goTo(x);}}
+  function layout(){if(!svg)return;const s=Math.max(200,Math.floor(Math.min(root.clientWidth,root.clientHeight)-8));svg.style.width=svg.style.height=s+'px';}
+  return{
+    id:'maze',title:'Лабиринт',section:'space',warmup:{maxLevel:'1',min:0.7},
+    desc:'Проведите пальцем путь от зелёной клетки вверху слева до выхода внизу справа. Ведите назад по своему следу — путь стирается; нажмите на след — путь продолжится оттуда. На компьютере можно стрелками.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'8×8'},{id:'2',name:'Средний',hint:'12×12'},{id:'3',name:'Сложный',hint:'16×16'}],
+    score:{unit:'с',better:'low'},
+    summary:r=>r.extra?`Длина пути: <b>${r.extra.len}</b> · кратчайший: ${r.extra.best}`:'',
+    progress:()=>c?`Пройдено шагов: <b>${path.length-1}</b>`:'',
+    save:()=>c&&w?{n,w,path:path.slice()}:null,
+    _st:()=>({n,w,path}),
+    start(ctx){
+      c=ctx;root=ctx.root;drag=null;steps=0;n=LV[ctx.level.id]||8;
+      const R=ctx.resume;
+      if(R&&R.n===n&&Array.isArray(R.w)&&R.w.length===n*n&&R.w.every(x=>Number.isInteger(x)&&x>=0&&x<16)&&Array.isArray(R.path)&&R.path[0]===0&&R.path.every((x,i)=>Number.isInteger(x)&&x>=0&&x<n*n&&(!i||MazeGen.open(R.w,n,R.path[i-1],x)))){w=R.w;path=R.path.slice();}
+      else{w=MazeGen.generate(n);path=[0];}
+      root.classList.add('center');
+      svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`-1 -1 ${n*10+2} ${n*10+2}`);svg.classList.add('mz');
+      root.appendChild(svg);
+      svg.addEventListener('pointerdown',pdown);svg.addEventListener('pointermove',pmove);addEventListener('pointerup',pup);addEventListener('pointercancel',pup);addEventListener('keydown',onKey);
+      layout();onRes=layout;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    pause(){drag=null;},
+    stop(){if(svg){svg.removeEventListener('pointerdown',pdown);svg.removeEventListener('pointermove',pmove);}removeEventListener('pointerup',pup);removeEventListener('pointercancel',pup);removeEventListener('keydown',onKey);
+      if(onRes)removeEventListener('resize',onRes);if(root)root.classList.remove('center');svg=null;c=null;root=null;onRes=null;drag=null;}
+  };
+})());
+
+/* =====================================================================
    6. ИНТЕРФЕЙС: экраны и переходы (кнопка «Назад» телефона работает как стрелка в шапке)
    ===================================================================== */
 const view=$('#view');
@@ -2677,7 +2913,7 @@ function warmSub(){
 function renderHome(){
   view.innerHTML=`
     <button class="big warm" id="warmBtn"><span>Разминка на 5 минут</span><small>${warmSub()}</small></button>
-    ${SECTIONS.map(s=>{const all=Registry.bySection(s.id),n=all.filter(m=>!m.test).length,t=all.length-n,sm=Stats.sectionSummary(s.id);
+    ${SECTIONS.map(s=>{const all=Registry.bySection(s.id).filter(m=>!m.retired),n=all.filter(m=>!m.test).length,t=all.length-n,sm=Stats.sectionSummary(s.id);
       return `<button class="sec" data-sec="${s.id}"><span class="dot" style="background:${s.color}"></span>
         <span><div class="nm">${esc(s.name)}</div><div class="ds">${n?`Упражнений: ${n}`:t?'Тестовое упражнение':'Упражнения скоро'}${sm.count?` · занятий: ${sm.count}`:''}</div></span>
         <svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;}).join('')}
@@ -2688,7 +2924,7 @@ function renderHome(){
 
 function renderSection(id){
   const s=secById(id);if(!s)return renderHome();
-  const mods=Registry.bySection(id);
+  const mods=Registry.bySection(id).filter(m=>!m.retired);
   const done=new Set(mods.map(m=>m.title));
   view.innerHTML=`<h2>${esc(s.name)}</h2>
     ${mods.map(m=>{const c=Stats.all().filter(r=>r.ex===m.id).length;
@@ -2844,7 +3080,7 @@ const Warmup=(()=>{
   const dayKey=(d=new Date())=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
   function rng(seed){let h=2166136261;for(const ch of seed){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}
     return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
-  const eligible=()=>Registry.all().filter(m=>!m.test&&m.warmup!==false);
+  const eligible=()=>Registry.all().filter(m=>!m.test&&!m.retired&&m.warmup!==false);
   function lastDone(sec){let l='';for(const r of Stats.all())if(r.section===sec&&r.date>l)l=r.date;return l;}
   function build(date,seed){
     const R=rng(date+'#'+seed),bySec={};
@@ -3006,6 +3242,8 @@ const ADAPT={
   logicgrid:{1:[60,180],2:[180,480],3:[240,600]},
   pour:{1:[30,120],2:[45,180],3:[60,240]},
   switch:{1:[25,45],2:[35,60],3:[50,85]},
+  kenken:{1:[45,150],2:[150,420],3:[300,900]},
+  maze:{1:[10,30],2:[25,70],3:[45,120]},
 };
 function rateRec(mod,r){
   if(!r||r.mode!=='train')return null;
@@ -3124,7 +3362,7 @@ function renderStats(){
 function renderSectionStats(secId,lvSel){
   const s=secById(secId);if(!s)return renderStats();
   lvSel=lvSel||{};
-  view.innerHTML=`<h2>${esc(s.name)}</h2>${Registry.bySection(secId).map(m=>{
+  view.innerHTML=`<h2>${esc(s.name)}</h2>${Registry.bySection(secId).filter(m=>!m.retired||Stats.all().some(r=>r.ex===m.id)).map(m=>{
     const rs=Stats.all().filter(r=>r.ex===m.id),levels=m.levels.filter(l=>trainSeries(m.id,l.id).length);
     const lid=lvSel[m.id]&&levels.some(l=>l.id===lvSel[m.id])?lvSel[m.id]:(mainLevel(m)||(levels[0]&&levels[0].id));
     const ser=lid?trainSeries(m.id,lid):[],b=lid?Stats.best(m.id,lid):null,last=ser[ser.length-1];
