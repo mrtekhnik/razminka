@@ -78,6 +78,7 @@ main.run .strip .tm{margin-left:auto}
 .po{position:absolute;inset:0;z-index:20;background:var(--card);display:flex;align-items:center;justify-content:center;padding:16px}
 .po-in{width:100%;max-width:360px;text-align:center}
 .po-in h3{font-size:26px;margin:0 0 4px}
+.po-pr{font-size:19px;margin:6px 0 2px}
 .po-in .big{margin-top:10px}
 /* таблица Шульте */
 .exroot.center{display:flex;align-items:center;justify-content:center}
@@ -311,7 +312,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.23',APP_DATE='24.12.2026';
+const APP_VERSION='0.24',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -448,6 +449,8 @@ const Store=(()=>{
      save()    — состояние партии: записывается на паузе, при сворачивании и раз в 5 с; при «Продолжить»
                  оно приходит в ctx.resume (время ядро восстанавливает само, игра стартует на паузе).
                  Обязательно для всех игр, кроме тех, где запоминать нечего (дыхание)
+     progress()— где остановились, коротко (HTML, число в <b>) — показывается крупно в окне паузы.
+                 Обязательно для всех игр
      levelLabel— (необязательно) подпись вместо «Уровень сложности»
      pause()/resume() — (обязательно для игр со своими таймерами: ритм, показ, исчезающие цели)
                  остановить таймеры / начать текущий шаг заново; время ядро останавливает само
@@ -562,6 +565,7 @@ Registry.register((()=>{
     score:{unit:'с',better:'low'},
     effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая клетка на мгновение подсвечивается'},{id:'error',name:'Подсветка ошибки',hint:'Ошибочная клетка на мгновение подсвечивается красным'}],
     summary:r=>r.extra&&r.extra.errors!=null?`Ошибок: <b>${r.extra.errors}</b>`:'',
+    progress:()=>c?`Следующее число: <b>${next}</b> из ${size*size}`:'',
     save:()=>order?{nums:order,next,errs}:null,
     start(ctx){
       c=ctx;root=ctx.root;size={1:3,2:4,3:5,4:6}[ctx.level.id]||5;next=1;errs=0;
@@ -619,6 +623,7 @@ Registry.register((()=>{
     levels:[{id:'1',name:'Лёгкий',hint:'3 попытки'},{id:'2',name:'Средний',hint:'5 попыток'},{id:'3',name:'Выбор',hint:'5 попыток, на красный не нажимать'}],
     score:{unit:'мс, среднее',short:'мс',better:'low'},
     summary:r=>r.extra?[`Лучшая попытка: <b>${r.extra.best} мс</b>`,`Фальстартов: <b>${r.extra.falseStarts}</b>`,r.level==='3'?`Нажатий на красный: <b>${r.extra.errors}</b>`:''].filter(Boolean).join('<br>'):'',
+    progress:()=>c?`Попытка <b>${Math.min(times.length+1,total)}</b> из ${total}`:'',
     save:()=>c?{times:times.slice(),falses,misses}:null,
     start(ctx){
       c=ctx;times=[];falses=0;misses=0;total=ctx.level.id==='1'?3:5;choice=ctx.level.id==='3';
@@ -671,6 +676,7 @@ Registry.register((()=>{
              {id:'match',name:'Подсветка найденной пары',hint:'Найденная пара на мгновение подсвечивается зелёным'},
              {id:'flip',name:'Переворот карточки',hint:'Карточка открывается коротким поворотом'}],
     summary:r=>r.extra?`Пар: <b>${r.extra.pairs}</b> · минимум ходов: ${r.extra.pairs}`:'',
+    progress:()=>c?`Найдено пар: <b>${found}</b> из ${pairs}`+(c.train?` · ходов: ${moves}`:''):'',
     save:()=>grid?{deck,done:[...grid.children].map((x,i)=>x.classList.contains('done')?i:-1).filter(i=>i>=0),moves}:null,
     start(ctx){
       c=ctx;root=ctx.root;[cols,rows]=LV[ctx.level.id]||LV[1];pairs=cols*rows/2;open=[];moves=0;found=0;
@@ -747,6 +753,7 @@ Registry.register((()=>{
              {id:'right',name:'Подсветка верного ответа',hint:'Пример на мгновение подсвечивается зелёным'},
              {id:'error',name:'Подсветка ошибки',hint:'Пример на мгновение подсвечивается красным'}],
     summary:r=>r.extra?`Ошибок: <b>${r.extra.wrong}</b> · всего примеров: ${r.extra.total}`:'',
+    progress:()=>!c?'':c.train?`Верно: <b>${right}</b> · осталось ${Math.max(0,Math.ceil((DUR-c.elapsed())/1000))} с`:`Пример <b>${Math.min(total+1,REST_N)}</b> из ${REST_N}`,
     save:()=>c&&!ended?{right,wrong,total}:null,
     start(ctx){
       c=ctx;root=ctx.root;right=0;wrong=0;total=0;inp='';prevT='';ended=false;lockUntil=0;
@@ -856,6 +863,7 @@ Registry.register((()=>{
              {id:'errors',name:'Подсветка ошибок',hint:'Неверная цифра показывается красным (это подсказка)'}],
     summary:r=>r.extra&&!r.extra.lost?`Ошибок: <b>${r.extra.errors}</b> · открытых цифр: ${r.extra.givens}`:'',
     _generate:generate,_solve:solve,
+    progress:()=>c?`Осталось клеток: <b>${left()}</b>`+(limit()?` · ошибки ${errs} из ${limit()}`:''):'',
     save:()=>puz?{puz,sol,val:val.slice(),notes:notes.slice(),errs}:null,
     start(ctx){
       c=ctx;root=ctx.root;sel=-1;noteMode=false;errs=0;
@@ -926,6 +934,7 @@ Registry.register((()=>{
     effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая плитка на мгновение подсвечивается'},
              {id:'slide',name:'Плавный сдвиг',hint:'Плитки сдвигаются коротким движением, а не мгновенно'}],
     summary:r=>r.extra?`Ходов: <b>${r.extra.moves}</b>`:'',
+    progress:()=>c?`На своих местах: <b>${t.filter((v,i)=>v&&v===i+1).length}</b> из ${n*n-1}`+(c.train?` · ходов: ${moves}`:''):'',
     save:()=>board?{t:t.slice(),moves}:null,
     start(ctx){
       c=ctx;root=ctx.root;const[sz,steps]=SHUF[ctx.level.id]||SHUF[2];n=sz;moves=0;
@@ -978,6 +987,7 @@ Registry.register((()=>{
     effects:[{id:'circle',name:'Дышащий круг',hint:'Круг плавно растёт на вдохе и сжимается на выдохе'},
              {id:'vibro',name:'Вибрация при смене фазы',hint:'Можно дышать с закрытыми глазами'}],
     summary:r=>r.extra?`Полных циклов: <b>${r.extra.cycles}</b>`:'',
+    progress:()=>{if(!c)return '';if(!c.train)return `Циклов: <b>${cyc}</b>`;const sec=Math.ceil(Math.max(0,DUR-c.elapsed())/1000);return `Осталось <b>${Math.floor(sec/60)}:${pad2(sec%60)}</b> · циклов: ${cyc}`;},
     start(ctx){
       c=ctx;pat=PAT[ctx.level.id]||PAT[1];cyc=0;lastPh=-1;ended=false;
       box=document.createElement('div');box.className='br';
@@ -1034,6 +1044,7 @@ Registry.register((()=>{
              {id:'right',name:'Подсветка верного ответа',hint:'Слово на мгновение подсвечивается зелёным'},
              {id:'error',name:'Подсветка ошибки',hint:'Слово на мгновение подсвечивается красным'}],
     summary:r=>r.extra?`Ошибок: <b>${r.extra.errors}</b>${r.extra.penalty?` · штраф ${r.extra.penalty} с`:''}`:'',
+    progress:()=>c?`Слово <b>${Math.min(k+1,cfg.trials)}</b> из ${cfg.trials}`:'',
     save:()=>c&&!ended?{k,errs}:null,
     start(ctx){
       c=ctx;cfg=LV[ctx.level.id]||LV[1];k=0;errs=0;cur=null;lock=0;ended=false;
@@ -1085,6 +1096,7 @@ Registry.register((()=>{
              {id:'right',name:'Подсветка верного раунда',hint:'Поле на мгновение подсвечивается зелёным'},
              {id:'error',name:'Подсветка ошибки',hint:'Ошибочная клетка подсвечивается красным'}],
     summary:r=>r.extra?`Лучшая длина: <b>${r.extra.best}</b> · раундов пройдено: ${r.extra.rounds}`:'',
+    progress:()=>c?`Длина: <b>${seq.length}</b>`+(c.train?` · лучший: ${best}`:''):'',
     save:()=>c&&!ended&&seq.length?{seq:seq.slice(),best,rounds}:null,
     start(ctx){
       c=ctx;cfg=LV[ctx.level.id]||LV[1];seq=[];best=0;rounds=0;ended=false;state='';
@@ -1167,6 +1179,7 @@ Registry.register((()=>{
     effects:[{id:'right',name:'Подсветка верного нажатия',hint:'Кнопка на мгновение подсвечивается зелёным'},
              {id:'error',name:'Подсветка ошибки',hint:'Кнопка подсвечивается красным при лишнем нажатии или пропуске'}],
     summary:r=>r.extra?`Совпадений найдено: <b>${r.extra.hits} из ${r.extra.targets}</b> · лишних нажатий: <b>${r.extra.falseAlarms}</b>`:'',
+    progress:()=>c?`Шаг <b>${Math.max(1,i+1)}</b> из ${cfg.trials}`:'',
     save:()=>c&&!ended?{seq:seq.slice(),i,hits,miss,fa,cr}:null,
     start(ctx){
       c=ctx;cfg=LV[ctx.level.id]||LV[2];i=-1;hits=0;miss=0;fa=0;cr=0;ended=false;gen();
@@ -1240,6 +1253,7 @@ Registry.register((()=>{
     effects:[{id:'press',name:'Подсветка попадания',hint:'Место попадания на мгновение отмечается кольцом'},
              {id:'error',name:'Подсветка промаха',hint:'Поле на мгновение подсвечивается красным при промахе или ловушке'}],
     summary:r=>r.extra?`Поймано: <b>${r.extra.hits}</b> · упущено: ${r.extra.missed} · промахов: ${r.extra.misclicks}${r.extra.traps?` · ловушек: ${r.extra.traps}`:''}`:'',
+    progress:()=>!c?'':`Поймано: <b>${hits}</b>`+(c.train?` · осталось ${Math.max(0,Math.ceil((DUR-c.elapsed())/1000))} с`:''),
     save:()=>c&&!ended?{hits,miss,mis,traps}:null,
     start(ctx){
       c=ctx;root=ctx.root;cfg=LV[ctx.level.id]||LV[1];tg=[];hits=0;miss=0;mis=0;traps=0;ended=false;
@@ -1313,6 +1327,7 @@ Registry.register((()=>{
     effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка на мгновение подсвечивается'},{id:'right',name:'Подсветка верного ответа',hint:'Вопрос подсвечивается зелёным'},{id:'error',name:'Подсветка ошибки',hint:'Вопрос подсвечивается красным'}],
     summary:r=>r.extra?`Ошибок: <b>${r.extra.wrong}</b> · всего вопросов: ${r.extra.total}`:'',
     _gen:gen,
+    progress:()=>!c?'':c.train?`Верно: <b>${right}</b> · осталось ${Math.max(0,Math.ceil((DUR-c.elapsed())/1000))} с`:`Вопрос <b>${Math.min(total+1,REST_N)}</b> из ${REST_N}`,
     save:()=>c&&!ended?{right,wrong,total}:null,
     start(ctx){c=ctx;right=0;wrong=0;total=0;lock=0;ended=false;prevT='';
       const R=ctx.resume;if(R){right=nInt(R.right);wrong=nInt(R.wrong);total=nInt(R.total);}
@@ -1398,6 +1413,7 @@ Registry.register((()=>{
     effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка на мгновение подсвечивается'},{id:'right',name:'Подсветка верного ответа',hint:'Задание подсвечивается зелёным'},{id:'error',name:'Подсветка ошибки',hint:'Задание подсвечивается красным'}],
     summary:r=>r.extra?`Ошибок: <b>${r.extra.errors}</b>${r.extra.penalty?` · штраф ${r.extra.penalty} с`:''}`:'',
     _seq:seq,_matrix:matrix,_q:()=>q,
+    progress:()=>c?`Задание <b>${Math.min(k+1,N)}</b> из ${N}`:'',
     save:()=>c&&!ended?{k,errs}:null,
     start(ctx){c=ctx;k=0;errs=0;lock=0;ended=false;
       const R=ctx.resume;if(R){k=Math.min(nInt(R.k),N-1);errs=nInt(R.errs);}
@@ -1477,6 +1493,7 @@ Registry.register((()=>{
     effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая клавиша на мгновение подсвечивается'}],
     summary:r=>r.extra&&!r.extra.lost?`Загадано: <b>${esc(r.extra.secret)}</b>`:'',
     _valid:valid,_gen:gen,_secret:()=>secret,
+    progress:()=>c?`Попытка <b>${Math.min(rows.length+1,cfg.tries)}</b> из ${cfg.tries}`:'',
     save:()=>c&&!ended?{secret,rows:rows.map(r=>({g:r.g,c:r.c.slice()})),cur,state:Object.assign({},state)}:null,
     start(ctx){c=ctx;cfg=LV[ctx.level.id]||LV[2];secret=gen(cfg.len);rows=[];cur='';state={};ended=false;
       const R=ctx.resume,okS=x=>typeof x==='string'&&x.length===cfg.len;
@@ -1526,6 +1543,7 @@ Registry.register((()=>{
     effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая клавиша на мгновение подсвечивается'}],
     summary:r=>r.extra?`Загадано: <b>${esc(r.extra.secret)}</b>`:'',
     _secret:()=>secret,
+    progress:()=>c?`Попыток сделано: <b>${hist.length}</b>`:'',
     save:()=>c&&!ended?{secret,hist:hist.map(h=>h.g),cur}:null,
     start(ctx){c=ctx;n=LV[ctx.level.id]||4;secret=shuffleA('0123456789'.split('')).slice(0,n).join('');hist=[];cur='';ended=false;
       const R=ctx.resume,ok=x=>typeof x==='string'&&x.length===n&&/^\d+$/.test(x)&&new Set(x).size===n;
@@ -1754,8 +1772,9 @@ function runEx(mod,mode,level,resume,opts){
     paused=true;pauseAt=performance.now();
     try{mod.pause&&mod.pause();}catch(e){console.error(e);}
     autosave();   // пауза — партия записывается
+    let pr='';try{pr=mod.progress?mod.progress()||'':'';}catch(e){console.error(e);}
     const ov=document.createElement('div');ov.className='po';ov.id='pauseOv';
-    ov.innerHTML=`<div class="po-in"><h3>Пауза</h3><div class="muted small">${kind==='restored'?'Партия восстановлена — время остановлено':kind?'Приложение было свёрнуто — время остановлено':'Время остановлено'}</div>
+    ov.innerHTML=`<div class="po-in"><h3>Пауза</h3>${pr?`<div class="po-pr" id="pProg">${pr}</div>`:''}<div class="muted small">${kind==='restored'?'Партия восстановлена — время остановлено':kind?'Приложение было свёрнуто — время остановлено':'Время остановлено'}</div>
       <button class="big" id="pResume">Продолжить</button>
       <button class="big alt" id="pRestart">Начать заново</button>
       <button class="big alt" id="pStop">${warm?'Прервать разминку':'Завершить'}</button></div>`;
