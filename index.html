@@ -131,6 +131,49 @@ main.run .strip .tm{margin-left:auto}
 .sd-tl button{min-height:46px;border-radius:12px;background:#eef2f7;font-size:17px;font-weight:600;color:#3b4656;touch-action:manipulation}
 .sd-tl .on{background:var(--accent);color:#fff}
 .sd-pad button.press{background:#bcd3f7}
+/* Какуро, Небоскрёбы (панель цифр — как в судоку) */
+.kk-g,.sk-g{display:grid;background:#fff}
+.kk-g{border:2px solid #34405a;grid-auto-rows:1fr}
+.kk-c{border-right:1px solid #8b96a8;border-bottom:1px solid #8b96a8;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;line-height:1;font-size:inherit;position:relative}
+.kk-c.b{background:#3a4456}
+.kk-c.k{background:#3a4456 linear-gradient(to top right,transparent calc(50% - 1px),#8b96a8 calc(50% - 1px),#8b96a8 calc(50% + 1px),transparent calc(50% + 1px));color:#fff;font-size:.5em;font-weight:600}
+.kk-c.k .kr{position:absolute;top:8%;right:10%}.kk-c.k .kd{position:absolute;bottom:8%;left:10%}
+.kk-c.w{color:#2559c9;font-weight:400;touch-action:manipulation}
+.kk-c.w.giv,.sk-c.giv{color:#1b2430;font-weight:600}
+.kk-c.area,.sk-c.area{background:#e8eef7}.kk-c.sel,.sk-c.sel{background:#b3cdf5}
+.kk-c.wrong,.sk-c.wrong{color:var(--danger)}
+.sk-g{background:transparent}
+.sk-k{display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:600;color:#4a5566}
+.sk-k.wrong{color:var(--danger)}
+.sk-c{background:#fff;border:1px solid #9aa5b4;margin:-.5px;display:flex;align-items:center;justify-content:center;padding:0;min-width:0;min-height:0;font-size:inherit;color:#2559c9;touch-action:manipulation}
+/* Бинаро */
+.bn-g{display:grid;gap:3px;background:transparent}
+.bn-c{background:#fff;border:1px solid #c9d0db;border-radius:8px;padding:0;position:relative;min-width:0;min-height:0;touch-action:manipulation}
+.bn-c.giv{background:#dfe5ee;border-color:#b5bfcd}
+.bn-c::after{content:'';position:absolute;inset:16%;border-radius:50%;display:none}
+.bn-c.v1::after{display:block;background:#1f2937}
+.bn-c.v0::after{display:block;background:#fff;border:3px solid #8794a7}
+.bn-c.wrong.v1::after{background:var(--danger)}.bn-c.wrong.v0::after{border-color:var(--danger)}
+.bn-c.press{background:#cfe0fb}
+/* Японский кроссворд */
+.ng{position:absolute;inset:0;display:flex;flex-direction:column}
+.ng-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.ng-g{display:grid;touch-action:none;user-select:none;-webkit-user-select:none}
+.ng-tc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:3px;font-weight:600;color:#34405a;line-height:1.15;border-right:1px solid transparent}
+.ng-lc{display:flex;justify-content:flex-end;align-items:center;gap:.35em;padding-right:5px;font-weight:600;color:#34405a}
+.ng-tc.ok,.ng-lc.ok{color:#b8c2d1}
+.ng-c{background:#fff;border-right:1px solid #c9d0db;border-bottom:1px solid #c9d0db;position:relative}
+.ng-c.bx{border-right:2px solid #5a6478}.ng-c.by{border-bottom:2px solid #5a6478}
+.ng-c.f{background:#1f2937}
+.ng-c.x::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8794a7;font-size:.9em}
+.ng-c.wrong.f{background:var(--danger)}.ng-c.wrong.x::after{color:var(--danger)}
+.ng-c.press{outline:2px solid var(--accent);outline-offset:-2px}
+.ng-m{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 4px 4px}
+.ng-m button{min-height:50px;border-radius:12px;background:#eef2f7;font-size:17px;font-weight:600;color:#3b4656;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+.ng-m button.on{background:var(--accent);color:#fff}
+.ng-m .sq{width:18px;height:18px;background:currentColor;border-radius:3px;display:inline-block}
+.ng-m i{font-style:normal}
+
 /* пятнашки */
 .pz{position:relative;background:#e3e8ef;border-radius:12px}
 .pz-t{position:absolute;left:2px;top:2px;border-radius:10px;background:#3b5b8a;color:#fff;font-weight:700;font-size:inherit;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
@@ -312,7 +355,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.25',APP_DATE='24.12.2026';
+const APP_VERSION='0.26',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -462,7 +505,7 @@ const SECTIONS=[
   {id:'attention',name:'Внимание',color:'#e3893b',desc:'Сосредоточенность и скорость поиска',planned:['Таблица Шульте','Найди отличия','Струп-тест']},
   {id:'memory',name:'Память',color:'#8a5cd6',desc:'Удержание и воспроизведение',planned:['Пары (мемори)','Запомни последовательность','N-back']},
   {id:'count',name:'Счёт',color:'#1f9a8a',desc:'Устный счёт и прикидка',planned:['Счёт в уме на время','Прикидка и проценты','2048']},
-  {id:'logic',name:'Логика',color:'#1f6feb',desc:'Рассуждение и выводы',planned:['Судоку','Японские кроссворды','Логические задачи с таблицей']},
+  {id:'logic',name:'Логика',color:'#1f6feb',desc:'Рассуждение и выводы',planned:['Судоку','Японский кроссворд','Логические задачи с таблицей']},
   {id:'space',name:'Пространственное мышление',color:'#c2477a',desc:'Фигуры, виды, развёртки',planned:['Пятнашки','Вращение фигур','Развёртка куба','Три вида детали','Танграм']},
   {id:'reaction',name:'Реакция',color:'#d93a3a',desc:'Быстрота отклика',planned:['Время реакции','Ловля целей']},
   {id:'rest',name:'Отдых',color:'#3a9a52',desc:'Разгрузка без спешки',planned:['Дыхание по ритму','Спокойные игры без таймера','Фоновые звуки с таймером']},
@@ -1560,6 +1603,486 @@ Registry.register((()=>{
 })());
 
 /* =====================================================================
+   Генераторы головоломок итерации 3. У каждой головоломки решение одно (проверяется перебором
+   с ограничением числа шагов: не уложились — считаем, что решение не единственное)
+   ===================================================================== */
+
+/* ---------- Бинаро: n×n, в каждой строке/столбце поровну 0 и 1, не больше двух одинаковых подряд,
+   одинаковых строк (столбцов) нет. g[i] = -1 пусто, 0, 1 ---------- */
+const BinGen=(()=>{
+  function ok(g,n,i){
+    const r=Math.floor(i/n),c=i%n,v=g[i],h=n/2;
+    // три подряд
+    for(let k=-2;k<=0;k++){
+      const c0=c+k;if(c0>=0&&c0+2<n&&g[r*n+c0]===v&&g[r*n+c0+1]===v&&g[r*n+c0+2]===v)return false;
+      const r0=r+k;if(r0>=0&&r0+2<n&&g[r0*n+c]===v&&g[(r0+1)*n+c]===v&&g[(r0+2)*n+c]===v)return false;}
+    let a=0,b=0,fr=true,fc=true;
+    for(let k=0;k<n;k++){const x=g[r*n+k];if(x===v)a++;if(x<0)fr=false;const y=g[k*n+c];if(y===v)b++;if(y<0)fc=false;}
+    if(a>h||b>h)return false;
+    if(fr)for(let r2=0;r2<n;r2++){if(r2===r)continue;let same=true;for(let k=0;k<n;k++)if(g[r2*n+k]!==g[r*n+k]){same=false;break;}if(same)return false;}
+    if(fc)for(let c2=0;c2<n;c2++){if(c2===c)continue;let same=true;for(let k=0;k<n;k++)if(g[k*n+c2]!==g[k*n+c]){same=false;break;}if(same)return false;}
+    return true;}
+  // число решений до limit; rand — случайный порядок (для генерации); cap — предел шагов (null = неизвестно)
+  function solve(g0,n,limit,rand,cap=200000){
+    const g=g0.slice();let cnt=0,first=null,nodes=0,over=false;
+    (function rec(){
+      if(over)return;if(++nodes>cap){over=true;return;}
+      // вынужденные ходы: клетка, где возможен только один вариант
+      let best=-1,bopts=null;
+      for(let i=0;i<n*n;i++)if(g[i]<0){const o=[];for(const v of [0,1]){g[i]=v;if(ok(g,n,i))o.push(v);}g[i]=-1;
+        if(!o.length)return;if(!bopts||o.length<bopts.length){best=i;bopts=o;if(o.length===1)break;}}
+      if(best<0){cnt++;if(!first)first=g.slice();return;}
+      if(rand)shuffleA(bopts);
+      for(const v of bopts){g[best]=v;rec();g[best]=-1;if(cnt>=limit||over)return;}})();
+    return{count:over?-1:cnt,first};}
+  function generate(n,keep){
+    const sol=solve(new Array(n*n).fill(-1),n,1,true).first;
+    const puz=sol.slice();
+    for(const i of shuffleA([...Array(n*n).keys()])){
+      if(puz.filter(x=>x>=0).length<=keep)break;
+      const v=puz[i];puz[i]=-1;if(solve(puz,n,2,false).count!==1)puz[i]=v;}
+    return{puz,sol};}
+  return{ok,solve,generate};})();
+
+/* ---------- Небоскрёбы: n×n, в строке и столбце числа 1..n без повторов (высоты домов),
+   подсказка по краю — сколько домов видно с этой стороны (низкие за высокими не видны).
+   clues: top[n], bottom[n], left[n], right[n]; 0 — подсказки нет ---------- */
+const SkyGen=(()=>{
+  const vis=a=>{let m=0,k=0;for(const x of a)if(x>m){m=x;k++;}return k;};
+  function perms(n){const out=[],a=[...Array(n)].map((_,i)=>i+1);
+    (function p(k){if(k===n){out.push(a.slice());return;}for(let i=k;i<n;i++){[a[k],a[i]]=[a[i],a[k]];p(k+1);[a[k],a[i]]=[a[i],a[k]];}})(0);return out;}
+  const PC={};
+  function clues(sol,n){const row=r=>sol.slice(r*n,r*n+n),col=c=>[...Array(n)].map((_,r)=>sol[r*n+c]);
+    return{top:[...Array(n)].map((_,c)=>vis(col(c))),bottom:[...Array(n)].map((_,c)=>vis(col(c).reverse())),
+           left:[...Array(n)].map((_,r)=>vis(row(r))),right:[...Array(n)].map((_,r)=>vis(row(r).reverse()))};}
+  // giv — открытые клетки (0 — нет), тоже ограничивают перебор
+  function solve(cl,n,limit,cap=300000,giv=null){
+    const P=PC[n]||(PC[n]=perms(n));
+    const cand=[...Array(n)].map((_,r)=>P.filter(p=>(!cl.left[r]||vis(p)===cl.left[r])&&(!cl.right[r]||vis(p.slice().reverse())===cl.right[r])&&(!giv||p.every((x,c)=>!giv[r*n+c]||giv[r*n+c]===x))));
+    const rows=[];let cnt=0,first=null,second=null,nodes=0,over=false;const used=new Array(n).fill(0);
+    function colOk(full){
+      for(let c=0;c<n;c++){let m=0,k=0,top=0;for(let r=0;r<rows.length;r++){const x=rows[r][c];if(x>m){m=x;k++;}}
+        if(cl.top[c]){if(k>cl.top[c])return false;if(m===n&&k!==cl.top[c])return false;}
+        if(full&&cl.bottom[c]){let m2=0,k2=0;for(let r=n-1;r>=0;r--){const x=rows[r][c];if(x>m2){m2=x;k2++;}}if(k2!==cl.bottom[c])return false;}}
+      return true;}
+    (function rec(){
+      if(over)return;if(++nodes>cap){over=true;return;}
+      const r=rows.length;if(r===n){if(colOk(true)){cnt++;if(!first)first=rows.flat();else if(!second)second=rows.flat();}return;}
+      for(const p of cand[r]){let good=true;for(let c=0;c<n;c++)if(used[c]&(1<<p[c])){good=false;break;}if(!good)continue;
+        rows.push(p);for(let c=0;c<n;c++)used[c]|=1<<p[c];
+        if(colOk(false))rec();
+        rows.pop();for(let c=0;c<n;c++)used[c]&=~(1<<p[c]);if(cnt>=limit||over)return;}})();
+    return{count:over?-1:cnt,first,second};}
+  function latin(n){
+    const P=PC[n]||(PC[n]=perms(n));const rows=[],used=new Array(n).fill(0);
+    (function rec(){if(rows.length===n)return true;
+      for(const p of shuffleA(P.slice())){let good=true;for(let c=0;c<n;c++)if(used[c]&(1<<p[c])){good=false;break;}if(!good)continue;
+        rows.push(p);for(let c=0;c<n;c++)used[c]|=1<<p[c];if(rec())return true;rows.pop();for(let c=0;c<n;c++)used[c]&=~(1<<p[c]);}
+      return false;})();
+    return rows.flat();}
+  // drop — доля подсказок, которые пробуем убрать (0 — все подсказки на месте)
+  // если решений несколько — открываем клетку, где два решения расходятся (меньше открытых — лучше, берём лучший из нескольких)
+  function generate(n,drop){
+    let best=null;const t0=Date.now();
+    for(let t=0;t<12;t++){if(best&&Date.now()-t0>250)break;   // на телефоне не ждать дольше ~1 с
+      const sol=latin(n),cl=clues(sol,n),giv=new Array(n*n).fill(0);let res,k=0;
+      while((res=solve(cl,n,2,300000,giv)).count!==1&&k++<n*n){
+        const e=[...Array(n*n).keys()].filter(j=>!giv[j]);
+        const i=res.count===2?e.find(j=>res.first[j]!==res.second[j]):e[Math.floor(Math.random()*e.length)];giv[i]=sol[i];}
+      if(res.count!==1)continue;
+      const g=giv.filter(Boolean).length;if(!best||g<best.g)best={sol,cl,giv,g};if(!g)break;}
+    const{sol,cl,giv}=best;
+    const keys=shuffleA(['top','bottom','left','right'].flatMap(s=>[...Array(n)].map((_,i)=>[s,i])));
+    let tries=Math.round(keys.length*drop);
+    for(const [s,i] of keys){if(tries--<=0)break;const v=cl[s][i];cl[s][i]=0;if(solve(cl,n,2,300000,giv).count!==1)cl[s][i]=v;}
+    return{sol,cl,giv};}
+  return{vis,clues,solve,generate,latin};})();
+
+/* ---------- Какуро: поле R×C; клетка: null — чёрная без суммы, {d,r} — подсказка (вниз, вправо),
+   число 0 — белая. В каждой полосе белых клеток цифры 1–9 без повторов, сумма = подсказке ---------- */
+const KakGen=(()=>{
+  // полосы: список индексов белых клеток и сумма
+  function layout(R,C,black){
+    for(let t=0;t<200;t++){
+      const w=new Array(R*C).fill(false);
+      for(let r=1;r<R;r++)for(let c=1;c<C;c++)w[r*C+c]=Math.random()>=black;
+      let ch=true;
+      while(ch){ch=false;
+        for(let r=1;r<R;r++)for(let c=1;c<C;c++){const i=r*C+c;if(!w[i])continue;
+          const hl=(c>1&&w[i-1])||(c<C-1&&w[i+1]),vl=(r>1&&w[i-C])||(r<R-1&&w[i+C]);
+          if(!hl||!vl){w[i]=false;ch=true;}}}
+      // длина полосы не больше 9; белых — не меньше 60% внутренней части
+      const nw=w.filter(Boolean).length;if(nw<(R-1)*(C-1)*0.6)continue;
+      return w;}
+    return null;}
+  function runs(w,R,C){
+    const out=[];
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){const i=r*C+c;if(w[i])continue;
+      if(c+1<C&&w[i+1]){const cells=[];for(let k=c+1;k<C&&w[r*C+k];k++)cells.push(r*C+k);out.push({head:i,dir:'r',cells});}
+      if(r+1<R&&w[i+C]){const cells=[];for(let k=r+1;k<R&&w[k*C+c];k++)cells.push(k*C+c);out.push({head:i,dir:'d',cells});}}
+    return out;}
+  // минимальная и максимальная сумма k разных цифр из маски свободных
+  function bounds(k,free){const d=[];for(let x=1;x<=9;x++)if(free&(1<<x))d.push(x);if(d.length<k)return null;
+    let lo=0,hi=0;for(let i=0;i<k;i++){lo+=d[i];hi+=d[d.length-1-i];}return[lo,hi];}
+  function solve(w,R,C,rs,sums,giv,limit,cap=200000){
+    const N=R*C,g=giv?giv.slice():new Array(N).fill(0),of=[...Array(N)].map(()=>[]);
+    rs.forEach((r,k)=>r.cells.forEach(i=>of[i].push(k)));
+    let cnt=0,first=null,second=null,nodes=0,over=false;
+    function cand(i){
+      let m=0x3FE;
+      for(const k of of[i]){const r=rs[k];let used=0,s=0,left=0;for(const j of r.cells){if(g[j]){used|=1<<g[j];s+=g[j];}else left++;}
+        m&=~used;const need=sums[k]-s;let mm=0;
+        for(let d=1;d<=9;d++)if(m&(1<<d)){const rest=left-1;if(rest===0){if(need===d)mm|=1<<d;continue;}
+          const b=bounds(rest,~used&~(1<<d)&0x3FE);if(b&&need-d>=b[0]&&need-d<=b[1])mm|=1<<d;}
+        m&=mm;}
+      return m;}
+    (function rec(){
+      if(over)return;if(++nodes>cap){over=true;return;}
+      let best=-1,bm=0,bn=10;
+      for(let i=0;i<N;i++)if(w[i]&&!g[i]){const m=cand(i);let n=0;for(let x=m;x;x&=x-1)n++;if(!n)return;if(n<bn){best=i;bm=m;bn=n;if(n===1)break;}}
+      if(best<0){cnt++;if(!first)first=g.slice();else if(!second)second=g.slice();return;}
+      for(let d=1;d<=9;d++)if(bm&(1<<d)){g[best]=d;rec();g[best]=0;if(cnt>=limit||over)return;}})();
+    return{count:over?-1:cnt,first,second};}
+  // крайние цифры (1, 2, 8, 9) чаще: суммы из них раскладываются однозначно — меньше открытых клеток
+  const BIAS=()=>[1,2,3,4,5,6,7,8,9].map(d=>[d,Math.abs(d-5)+Math.random()*4]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  function fill(w,R,C,rs){
+    const N=R*C,g=new Array(N).fill(0),of=[...Array(N)].map(()=>[]);rs.forEach((r,k)=>r.cells.forEach(i=>of[i].push(k)));
+    const cells=[...Array(N).keys()].filter(i=>w[i]);let nodes=0;
+    return (function rec(p){if(++nodes>20000)return false;if(p===cells.length)return true;const i=cells[p];
+      let used=0;for(const k of of[i])for(const j of rs[k].cells)if(g[j])used|=1<<g[j];
+      for(const d of BIAS()){if(used&(1<<d))continue;g[i]=d;if(rec(p+1))return true;}g[i]=0;return false;})(0)?g:null;}
+  function generate(R,C,black){
+    for(let t=0;t<30;t++){
+      const w=layout(R,C,black);if(!w)continue;const rs=runs(w,R,C);
+      if(rs.some(r=>r.cells.length>9))continue;
+      const sol=fill(w,R,C,rs);if(!sol)continue;
+      const sums=rs.map(r=>r.cells.reduce((a,i)=>a+sol[i],0));
+      // если решений несколько — открываем клетку, где они расходятся (так решение всегда единственное)
+      const giv=new Array(R*C).fill(0);let res,k=0;
+      while((res=solve(w,R,C,rs,sums,giv,2)).count!==1&&k++<12){
+        let i;if(res.count===2)i=[...Array(R*C).keys()].find(j=>w[j]&&!giv[j]&&res.first[j]!==res.second[j]);
+        else{const e=[...Array(R*C).keys()].filter(j=>w[j]&&!giv[j]);i=e[Math.floor(Math.random()*e.length)];}
+        giv[i]=sol[i];}
+      if(res.count!==1)continue;
+      return{w,rs:rs.map((r,k)=>({head:r.head,dir:r.dir,cells:r.cells,sum:sums[k]})),sol,giv};}
+    return null;}
+  return{layout,runs,solve,generate};})();
+
+/* ---------- Японский кроссворд: цифры у строки/столбца — длины групп закрашенных клеток по порядку.
+   Генерируем случайную картинку и берём её, только если она решается чистой логикой по линиям ---------- */
+const NonoGen=(()=>{
+  const clue=a=>{const o=[];let k=0;for(const x of a){if(x)k++;else if(k){o.push(k);k=0;}}if(k)o.push(k);return o.length?o:[0];};
+  // все расстановки групп в линии длины n, совместимые с известными (1 — закраш., 0 — пусто, -1 — ?)
+  function line(cl,known){
+    const n=known.length,cnt1=new Array(n).fill(0);let total=0;const groups=cl[0]===0?[]:cl,cur=new Array(n).fill(0);
+    (function place(gi,pos){
+      if(gi===groups.length){for(let i=pos;i<n;i++)if(known[i]===1)return;total++;for(let i=0;i<n;i++)if(cur[i])cnt1[i]++;return;}
+      const len=groups[gi];let restMin=0;for(let k=gi+1;k<groups.length;k++)restMin+=groups[k]+1;
+      for(let s=pos;s+len+restMin<=n;s++){
+        if(s>pos&&known[s-1]===1)break;   // пропустили закрашенную
+        let good=true;for(let i=s;i<s+len;i++)if(known[i]===0){good=false;break;}
+        if(good&&s+len<n&&known[s+len]===1)good=false;
+        if(good){for(let i=s;i<s+len;i++)cur[i]=1;place(gi+1,s+len+1);for(let i=s;i<s+len;i++)cur[i]=0;}
+        if(known[s]===1)break;}})(0,0);
+    if(!total)return null;
+    return cnt1.map(x=>x===total?1:x===0?0:-1);}
+  function logic(rows,cols,R,C){
+    const g=new Array(R*C).fill(-1);let ch=true;
+    while(ch){ch=false;
+      for(let r=0;r<R;r++){const k=g.slice(r*C,r*C+C),res=line(rows[r],k);if(!res)return null;for(let c=0;c<C;c++)if(k[c]<0&&res[c]>=0){g[r*C+c]=res[c];ch=true;}}
+      for(let c=0;c<C;c++){const k=[...Array(R)].map((_,r)=>g[r*C+c]),res=line(cols[c],k);if(!res)return null;for(let r=0;r<R;r++)if(k[r]<0&&res[r]>=0){g[r*C+c]=res[r];ch=true;}}}
+    return g;}
+  function generate(R,C,dens){
+    for(let t=0;t<300;t++){
+      const sol=[...Array(R*C)].map(()=>Math.random()<dens?1:0);
+      const rows=[...Array(R)].map((_,r)=>clue(sol.slice(r*C,r*C+C))),cols=[...Array(C)].map((_,c)=>clue([...Array(R)].map((_,r)=>sol[r*C+c])));
+      if(rows.some(x=>x[0]===0)||cols.some(x=>x[0]===0))continue;   // пустых линий не надо
+      const g=logic(rows,cols,R,C);if(g&&g.every(x=>x>=0))return{sol,rows,cols,tries:t+1};}
+    return null;}
+  return{clue,line,logic,generate};})();
+
+
+/* ---------- Общие помощники для итерации 3: полоса с цифрами (Какуро, Небоскрёбы) ---------- */
+// раскладка: квадратное поле над панелью цифр
+function padLayout(root,box,gridEl,cols,rows){
+  const pad=box.querySelector('.sd-pad'),W=root.clientWidth-4,H=root.clientHeight-(pad?pad.offsetHeight:0)-6;
+  const cell=Math.max(22,Math.floor(Math.min(W/cols,H/rows)));
+  gridEl.style.width=cell*cols+'px';gridEl.style.height=cell*rows+'px';gridEl.style.fontSize=Math.round(cell*0.56)+'px';return cell;}
+const padHtml=(n,extra='')=>`<div class="sd-pad"><div class="sd-dg" style="grid-template-columns:repeat(${n},1fr)">${[...Array(n)].map((_,i)=>`<button data-k="${i+1}">${i+1}</button>`).join('')}</div>
+  <div class="sd-tl" style="grid-template-columns:1fr${extra?' 1fr':''}"><button data-k="0">⌫ Стереть</button>${extra}</div></div>`;
+const cntIf=(a,f)=>a.reduce((s,x,i)=>s+(f(x,i)?1:0),0);
+
+/* --- Какуро (Счёт). Цифры 1–9 в белые клетки: в каждой полосе (по горизонтали или вертикали) цифры
+       не повторяются, а их сумма равна числу в чёрной клетке (над диагональю — для полосы вправо,
+       под диагональю — для полосы вниз). Решение одно; иногда для этого часть цифр открыта.
+       Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  const LV={1:[6,0.15,30],2:[7,0.2,30],3:[8,0.22,10]}; // размер поля с подсказками, доля чёрных, сколько вариантов перебрать
+  let c=null,root=null,box=null,gridEl=null,P=null,val=null,sel=-1,onRes=null,cells=[],runsOf=[];
+  function make(lv){
+    const[R,bl,best]=LV[lv]||LV[1];let b=null;
+    const t0=Date.now();
+    for(let i=0;i<best;i++){if(b&&Date.now()-t0>250)break;const g=KakGen.generate(R,R,bl);if(g&&(!b||cntIf(g.giv,Boolean)<cntIf(b.giv,Boolean)))b=g;if(b&&!b.giv.some(Boolean))break;}
+    return{R,C:R,w:b.w,rs:b.rs,sol:b.sol,giv:b.giv};}
+  const isW=i=>P.w[i],left=()=>cntIf(val,(v,i)=>isW(i)&&!v);
+  function bad(i){ // клетка в полосе с повтором или с неверной суммой заполненной полосы
+    for(const k of runsOf[i]){const r=P.rs[k],ds=r.cells.map(j=>val[j]);
+      if(val[i]&&ds.filter(d=>d===val[i]).length>1)return true;
+      if(ds.every(Boolean)&&ds.reduce((a,b)=>a+b,0)!==r.sum)return true;}
+    return false;}
+  function info(){c.setInfo(`Осталось: ${left()}`);}
+  function draw(){
+    const ar=sel>=0&&c.effects.area?new Set(runsOf[sel].flatMap(k=>P.rs[k].cells)):null;
+    for(let i=0;i<P.R*P.C;i++){if(!isW(i))continue;const el=cells[i];
+      el.textContent=val[i]||'';el.classList.toggle('sel',i===sel);el.classList.toggle('area',!!(ar&&ar.has(i)&&i!==sel));
+      el.classList.toggle('wrong',!!(c.effects.errors&&val[i]&&!P.giv[i]&&bad(i)));}}
+  function solved(){return P.rs.every(r=>{const ds=r.cells.map(j=>val[j]);return ds.every(Boolean)&&new Set(ds).size===ds.length&&ds.reduce((a,b)=>a+b,0)===r.sum;});}
+  function put(d){
+    if(sel<0||P.giv[sel])return;
+    val[sel]=d&&val[sel]===d?0:d;   // та же цифра ещё раз — стереть
+    draw();info();
+    if(!left()&&solved()){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{size:P.R-1,cells:cntIf(P.w,Boolean),opened:cntIf(P.giv,Boolean)}});}}
+  function down(e){if(!c)return;
+    const cell=e.target.closest('.kk-c.w'),k=e.target.closest('[data-k]');
+    if(cell){e.preventDefault();sel=+cell.dataset.i;draw();return;}
+    if(k){e.preventDefault();if(c.effects.press)fxFlash(k,'press',120);put(+k.dataset.k);}}
+  function move(dr,dc){if(sel<0){sel=P.w.findIndex(Boolean);draw();return;}
+    let r=Math.floor(sel/P.C),cc=sel%P.C;for(let s=0;s<P.R*P.C;s++){r=(r+dr+P.R)%P.R;cc=(cc+dc+P.C)%P.C;if(isW(r*P.C+cc)){sel=r*P.C+cc;break;}}draw();}
+  function onKey(e){if(!c)return;
+    if(/^[1-9]$/.test(e.key)){e.preventDefault();put(+e.key);}
+    else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){e.preventDefault();put(0);}
+    else if(e.key.startsWith('Arrow')){e.preventDefault();move(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0,e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0);}}
+  return{
+    id:'kakuro',title:'Какуро',section:'count',warmup:{maxLevel:'1',min:2},
+    desc:'Кроссворд из цифр. Впишите в белые клетки цифры 1–9 так, чтобы в каждой полосе сумма равнялась подсказке, а цифры не повторялись. Число над диагональю — сумма полосы вправо, под диагональю — вниз.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'поле 5×5'},{id:'2',name:'Средний',hint:'поле 6×6'},{id:'3',name:'Сложный',hint:'поле 7×7'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка цифры на мгновение подсвечивается'},
+             {id:'area',name:'Подсветка полос',hint:'Полосы выбранной клетки подсвечиваются'},
+             {id:'errors',name:'Подсветка ошибок',hint:'Повтор цифры или неверная сумма полосы — красным (это подсказка)'}],
+    summary:r=>r.extra?`Клеток: <b>${r.extra.cells}</b>${r.extra.opened?` · открыто заранее: ${r.extra.opened}`:''}`:'',
+    progress:()=>c?`Осталось клеток: <b>${left()}</b> из ${cntIf(P.w,(x,i)=>x&&!P.giv[i])}`:'',
+    save:()=>c&&P?{P,val:val.slice()}:null,
+    _P:()=>P,
+    start(ctx){
+      c=ctx;root=ctx.root;sel=-1;
+      const R=ctx.resume,N=x=>x&&x.R*x.C;
+      if(R&&R.P&&Array.isArray(R.P.w)&&R.P.w.length===N(R.P)&&Array.isArray(R.P.rs)&&Array.isArray(R.val)&&R.val.length===N(R.P)){P=R.P;val=R.val.slice();}
+      else{P=make(ctx.level.id);val=P.giv.slice();}
+      runsOf=[...Array(P.R*P.C)].map(()=>[]);P.rs.forEach((r,k)=>r.cells.forEach(i=>runsOf[i].push(k)));
+      const heads={};P.rs.forEach(r=>{(heads[r.head]=heads[r.head]||{})[r.dir]=r.sum;});
+      box=document.createElement('div');box.className='sd';
+      box.innerHTML=`<div class="sd-wrap"><div class="kk-g" style="grid-template-columns:repeat(${P.C},1fr)">${P.w.map((w,i)=>w
+        ?`<button class="kk-c w${P.giv[i]?' giv':''}" data-i="${i}"></button>`
+        :heads[i]?`<div class="kk-c k"><span class="kr">${heads[i].r||''}</span><span class="kd">${heads[i].d||''}</span></div>`:'<div class="kk-c b"></div>').join('')}</div></div>${padHtml(9)}`;
+      gridEl=box.querySelector('.kk-g');cells=[];box.querySelectorAll('.kk-c.w').forEach(el=>cells[+el.dataset.i]=el);
+      box.addEventListener('pointerdown',down);addEventListener('keydown',onKey);
+      root.appendChild(box);const lay=()=>padLayout(root,box,gridEl,P.C,P.R);lay();onRes=lay;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    stop(){if(box)box.removeEventListener('pointerdown',down);removeEventListener('keydown',onKey);if(onRes)removeEventListener('resize',onRes);
+      box=null;c=null;root=null;cells=[];onRes=null;}
+  };
+})());
+
+/* --- Небоскрёбы (Пространственное мышление). В каждой строке и столбце — дома высотой 1…N без повторов.
+       Число у края — сколько домов видно с этой стороны: низкий дом за высоким не виден.
+       Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  const LV={1:[4,0],2:[5,0.4],3:[6,0.35]}; // размер, доля подсказок, которые пробуем убрать
+  let c=null,root=null,box=null,gridEl=null,n=4,sol=null,cl=null,giv=null,val=null,sel=-1,onRes=null,cells=[];
+  const left=()=>cntIf(val,v=>!v);
+  const line=(k,vert)=>[...Array(n)].map((_,j)=>vert?val[j*n+k]:val[k*n+j]);
+  function dup(i){const r=Math.floor(i/n),cc=i%n,v=val[i];if(!v)return false;
+    for(let j=0;j<n;j++){if(j!==cc&&val[r*n+j]===v)return true;if(j!==r&&val[j*n+cc]===v)return true;}return false;}
+  function clueBad(side,k){const v=cl[side][k];if(!v)return false;const a=line(k,side==='top'||side==='bottom');if(a.some(x=>!x))return false;
+    return SkyGen.vis(side==='bottom'||side==='right'?a.slice().reverse():a)!==v;}
+  function info(){c.setInfo(`Осталось: ${left()}`);}
+  function draw(){
+    for(let i=0;i<n*n;i++){const el=cells[i];el.textContent=val[i]||'';el.classList.toggle('sel',i===sel);
+      el.classList.toggle('area',!!(c.effects.area&&sel>=0&&i!==sel&&(Math.floor(i/n)===Math.floor(sel/n)||i%n===sel%n)));
+      el.classList.toggle('wrong',!!(c.effects.errors&&!giv[i]&&dup(i)));}
+    box.querySelectorAll('.sk-k[data-s]').forEach(el=>el.classList.toggle('wrong',!!(c.effects.errors&&clueBad(el.dataset.s,+el.dataset.k))));}
+  function solved(){
+    for(let k=0;k<n;k++){const a=line(k,false),b=line(k,true);if(new Set(a).size!==n||new Set(b).size!==n||a.some(x=>!x))return false;}
+    return['top','bottom','left','right'].every(s=>cl[s].every((v,k)=>!v||!clueBad(s,k)));}
+  function put(d){if(sel<0||giv[sel])return;val[sel]=d&&val[sel]===d?0:d;draw();info();
+    if(!left()&&solved()){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{size:n,clues:['top','bottom','left','right'].reduce((a,s)=>a+cl[s].filter(Boolean).length,0),opened:cntIf(giv,Boolean)}});}}
+  function down(e){if(!c)return;
+    const cell=e.target.closest('.sk-c'),k=e.target.closest('[data-k]');
+    if(cell){e.preventDefault();sel=+cell.dataset.i;draw();return;}
+    if(k){e.preventDefault();if(c.effects.press)fxFlash(k,'press',120);put(+k.dataset.k);}}
+  function onKey(e){if(!c)return;const d=+e.key;
+    if(d>=1&&d<=n){e.preventDefault();put(d);}
+    else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){e.preventDefault();put(0);}
+    else if(e.key.startsWith('Arrow')){e.preventDefault();if(sel<0)sel=0;else{const r=Math.floor(sel/n),cc=sel%n;
+      sel=e.key==='ArrowUp'?((r+n-1)%n)*n+cc:e.key==='ArrowDown'?((r+1)%n)*n+cc:e.key==='ArrowLeft'?r*n+(cc+n-1)%n:r*n+(cc+1)%n;}draw();}}
+  return{
+    id:'skyscrapers',title:'Небоскрёбы',section:'space',warmup:{maxLevel:'1',min:1.5},
+    desc:'Поставьте в каждую клетку дом высотой от 1 до N: в строке и столбце высоты не повторяются. Число у края — сколько домов видно с этой стороны: низкий дом за более высоким не виден.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'4×4, все подсказки'},{id:'2',name:'Средний',hint:'5×5, часть подсказок'},{id:'3',name:'Сложный',hint:'6×6, часть подсказок'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая кнопка цифры на мгновение подсвечивается'},
+             {id:'area',name:'Подсветка строки и столбца',hint:'Для выбранной клетки'},
+             {id:'errors',name:'Подсветка ошибок',hint:'Повтор высоты и невыполненная подсказка — красным (это подсказка)'}],
+    summary:r=>r.extra?`Поле: <b>${r.extra.size}×${r.extra.size}</b> · подсказок: ${r.extra.clues}${r.extra.opened?` · открыто заранее: ${r.extra.opened}`:''}`:'',
+    progress:()=>c?`Осталось клеток: <b>${left()}</b> из ${cntIf(giv,x=>!x)}`:'',
+    save:()=>c&&sol?{n,sol,cl,giv,val:val.slice()}:null,
+    _sol:()=>sol,
+    start(ctx){
+      c=ctx;root=ctx.root;sel=-1;const[sz,drop]=LV[ctx.level.id]||LV[1];n=sz;
+      const R=ctx.resume,okA=(a,m)=>Array.isArray(a)&&a.length===m&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=n);
+      if(R&&R.n===n&&okA(R.sol,n*n)&&okA(R.val,n*n)&&okA(R.giv,n*n)&&R.cl&&['top','bottom','left','right'].every(s=>okA(R.cl[s],n))){sol=R.sol;cl=R.cl;giv=R.giv;val=R.val.slice();}
+      else{const g=SkyGen.generate(n,drop);sol=g.sol;cl=g.cl;giv=g.giv;val=giv.slice();}
+      const k=(s,i)=>`<div class="sk-k" data-s="${s}" data-k="${i}">${cl[s][i]||''}</div>`;let h='<div></div>';
+      for(let i=0;i<n;i++)h+=k('top',i);h+='<div></div>';
+      for(let r=0;r<n;r++){h+=k('left',r);for(let cc=0;cc<n;cc++)h+=`<button class="sk-c${giv[r*n+cc]?' giv':''}" data-i="${r*n+cc}"></button>`;h+=k('right',r);}
+      h+='<div></div>';for(let i=0;i<n;i++)h+=k('bottom',i);h+='<div></div>';
+      box=document.createElement('div');box.className='sd';
+      box.innerHTML=`<div class="sd-wrap"><div class="sk-g" style="grid-template-columns:repeat(${n+2},1fr)">${h}</div></div>${padHtml(n)}`;
+      gridEl=box.querySelector('.sk-g');cells=[...box.querySelectorAll('.sk-c')];
+      box.addEventListener('pointerdown',down);addEventListener('keydown',onKey);
+      root.appendChild(box);const lay=()=>padLayout(root,box,gridEl,n+2,n+2);lay();onRes=lay;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    stop(){if(box)box.removeEventListener('pointerdown',down);removeEventListener('keydown',onKey);if(onRes)removeEventListener('resize',onRes);
+      box=null;c=null;root=null;cells=[];onRes=null;}
+  };
+})());
+
+/* --- Бинаро (Логика). Заполнить поле белыми и чёрными кружками: в каждой строке и столбце их поровну,
+       больше двух одинаковых подряд нельзя, одинаковых строк (и столбцов) нет. Нажатие по клетке:
+       пусто → чёрный → белый → пусто. Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  const LV={1:[6,16],2:[8,24],3:[10,0]}; // размер, сколько клеток оставить открытыми (0 — как можно меньше)
+  let c=null,root=null,box=null,gridEl=null,n=6,puz=null,sol=null,val=null,onRes=null,cells=[];
+  const left=()=>cntIf(val,v=>v<0);
+  function badSet(){ // клетки, нарушающие правила: три подряд, перебор одного цвета в линии
+    const b=new Set(),h=n/2;
+    for(let r=0;r<n;r++)for(let k=0;k+2<n;k++){
+      const a=r*n+k;if(val[a]>=0&&val[a]===val[a+1]&&val[a]===val[a+2])[a,a+1,a+2].forEach(x=>b.add(x));
+      const v=k*n+r;if(val[v]>=0&&val[v]===val[v+n]&&val[v]===val[v+2*n])[v,v+n,v+2*n].forEach(x=>b.add(x));}
+    for(let k=0;k<n;k++)for(const x of[0,1]){
+      const row=[...Array(n)].map((_,j)=>k*n+j),col=[...Array(n)].map((_,j)=>j*n+k);
+      if(row.filter(i=>val[i]===x).length>h)row.forEach(i=>{if(val[i]===x)b.add(i);});
+      if(col.filter(i=>val[i]===x).length>h)col.forEach(i=>{if(val[i]===x)b.add(i);});}
+    return b;}
+  function info(){c.setInfo(`Осталось: ${left()}`);}
+  function draw(){const b=c.effects.errors?badSet():null;
+    for(let i=0;i<n*n;i++){const el=cells[i];el.classList.toggle('v0',val[i]===0);el.classList.toggle('v1',val[i]===1);el.classList.toggle('wrong',!!(b&&b.has(i)&&puz[i]<0));}}
+  function solved(){
+    if(left())return false;
+    const g=val.slice();for(let i=0;i<n*n;i++)if(!BinGen.ok(g,n,i))return false;return true;}
+  function down(e){if(!c)return;const el=e.target.closest('.bn-c');if(!el)return;e.preventDefault();
+    const i=+el.dataset.i;if(puz[i]>=0)return;
+    if(c.effects.press)fxFlash(el,'press',150);
+    val[i]=val[i]<0?1:val[i]===1?0:-1;draw();info();
+    if(solved()){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{size:n,opened:cntIf(puz,x=>x>=0)}});}}
+  return{
+    id:'binairo',title:'Бинаро',section:'logic',warmup:{maxLevel:'1',min:1.5},
+    desc:'Заполните поле чёрными и белыми кружками. В каждой строке и столбце их поровну, больше двух одинаковых подряд нельзя, одинаковых строк и столбцов нет. Нажатие по клетке: пусто → чёрный → белый → пусто.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'6×6'},{id:'2',name:'Средний',hint:'8×8'},{id:'3',name:'Сложный',hint:'10×10, мало открытых'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая клетка на мгновение подсвечивается'},
+             {id:'errors',name:'Подсветка ошибок',hint:'Три подряд или перебор одного цвета — красным (это подсказка)'}],
+    summary:r=>r.extra?`Поле: <b>${r.extra.size}×${r.extra.size}</b> · открыто заранее: ${r.extra.opened}`:'',
+    progress:()=>c?`Осталось клеток: <b>${left()}</b> из ${cntIf(puz,x=>x<0)}`:'',
+    save:()=>c&&puz?{n,puz,sol,val:val.slice()}:null,
+    _sol:()=>sol,
+    start(ctx){
+      c=ctx;root=ctx.root;const[sz,keep]=LV[ctx.level.id]||LV[1];n=sz;
+      const R=ctx.resume,okA=a=>Array.isArray(a)&&a.length===n*n&&a.every(x=>x===-1||x===0||x===1);
+      if(R&&R.n===n&&okA(R.puz)&&okA(R.sol)&&okA(R.val)){puz=R.puz;sol=R.sol;val=R.val.slice();}
+      else{const g=BinGen.generate(n,keep);puz=g.puz;sol=g.sol;val=puz.slice();}
+      root.classList.add('center');
+      box=document.createElement('div');box.className='bn-w';
+      gridEl=document.createElement('div');gridEl.className='bn-g';gridEl.style.gridTemplateColumns=`repeat(${n},1fr)`;
+      gridEl.innerHTML=puz.map((v,i)=>`<button class="bn-c${v>=0?' giv':''}" data-i="${i}" aria-label="Клетка"></button>`).join('');
+      box.appendChild(gridEl);root.appendChild(box);cells=[...gridEl.children];
+      gridEl.addEventListener('pointerdown',down);
+      const lay=()=>{const s=Math.max(180,Math.floor(Math.min(root.clientWidth,root.clientHeight)-12));gridEl.style.width=gridEl.style.height=s+'px';};
+      lay();onRes=lay;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    stop(){if(gridEl)gridEl.removeEventListener('pointerdown',down);if(onRes)removeEventListener('resize',onRes);if(root)root.classList.remove('center');
+      box=null;gridEl=null;c=null;root=null;cells=[];onRes=null;}
+  };
+})());
+
+/* --- Японский кроссворд (Логика). Цифры у строки и столбца — длины групп закрашенных клеток по порядку,
+       между группами хотя бы одна пустая. Картинка всегда решается логикой, без угадывания.
+       Режимы: «Закрасить» и «Крестик» (пометить пустую); можно вести пальцем по клеткам.
+       Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  const LV={1:[5,0.6],2:[8,0.58],3:[10,0.55]};
+  let c=null,root=null,box=null,gridEl=null,n=5,sol=null,rows=null,cols=null,val=null,mode=1,drag=null,onRes=null,cells=[];
+  const lineOf=(k,vert)=>[...Array(n)].map((_,j)=>vert?val[j*n+k]===1?1:0:val[k*n+j]===1?1:0);
+  const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+  const okLine=(k,vert)=>same(NonoGen.clue(lineOf(k,vert)),vert?cols[k]:rows[k]);
+  const filled=()=>cntIf(val,v=>v===1),need=()=>cntIf(sol,Boolean);
+  function info(){c.setInfo(`Закрашено: ${filled()} из ${need()}`);}
+  function draw(){
+    for(let i=0;i<n*n;i++){const el=cells[i];el.classList.toggle('f',val[i]===1);el.classList.toggle('x',val[i]===2);
+      el.classList.toggle('wrong',!!(c.effects.errors&&((val[i]===1&&!sol[i])||(val[i]===2&&sol[i]))));}
+    if(c.effects.done){box.querySelectorAll('.ng-lc').forEach((el,k)=>el.classList.toggle('ok',okLine(k,false)));box.querySelectorAll('.ng-tc').forEach((el,k)=>el.classList.toggle('ok',okLine(k,true)));}
+    box.querySelectorAll('.ng-m button').forEach(b=>b.classList.toggle('on',+b.dataset.m===mode));}
+  function check(){if([...Array(n).keys()].every(k=>okLine(k,false)&&okLine(k,true))){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{size:n}});return true;}return false;}
+  function apply(i){if(drag.seen.has(i))return;drag.seen.add(i);
+    const v=val[i];if(drag.to===0?v===drag.from:(v===0||v===drag.from))val[i]=drag.to;
+    if(c.effects.press)fxFlash(cells[i],'press',150);}
+  function cellAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.ng-c'):null;}
+  function pdown(e){if(!c)return;
+    const mb=e.target.closest('.ng-m button');if(mb){e.preventDefault();mode=+mb.dataset.m;draw();return;}
+    const el=e.target.closest('.ng-c');if(!el)return;e.preventDefault();
+    const i=+el.dataset.i,v=val[i];
+    // первая клетка задаёт действие на весь жест: поставить или снять отметку текущего режима
+    drag={id:e.pointerId,from:v,to:v===mode?0:mode,seen:new Set()};if(drag.to===0)drag.from=mode;
+    apply(i);draw();info();
+    try{gridEl.setPointerCapture(e.pointerId);}catch(err){}}
+  function pmove(e){if(!drag||e.pointerId!==drag.id||!c)return;const el=cellAt(e.clientX,e.clientY);if(el){const i=+el.dataset.i;if(!drag.seen.has(i)){apply(i);draw();info();}}}
+  function pup(e){if(!drag||e.pointerId!==drag.id)return;drag=null;if(c)check();}
+  function layout(){
+    if(!gridEl)return;const mr=Math.max(...rows.map(x=>x.length)),mc=Math.max(...cols.map(x=>x.length));
+    const bar=box.querySelector('.ng-m').offsetHeight+8,W=root.clientWidth-8,H=root.clientHeight-bar-8;
+    const cell=Math.max(18,Math.min(46,Math.floor(Math.min(W/(n+mr*0.62),H/(n+mc*0.66)))));
+    const lw=Math.ceil(mr*cell*0.62)+4,th=Math.ceil(mc*cell*0.66)+4;
+    gridEl.style.gridTemplateColumns=`${lw}px repeat(${n},${cell}px)`;gridEl.style.gridTemplateRows=`${th}px repeat(${n},${cell}px)`;
+    gridEl.style.fontSize=Math.max(11,Math.round(cell*0.5))+'px';}
+  return{
+    id:'nonogram',title:'Японский кроссворд',section:'logic',warmup:{maxLevel:'1',min:1},
+    desc:'Цифры у строки и столбца — длины групп закрашенных клеток по порядку; между группами хотя бы одна пустая клетка. Закрасьте клетки так, чтобы подошли все цифры. «Крестик» — пометить клетку, которая точно пустая. Можно вести пальцем по клеткам.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'5×5'},{id:'2',name:'Средний',hint:'8×8'},{id:'3',name:'Сложный',hint:'10×10'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Отмеченная клетка на мгновение подсвечивается'},
+             {id:'done',name:'Подсветка готовых линий',hint:'Цифры строки или столбца бледнеют, когда линия совпала'},
+             {id:'errors',name:'Подсветка ошибок',hint:'Неверно закрашенная клетка или крестик — красным (это подсказка)'}],
+    summary:r=>r.extra?`Поле: <b>${r.extra.size}×${r.extra.size}</b>`:'',
+    progress:()=>c?`Закрашено: <b>${filled()}</b> из ${need()}`:'',
+    save:()=>c&&sol?{n,sol,val:val.slice()}:null,
+    _sol:()=>sol,
+    start(ctx){
+      c=ctx;root=ctx.root;mode=1;drag=null;const[sz,dens]=LV[ctx.level.id]||LV[1];n=sz;
+      const R=ctx.resume,okA=(a,mx)=>Array.isArray(a)&&a.length===n*n&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=mx);
+      if(R&&R.n===n&&okA(R.sol,1)&&okA(R.val,2)){sol=R.sol;val=R.val.slice();}
+      else{sol=NonoGen.generate(n,n,dens).sol;val=new Array(n*n).fill(0);}
+      rows=[...Array(n)].map((_,r)=>NonoGen.clue(sol.slice(r*n,r*n+n)));cols=[...Array(n)].map((_,k)=>NonoGen.clue([...Array(n)].map((_,r)=>sol[r*n+k])));
+      let h='<div class="ng-corner"></div>'+cols.map(x=>`<div class="ng-tc">${x.map(v=>`<span>${v}</span>`).join('')}</div>`).join('');
+      for(let r=0;r<n;r++){h+=`<div class="ng-lc">${rows[r].map(v=>`<span>${v}</span>`).join('')}</div>`;
+        for(let k=0;k<n;k++)h+=`<div class="ng-c${k%5===4&&k<n-1?' bx':''}${r%5===4&&r<n-1?' by':''}" data-i="${r*n+k}"></div>`;}
+      box=document.createElement('div');box.className='ng';
+      box.innerHTML=`<div class="ng-wrap"><div class="ng-g">${h}</div></div><div class="ng-m"><button data-m="1"><i class="sq"></i>Закрасить</button><button data-m="2"><i>✕</i>Крестик</button></div>`;
+      gridEl=box.querySelector('.ng-g');cells=[...box.querySelectorAll('.ng-c')];
+      box.addEventListener('pointerdown',pdown);gridEl.addEventListener('pointermove',pmove);addEventListener('pointerup',pup);addEventListener('pointercancel',pup);
+      root.appendChild(box);layout();onRes=layout;addEventListener('resize',onRes);
+      draw();info();ctx.startTimer();},
+    pause(){drag=null;},
+    stop(){if(box)box.removeEventListener('pointerdown',pdown);if(gridEl)gridEl.removeEventListener('pointermove',pmove);removeEventListener('pointerup',pup);removeEventListener('pointercancel',pup);
+      if(onRes)removeEventListener('resize',onRes);box=null;gridEl=null;c=null;root=null;cells=[];onRes=null;drag=null;}
+  };
+})());
+
+/* =====================================================================
    6. ИНТЕРФЕЙС: экраны и переходы (кнопка «Назад» телефона работает как стрелка в шапке)
    ===================================================================== */
 const view=$('#view');
@@ -2002,6 +2525,10 @@ const ADAPT={
   patterns:{1:[60,150],2:[90,200],3:[120,240],4:[120,240]},
   nerdle:{1:[3,6],2:[3,6],3:[3,5]},
   bulls:{1:[5,10],2:[7,12],3:[9,15]},
+  kakuro:{1:[90,240],2:[180,480],3:[360,900]},
+  skyscrapers:{1:[45,150],2:[150,420],3:[300,900]},
+  binairo:{1:[60,180],2:[150,420],3:[300,900]},
+  nonogram:{1:[30,90],2:[90,240],3:[180,480]},
 };
 function rateRec(mod,r){
   if(!r||r.mode!=='train')return null;
