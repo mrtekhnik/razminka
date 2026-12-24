@@ -244,6 +244,13 @@ main.run .strip .tm{margin-left:auto}
 .mz-p{fill:none;stroke:#6aa6ea;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .mz-h{fill:var(--accent)}
 .copy{margin-top:8px;font-size:13px;color:var(--muted)}
+.dlg-h{display:flex;align-items:center;gap:6px;margin:-4px 0 6px -6px}
+.dlg-h h3{margin:0}
+.dlg-back{width:40px;height:40px;border-radius:10px;font-size:30px;line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0 0 4px}
+.dfoot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.45}
+.dfoot .copy{margin-top:6px}
+.po-in .dng{color:var(--danger)}
+
 /* Трубы */
 .pp{display:block;touch-action:manipulation}
 .pp-bg{fill:#fff;stroke:#e3e8ef;stroke-width:.3}
@@ -534,7 +541,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.34',APP_DATE='24.12.2026';
+const APP_VERSION='0.35',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -563,21 +570,27 @@ function selfBack(){return new Promise(res=>{
 async function histSettled(){while(ownBack)await new Promise(r=>setTimeout(r,20));}
 
 /* окно выбора. Кнопка «Назад» телефона закрывает окно, а не уходит с экрана */
-async function choose(title,html,opts,noHist){   // noHist — окно без своей записи в истории
+/* ext.nested — вложенное окно: стрелка «‹» слева в шапке; Esc, «Назад» телефона и «‹» — шаг назад (ответ '__back'),
+   а «Закрыть» и нажатие мимо окна закрывают всё (null). ext.foot — подвал под кнопками (данные о приложении). */
+let modalEsc=null;
+async function choose(title,html,opts,noHist,ext={}){   // noHist — окно без своей записи в истории
   if(modalClose)modalClose();
   await histSettled();
   return new Promise(res=>{
-    const m=$('#modal');
-    m.innerHTML=`<div class="dlg" role="dialog"><h3>${esc(title)}</h3>${html?`<div class="dtext">${html}</div>`:''}<div class="dbtns">${opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}">${esc(o.l)}</button>`).join('')}</div></div>`;
+    const m=$('#modal'),back=ext.nested?'__back':null;
+    m.innerHTML=`<div class="dlg" role="dialog">${ext.nested?`<div class="dlg-h"><button class="dlg-back" aria-label="Назад">‹</button><h3>${esc(title)}</h3></div>`:`<h3>${esc(title)}</h3>`}${html?`<div class="dtext">${html}</div>`:''}<div class="dbtns">${opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}">${esc(o.l)}</button>`).join('')}</div>${ext.foot?`<div class="dfoot">${ext.foot}</div>`:''}</div>`;
     m.classList.remove('hidden');
     if(!noHist&&activeTap())history.pushState(Object.assign({},history.state,{modal:1}),'');
-    const close=(v,fromPop)=>{m.classList.add('hidden');m.innerHTML='';m.onclick=null;modalClose=null;
-      if(!fromPop&&history.state&&history.state.modal)selfBack();
+    // keep — пункт открывает вложенное окно: запись истории меню остаётся (шаг назад вернёт в меню)
+    const close=(v,fromPop,keep)=>{m.classList.add('hidden');m.innerHTML='';m.onclick=null;modalClose=null;modalEsc=null;
+      if(!fromPop&&!keep&&history.state&&history.state.modal)selfBack();
       res(v);};
-    modalClose=fromPop=>close(null,fromPop);
-    m.onclick=e=>{if(e.target===m){close(null);return;}const b=e.target.closest('button[data-i]');if(b)close(opts[+b.dataset.i].k);};
+    modalClose=fromPop=>close(fromPop?back:null,fromPop);
+    modalEsc=()=>close(back);
+    m.onclick=e=>{if(e.target===m){close(null);return;}if(e.target.closest('.dlg-back')){close(back);return;}const b=e.target.closest('button[data-i]');if(b){const o=opts[+b.dataset.i];close(o.k,false,o.keep);}};
   });
 }
+addEventListener('keydown',e=>{if(e.key==='Escape'&&modalEsc){e.preventDefault();e.stopImmediatePropagation();modalEsc();}},true);
 const confirmAsk=(title,text,yes,cls='pri')=>choose(title,text,[{k:true,l:yes,cls},{k:false,l:'Отмена',cls:'cnl'}]);
 
 /* =====================================================================
@@ -4109,8 +4122,8 @@ async function go(st){
   await histSettled();
   curD++;history.pushState(appState(st,curD),'');
   cur=st;NavLog.add('вперёд → '+st.s);show(st);}
-function goBack(){if(modalClose){modalClose();return;}
-  if(inGame()){askExit(null);return;}   // во время игры — сначала спросить
+function goBack(){if(modalEsc){modalEsc();return;}
+  if(inGame()){running.back(null);return;}   // во время игры: пауза, ещё раз — выход с записью
   NavLog.add('назад (кнопка)');history.back();}
 const inGame=()=>!!(running&&!running.ctx.done&&!running.ctx._dead&&(cur.s==='run'||cur.s==='wrun'));
 function goHome(){NavLog.add('домой −'+curD);if(curD>0)history.go(-curD);else{cur={s:'home'};show(cur);}}
@@ -4118,13 +4131,12 @@ function refresh(){if(cur.s!=='run')show(cur);}
 addEventListener('popstate',e=>{
   if(ownBack){NavLog.add('свой шаг назад');ownBack.done();return;}
   NavLog.add('popstate ← '+JSON.stringify(e.state||null).slice(0,40));
-  if(exitDlg)exitDlg.popped=true;
   const wasModal=!!modalClose;if(modalClose)modalClose(true);
   const f=fromHist(e.state)||{scr:{s:'home'},d:0};
   const same=JSON.stringify(f.scr)===JSON.stringify(cur);
   curD=f.d;
   if(wasModal&&same)return;                 // закрыли окно — экран под ним не трогаем (игра не перезапускается)
-  if(!wasModal&&inGame()){askExit(f);return;} // «Назад» во время игры — спросить: выйти или сохранить
+  if(!wasModal&&inGame()){running.back(f);return;} // «Назад» во время игры: пауза, ещё раз — выход с записью
   routePop(f);
 });
 function routePop(f){
@@ -4132,28 +4144,6 @@ function routePop(f){
   if(f.scr.s==='wrun'&&f.d>0){cur={s:'warm'};curD=f.d-1;show(cur);selfBack();return;}            // на запись разминки — к её экрану
   cur=f.scr;show(cur);}
 $('#backBtn').onclick=goBack;
-/* «Назад» (телефон или стрелка в шапке) во время игры: игра встаёт на паузу (партия записывается),
-   и спрашиваем — сохранить и выйти, выйти без записи или продолжить. f — запись истории, на которую
-   уже ушли по «Назад» телефона (null — стрелка в шапке, история ещё не тронута). */
-let exitDlg=null;
-async function askExit(f){
-  const r=running,ctx=r.ctx,wasPaused=ctx.paused,warm=ctx.warmup,canSave=!!r.mod.save&&!warm;
-  if(!wasPaused)r.pause(false);
-  const d={popped:false};exitDlg=d;
-  const k=await choose(warm?'Прервать разминку?':'Выйти из игры?',canSave?'Партию можно продолжить позже.':'',
-    canSave?[{k:'save',l:'Сохранить и выйти',cls:'pri'},{k:'drop',l:'Выйти без записи',cls:'dng'},{k:'cont',l:'Продолжить игру',cls:'cnl'}]
-           :[{k:'drop',l:warm?'Прервать':'Выйти',cls:'dng'},{k:'cont',l:'Продолжить',cls:'cnl'}],
-    !!f);   // после «Назад» телефона окно своей записи не добавляет: «Продолжить» вернёт запись игры
-  if(exitDlg===d)exitDlg=null;
-  if(d.popped||!running||running.ctx!==ctx)return;   // ушли ещё одним «Назад» — партия записана на паузе
-  if(!k||k==='cont'){
-    if(f){curD++;history.pushState(appState(cur,curD),'');NavLog.add('остались в игре');}
-    if(k==='cont'&&!wasPaused)r.resume();   // нажали мимо окна — игра остаётся на паузе
-    return;}
-  if(k==='drop'){ctx.done=true;if(canSave)dropSaved(r.mod);}else autosave();
-  stopRunning();
-  if(f)routePop(f);else{await histSettled();NavLog.add('назад (выход из игры)');history.back();}}
-
 /* Автосохранение незаконченной партии (для упражнений с save()): каждые 5 с, при уходе из приложения
    и при выходе с экрана игры. Хранится, пока партию не закончат или не начнут новую. */
 function autosave(){
@@ -4221,7 +4211,7 @@ function renderSection(id){
   view.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>go({s:'ex',p:b.dataset.ex}));}
 
 function curMode(mod){const m=Store.settings().mode;return mod.modes.includes(m)?m:mod.modes[0];}
-function fxState(mod){const st=Store.settings().effects[mod.id]||{},o={};(mod.effects||[]).forEach(f=>o[f.id]=st[f.id]===true);return o;}
+function fxState(mod){const st=Store.settings().effects[mod.id]||{},o={};(mod.effects||[]).forEach(f=>o[f.id]=st[f.id]!==false);return o;}   // по умолчанию включены (0.35)
 function optState(mod){const st=Store.settings().options[mod.id]||{},o={};
   (mod.options||[]).forEach(f=>{const v=st[f.id];o[f.id]=f.type==='choice'?(f.choices.some(c=>c.v===v)?v:f.def):(typeof v==='boolean'?v:!!f.def);});return o;}
 function optSet(mod,id,v){const e=Store.settings().options;if(!e[mod.id]||typeof e[mod.id]!=='object')e[mod.id]={};e[mod.id][id]=v;Store.save();}
@@ -4268,7 +4258,7 @@ function runEx(mod,mode,level,resume,opts){
   view.innerHTML=`
     <div class="strip"><span id="exInfo"></span>${train?(mod.ownTimer?'':'<span class="tm" id="exTime">00:00.0</span>'):`<span class="tag rest">Отдых</span>`}<button class="pbtn" id="exPause" aria-label="Пауза"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
     <div class="exroot" id="exRoot"></div>`;
-  let t0=null,tStop=null,paused=false,pauseAt=0,pausedMs=0;
+  let t0=null,tStop=null,paused=false,pauseAt=0,pausedMs=0,popped=null;   // popped — запись истории, на которую уже ушли «Назад» телефона
   const ctx={root:$('#exRoot'),mode,level,train,effects:fxState(mod),options:optState(mod),warmup:!!(opts&&opts.warm),_dead:false,resume:resume?resume.state:null,
     setInfo:t=>{if(!ctx._dead)$('#exInfo').textContent=t;},
     startTimer:()=>{t0=performance.now()-(resume&&resume.elapsed||0);tStop=null;pausedMs=0;},
@@ -4283,7 +4273,7 @@ function runEx(mod,mode,level,resume,opts){
       const saved=Stats.add(rec);
       if(opts&&opts.onDone)return opts.onDone(mod,mode,level,rec,saved);
       showResult(mod,mode,level,rec,saved);}};
-  running={mod,ctx,pause:pauseGame,resume:resumeGame,tick:train?setInterval(()=>{const e=$('#exTime');if(e&&t0!=null)e.textContent=fmtTimer(ctx.elapsed());},100):0,
+  running={mod,ctx,pause:pauseGame,resume:resumeGame,back:f=>backInGame(f),tick:train?setInterval(()=>{const e=$('#exTime');if(e&&t0!=null)e.textContent=fmtTimer(ctx.elapsed());},100):0,
     saveTick:mod.save&&!(opts&&opts.warm)?setInterval(()=>{if(!paused)autosave();},5000):0};
   /* Пауза: поле закрывается, время стоит. Игры со своими таймерами (ритм, показ, исчезающие цели)
      реализуют pause()/resume() — после паузы текущий шаг начинается заново. */
@@ -4294,24 +4284,32 @@ function runEx(mod,mode,level,resume,opts){
     autosave();   // пауза — партия записывается
     let pr='';try{pr=mod.progress?mod.progress()||'':'';}catch(e){console.error(e);}
     const ov=document.createElement('div');ov.className='po';ov.id='pauseOv';
+    const canSave=!!mod.save&&!warm;
     ov.innerHTML=`<div class="po-in"><h3>Пауза</h3>${pr?`<div class="po-pr" id="pProg">${pr}</div>`:''}<div class="muted small">${kind==='restored'?'Партия восстановлена — время остановлено':kind?'Приложение было свёрнуто — время остановлено':'Время остановлено'}</div>
       <button class="big" id="pResume">Продолжить</button>
       <button class="big alt" id="pRestart">Начать заново</button>
-      <button class="big alt" id="pStop">${warm?'Прервать разминку':'Завершить'}</button></div>`;
+      ${canSave?'<button class="big alt" id="pSave">Сохранить и выйти</button>':''}
+      <button class="big alt dng" id="pStop">${warm?'Прервать разминку':canSave?'Выйти без записи':'Выйти'}</button></div>`;
     ctx.root.appendChild(ov);
-    $('#pResume').onclick=resumeGame;
+    $('#pResume').onclick=()=>{backToGame();resumeGame();};
     $('#pRestart').onclick=async()=>{
       if(mod.save&&!warm&&!await confirmAsk('Начать заново?','Текущая партия будет удалена.','Начать заново'))return;
       if(!running||running.ctx!==ctx)return;
-      ctx.done=true;stopRunning();if(mod.save&&!warm)dropSaved(mod);runEx(mod,mode,level,null,opts);};
-    $('#pStop').onclick=async()=>{
-      if(mod.save&&!warm){
-        const k=await choose('Выйти из игры?','Партию можно продолжить позже.',
-          [{k:'save',l:'Сохранить и выйти',cls:'pri'},{k:'drop',l:'Выйти без записи',cls:'dng'},{k:null,l:'Продолжить игру',cls:'cnl'}]);
-        if(!k||!running||running.ctx!==ctx)return;
-        if(k==='drop'){ctx.done=true;dropSaved(mod);}else autosave();
-        stopRunning();await histSettled();goBack();return;}
-      ctx.done=true;stopRunning();goBack();};}
+      backToGame();ctx.done=true;stopRunning();if(mod.save&&!warm)dropSaved(mod);runEx(mod,mode,level,null,opts);};
+    if(canSave)$('#pSave').onclick=()=>leave(true);
+    $('#pStop').onclick=()=>leave(false);}
+  // после «Назад» телефона запись игры в истории уже ушла — вернуть её, если остаёмся в игре (нажатие кнопки — можно)
+  function backToGame(){if(popped){curD++;history.pushState(appState(cur,curD),'');popped=null;NavLog.add('остались в игре');}}
+  async function leave(save){
+    if(!running||running.ctx!==ctx)return;
+    if(save)autosave();else{ctx.done=true;if(mod.save&&!warm)dropSaved(mod);}
+    const f=popped;popped=null;stopRunning();
+    if(f)routePop(f);else{await histSettled();NavLog.add('назад (выход из игры)');history.back();}}
+  // «Назад» (телефон или стрелка ‹) в игре: идёт игра — пауза; уже пауза — выход с записью партии
+  function backInGame(f){
+    if(!paused){if(f)popped=f;pauseGame(false);return;}
+    if(!f){leave(true);return;}
+    autosave();popped=null;stopRunning();routePop(f);}
   function resumeGame(){
     if(!paused||ctx._dead)return;
     pausedMs+=performance.now()-pauseAt;paused=false;
@@ -4733,25 +4731,31 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 /* =====================================================================
    8. МЕНЮ и ОБНОВЛЕНИЕ PWA (как в «Размерах на фото»)
    ===================================================================== */
+/* Меню. Вложенные окна (адаптивность, журнал, очистка) — со стрелкой «‹»: шаг назад возвращает в меню */
+// закрыть меню целиком после вложенного окна: снять и запись истории меню
+async function closeMenuEntry(){await histSettled();if(history.state&&history.state.modal)await selfBack();}
 $('#menuBtn').onclick=async()=>{
-  const m=Store.data.meta;
-  const k=await choose('Меню',
-    `Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Хранилище: ${Store.info().backend==='idb'?'IndexedDB':'localStorage'}, ${Math.max(1,Math.round(Store.info().size/1024))} КБ<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}<div class="copy">© 2026 Сергей Добычин. Все права защищены.</div>`,
-    [{k:'st',l:'Статистика'},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()]},{k:'log',l:'Журнал переходов'},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng'},{k:'up',l:'Проверить обновления'},{k:null,l:'Закрыть',cls:'cnl'}]);
-  if(k==='st'){if(cur.s!=='stats')go({s:'stats'});}
-  else if(k==='ad'){const v=await choose('Адаптивная сложность','Когда уровень освоен (3 хороших результата подряд) или даётся тяжело (2 трудных подряд):',
-      [{k:'suggest',l:'Предлагать сменить уровень'+(adaptMode()==='suggest'?' ✓':'')},{k:'auto',l:'Менять уровень самой'+(adaptMode()==='auto'?' ✓':'')},{k:'off',l:'Выключить'+(adaptMode()==='off'?' ✓':'')},{k:null,l:'Отмена',cls:'cnl'}]);
-    if(v){Store.settings().adaptMode=v;Store.save();toast('Сохранено');}}
-  else if(k==='log'){const L=NavLog.list().slice(-40).reverse();
-    const k2=await choose('Журнал переходов',`<div class="small" style="font-family:monospace;font-size:12px;line-height:1.35;max-height:55vh;overflow:auto" id="navLog">${L.length?L.map(x=>esc(`${x.t} ${x.ev} | d${x.d} ${x.s} | len${x.hl} act${x.act} | ${x.st}`)).join('<br>'):'пусто'}</div>`,
-      [{k:'clr',l:'Очистить журнал',cls:'dng'},{k:null,l:'Закрыть',cls:'cnl'}]);
-    if(k2==='clr'){NavLog.clear();toast('Журнал очищен');}}
-  else if(k==='ex')exportStats();
-  else if(k==='im')$('#fileIn').click();
-  else if(k==='clr'){if(Store.readOnly){toast('Запись отключена: обновите приложение');return;}
-    if(await confirmAsk('Очистить статистику?','Все занятия будут удалены. Перед этим лучше сохранить статистику в файл.','Удалить всё','pri dng')){
-      Store.data.results=[];Store.save();toast('Статистика очищена');refresh();}}
-  else if(k==='up')checkUpdate();
+  for(let again=false;;again=true){
+    const m=Store.data.meta;
+    const k=await choose('Меню','',
+      [{k:'help',l:'Справка'},{k:'st',l:'Статистика'},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()],keep:true},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng',keep:true},{k:'up',l:'Проверить обновления'},{k:'log',l:'Журнал переходов',keep:true},{k:null,l:'Закрыть',cls:'cnl'}],
+      again,{foot:`Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Хранилище: ${Store.info().backend==='idb'?'IndexedDB':'localStorage'}, ${Math.max(1,Math.round(Store.info().size/1024))} КБ<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}<div class="copy">© 2026 Сергей Добычин. Все права защищены.</div>`});
+    if(k==='help'){await histSettled();location.href='help.html';return;}
+    if(k==='st'){if(cur.s!=='stats')go({s:'stats'});return;}
+    if(k==='ad'){const v=await choose('Адаптивная сложность','Когда уровень освоен (3 хороших результата подряд) или даётся тяжело (2 трудных подряд):',
+        [{k:'suggest',l:'Предлагать сменить уровень'+(adaptMode()==='suggest'?' ✓':'')},{k:'auto',l:'Менять уровень самой'+(adaptMode()==='auto'?' ✓':'')},{k:'off',l:'Выключить'+(adaptMode()==='off'?' ✓':'')},{k:null,l:'Закрыть',cls:'cnl'}],false,{nested:true});
+      if(v==='__back')continue;await closeMenuEntry();if(v){Store.settings().adaptMode=v;Store.save();toast('Сохранено');}return;}
+    if(k==='log'){const L=NavLog.list().slice(-40).reverse();
+      const k2=await choose('Журнал переходов',`<div class="small" style="font-family:monospace;font-size:12px;line-height:1.35;max-height:55vh;overflow:auto" id="navLog">${L.length?L.map(x=>esc(`${x.t} ${x.ev} | d${x.d} ${x.s} | len${x.hl} act${x.act} | ${x.st}`)).join('<br>'):'пусто'}</div>`,
+        [{k:'clr',l:'Очистить журнал',cls:'dng'},{k:null,l:'Закрыть',cls:'cnl'}],false,{nested:true});
+      if(k2==='__back')continue;await closeMenuEntry();if(k2==='clr'){NavLog.clear();toast('Журнал очищен');}return;}
+    if(k==='ex'){exportStats();return;}
+    if(k==='im'){$('#fileIn').click();return;}
+    if(k==='clr'){if(Store.readOnly){toast('Запись отключена: обновите приложение');return;}
+      const v=await choose('Очистить статистику?','Все занятия будут удалены. Перед этим лучше сохранить статистику в файл.',[{k:true,l:'Удалить всё',cls:'pri dng'},{k:null,l:'Закрыть',cls:'cnl'}],false,{nested:true});
+      if(v==='__back')continue;await closeMenuEntry();if(v===true){Store.data.results=[];Store.save();toast('Статистика очищена');refresh();}return;}
+    if(k==='up')checkUpdate();
+    return;}
 };
 
 let swReg=null;

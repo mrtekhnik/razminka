@@ -2,9 +2,9 @@
 // ВАЖНО: при каждом обновлении приложения увеличивать VERSION вместе с APP_VERSION в index.html —
 // по этому изменению телефон узнаёт, что вышла новая версия, и показывает кнопку «Обновить».
 // Удаляются только свои старые кэши (razminka-*): на домене mrtekhnik.github.io живут и другие приложения.
-const VERSION = '0.34';
+const VERSION = '0.35';
 const CACHE = 'razminka-' + VERSION;
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png'];
+const FILES = ['./', './index.html', './help.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 
 // показывается, только если приложение не нашлось ни в одном сохранённом кэше и сети нет
 const OFFLINE_PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Разминка для головы</title>'
@@ -27,7 +27,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const nav = req.mode === 'navigate';
+  // переход по страницам: справка — своя страница, всё остальное — приложение (index.html)
+  const nav = req.mode === 'navigate' && !new URL(req.url).pathname.endsWith('/help.html');
   e.respondWith((async () => {
     try {
       const cache = await caches.open(CACHE);
