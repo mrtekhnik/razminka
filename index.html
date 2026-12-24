@@ -312,7 +312,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.24',APP_DATE='24.12.2026';
+const APP_VERSION='0.25',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -2011,7 +2011,7 @@ function rateRec(mod,r){
   if(low?r.score<=t[0]:r.score>=t[0])return 'good';
   if(low?r.score>=t[1]:r.score<=t[1])return 'bad';
   return 'ok';}
-const adaptMode=()=>['suggest','auto','off'].includes(Store.settings().adaptMode)?Store.settings().adaptMode:'suggest';
+const adaptMode=()=>['suggest','auto','off'].includes(Store.settings().adaptMode)?Store.settings().adaptMode:'off';   // по умолчанию не предлагать (просьба пользователя, 0.25)
 // совет после результата: {dir:'up'|'down', to:уровень} или null
 function adaptAdvice(mod,level){
   if(adaptMode()==='off'||!ADAPT[mod.id])return null;
