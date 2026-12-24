@@ -147,7 +147,7 @@ main.run .strip .tm{margin-left:auto}
 .sk-k.wrong{color:var(--danger)}
 .sk-c{background:#fff;border:1px solid #9aa5b4;margin:-.5px;display:flex;align-items:center;justify-content:center;padding:0;min-width:0;min-height:0;font-size:inherit;color:#2559c9;touch-action:manipulation}
 /* Бинаро */
-.bn-g{display:grid;gap:3px;background:transparent}
+.bn-g{display:grid;gap:2px;background:transparent}
 .bn-c{background:#fff;border:1px solid #c9d0db;border-radius:8px;padding:0;position:relative;min-width:0;min-height:0;touch-action:manipulation}
 .bn-c.giv{background:#dfe5ee;border-color:#b5bfcd}
 .bn-c::after{content:'';position:absolute;inset:16%;border-radius:50%;display:none}
@@ -159,8 +159,8 @@ main.run .strip .tm{margin-left:auto}
 .ng{position:absolute;inset:0;display:flex;flex-direction:column}
 .ng-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 .ng-g{display:grid;touch-action:none;user-select:none;-webkit-user-select:none}
-.ng-tc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:3px;font-weight:600;color:#34405a;line-height:1.15;border-right:1px solid transparent}
-.ng-lc{display:flex;justify-content:flex-end;align-items:center;gap:.35em;padding-right:5px;font-weight:600;color:#34405a}
+.ng-tc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:2px;font-weight:600;color:#34405a;line-height:1.15;border-right:1px solid transparent}
+.ng-lc{display:flex;justify-content:flex-end;align-items:center;gap:.3em;padding-right:4px;white-space:nowrap;font-weight:600;color:#34405a}
 .ng-tc.ok,.ng-lc.ok{color:#b8c2d1}
 .ng-c{background:#fff;border-right:1px solid #c9d0db;border-bottom:1px solid #c9d0db;position:relative}
 .ng-c.bx{border-right:2px solid #5a6478}.ng-c.by{border-bottom:2px solid #5a6478}
@@ -355,7 +355,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.26',APP_DATE='24.12.2026';
+const APP_VERSION='0.27',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -2001,7 +2001,7 @@ Registry.register((()=>{
       gridEl.innerHTML=puz.map((v,i)=>`<button class="bn-c${v>=0?' giv':''}" data-i="${i}" aria-label="Клетка"></button>`).join('');
       box.appendChild(gridEl);root.appendChild(box);cells=[...gridEl.children];
       gridEl.addEventListener('pointerdown',down);
-      const lay=()=>{const s=Math.max(180,Math.floor(Math.min(root.clientWidth,root.clientHeight)-12));gridEl.style.width=gridEl.style.height=s+'px';};
+      const lay=()=>{const s=Math.max(180,Math.floor(Math.min(root.clientWidth,root.clientHeight)-4));gridEl.style.width=gridEl.style.height=s+'px';};
       lay();onRes=lay;addEventListener('resize',onRes);
       draw();info();ctx.startTimer();},
     stop(){if(gridEl)gridEl.removeEventListener('pointerdown',down);if(onRes)removeEventListener('resize',onRes);if(root)root.classList.remove('center');
@@ -2041,13 +2041,19 @@ Registry.register((()=>{
     try{gridEl.setPointerCapture(e.pointerId);}catch(err){}}
   function pmove(e){if(!drag||e.pointerId!==drag.id||!c)return;const el=cellAt(e.clientX,e.clientY);if(el){const i=+el.dataset.i;if(!drag.seen.has(i)){apply(i);draw();info();}}}
   function pup(e){if(!drag||e.pointerId!==drag.id)return;drag=null;if(c)check();}
-  function layout(){
-    if(!gridEl)return;const mr=Math.max(...rows.map(x=>x.length)),mc=Math.max(...cols.map(x=>x.length));
-    const bar=box.querySelector('.ng-m').offsetHeight+8,W=root.clientWidth-8,H=root.clientHeight-bar-8;
-    const cell=Math.max(18,Math.min(46,Math.floor(Math.min(W/(n+mr*0.62),H/(n+mc*0.66)))));
-    const lw=Math.ceil(mr*cell*0.62)+4,th=Math.ceil(mc*cell*0.66)+4;
-    gridEl.style.gridTemplateColumns=`${lw}px repeat(${n},${cell}px)`;gridEl.style.gridTemplateRows=`${th}px repeat(${n},${cell}px)`;
+  /* Размер клетки — наибольший, при котором поле с цифрами помещается. Ширина цифр слева и высота сверху
+     растут вместе с клеткой (шрифт — половина клетки), поэтому меряем их при пробном размере и пересчитываем. */
+  function setCell(cell,lw,th){
+    gridEl.style.gridTemplateColumns=`${lw==null?'max-content':lw+'px'} repeat(${n},${cell}px)`;
+    gridEl.style.gridTemplateRows=`${th==null?'max-content':th+'px'} repeat(${n},${cell}px)`;
     gridEl.style.fontSize=Math.max(11,Math.round(cell*0.5))+'px';}
+  function layout(){
+    if(!gridEl)return;
+    const bar=box.querySelector('.ng-m').offsetHeight+6,W=root.clientWidth-2,H=root.clientHeight-bar-4;
+    const P=40;setCell(P,null,null);
+    const kl=Math.max(...[...box.querySelectorAll('.ng-lc')].map(e=>e.scrollWidth))/P,kt=Math.max(...[...box.querySelectorAll('.ng-tc')].map(e=>e.scrollHeight))/P;
+    const cell=Math.max(18,Math.min(64,Math.floor(Math.min(W/(n+kl),H/(n+kt)))));
+    setCell(cell,Math.ceil(kl*cell)+1,Math.ceil(kt*cell)+1);}
   return{
     id:'nonogram',title:'Японский кроссворд',section:'logic',warmup:{maxLevel:'1',min:1},
     desc:'Цифры у строки и столбца — длины групп закрашенных клеток по порядку; между группами хотя бы одна пустая клетка. Закрасьте клетки так, чтобы подошли все цифры. «Крестик» — пометить клетку, которая точно пустая. Можно вести пальцем по клеткам.',
