@@ -271,6 +271,20 @@ main.run .strip .tm{margin-left:auto}
 .sb-x.b::after{content:'';position:absolute;inset:9%;border-radius:4px;background:#b07a3a;border:2px solid #7a5022}
 .sb-x.b.ok::after{background:#3a9a52;border-color:#24703a}
 .sb-x.p::after{content:'';position:absolute;inset:16%;border-radius:50%;background:var(--accent)}
+/* Задания с выбором ответа (виды, вращение, развёртка) */
+.qz{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px;gap:8px}
+.qz-q{flex:1;min-height:0;display:flex;flex-direction:column}
+.qz-t{font-size:17px;font-weight:600;text-align:center;margin-bottom:4px}
+.qz-p{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.qz-p svg{max-height:100%}
+.qz-o{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;height:46%}
+.qz-o button{border:2px solid var(--line);border-radius:14px;background:#fff;padding:8px;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.qz-o button svg{max-width:100%;max-height:100%}
+.qz-o button.press{border-color:var(--accent)}.qz-o button.okf{background:#d8f0df}
+.qz-o button.bad{border-color:var(--danger);background:#fbe3e3}.qz-o button.good{border-color:var(--ok);background:#dff3e5}
+.qz-n{font-size:40px;font-weight:600;color:#1b2430}
+.qz-sw{width:56px;height:56px;border-radius:10px;border:2px solid #2b3442;display:block}
+
 
 
 .sw-h.okf{background:#d8f0df}.sw-h.badf{background:#f6d4d4}.lg-t.badf{background:#f6d4d4}
@@ -457,7 +471,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.30',APP_DATE='24.12.2026';
+const APP_VERSION='0.31',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -610,7 +624,7 @@ const SECTIONS=[
   {id:'count',name:'Счёт',color:'#1f9a8a',desc:'Устный счёт и прикидка',planned:['Счёт в уме на время','Прикидка и проценты','2048']},
   {id:'logic',name:'Логика',color:'#1f6feb',desc:'Рассуждение и выводы',planned:['Судоку','Японский кроссворд']},
   {id:'flex',name:'Гибкость мышления',color:'#b07d12',desc:'Переключение между правилами',planned:['Переключение задач']},
-  {id:'space',name:'Пространственное мышление',color:'#c2477a',desc:'Фигуры, виды, развёртки',planned:['Пятнашки','Вращение фигур','Развёртка куба','Три вида детали','Танграм']},
+  {id:'space',name:'Пространственное мышление',color:'#c2477a',desc:'Фигуры, виды, развёртки',planned:['Пятнашки','Вращение фигур','Развёртка куба','Виды и кубики','Танграм']},
   {id:'reaction',name:'Реакция',color:'#d93a3a',desc:'Быстрота отклика',planned:['Время реакции','Ловля целей']},
   {id:'rest',name:'Отдых',color:'#3a9a52',desc:'Разгрузка без спешки',planned:['Дыхание по ритму','Спокойные игры без таймера','Фоновые звуки с таймером']},
 ];
@@ -3125,6 +3139,226 @@ Registry.register((()=>{
 })());
 
 /* =====================================================================
+   Итерация 6: пространственные задания с выбором ответа (виды и кубики, вращение фигур, развёртка куба).
+   Генераторы дают простые данные (их можно сохранить), рисование — отдельно
+   ===================================================================== */
+
+/* ---------- Рисование кубиков в изометрии. Зритель — со стороны +x, +y, сверху.
+   cubes: [[x,y,z],…]; возвращает SVG-фрагмент и размер ---------- */
+function isoSvg(cubes,opt={}){
+  const s=opt.s||20,cx=Math.cos(Math.PI/6)*s,cy=Math.sin(Math.PI/6)*s;
+  const P=(x,y,z)=>[(x-y)*cx,(x+y)*cy-z*s];
+  const cs=cubes.slice().sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2])||a[2]-b[2]);
+  const set=new Set(cubes.map(c=>c.join()));const has=(x,y,z)=>set.has([x,y,z].join());
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;const polys=[];
+  const poly=(pts,f)=>{pts.forEach(([a,b])=>{minX=Math.min(minX,a);maxX=Math.max(maxX,a);minY=Math.min(minY,b);maxY=Math.max(maxY,b);});
+    polys.push(`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${f}" stroke="#2b3442" stroke-width="1.2" stroke-linejoin="round"/>`);};
+  const C=opt.colors||['#f4f6fa','#b9c7dc','#8299bd'];
+  for(const[x,y,z]of cs){
+    if(!has(x,y,z+1))poly([P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)],C[0]);
+    if(!has(x+1,y,z))poly([P(x+1,y,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x+1,y,z+1)],C[1]);
+    if(!has(x,y+1,z))poly([P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)],C[2]);}
+  return{svg:polys.join(''),box:[minX,minY,maxX-minX,maxY-minY],P};}
+const svgWrap=(inner,box,pad=4,extra='')=>`<svg viewBox="${box[0]-pad} ${box[1]-pad} ${box[2]+2*pad} ${box[3]+2*pad}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"${extra}>${inner}</svg>`;
+// плоская фигура из клеток (вид или полимино)
+function gridSvg(cells,w,h,s=10){
+  return svgWrap(cells.map(([x,y])=>`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" fill="#b9c7dc" stroke="#2b3442" stroke-width="1"/>`).join(''),[0,0,w*s,h*s],2);}
+
+/* ---------- Виды и кубики: фигура из кубиков, сложенная в угол (выше к дальнему углу — все верхние
+   грани видны, пустот нет). Вопросы: сколько кубиков; как выглядит фигура по стрелке А или Б ---------- */
+const ViewGen=(()=>{
+  function heights(n,maxH){
+    for(;;){const h=[...Array(n)].map(()=>new Array(n).fill(0));
+      for(let x=0;x<n;x++)for(let y=0;y<n;y++){const lim=Math.min(x?h[x-1][y]:maxH,y?h[x][y-1]:maxH);h[x][y]=x+y===0?rndI(Math.max(2,maxH-1),maxH):rndI(Math.max(0,lim-2),lim);}
+      const tot=h.flat().reduce((a,b)=>a+b,0);if(tot>=n*2&&h.flat().filter(v=>v>0).length>=n+1)return h;}}
+  // силуэт по стрелке А (смотрим со стороны +y): по горизонтали x справа налево; по стрелке Б (со стороны +x): y слева направо
+  function view(h,side){const n=h.length;return side==='A'?[...Array(n)].map((_,i)=>Math.max(...h[n-1-i])):[...Array(n)].map((_,j)=>Math.max(...h.map(r=>r[j])));}
+  const key=v=>v.join(',');
+  function task(n,maxH,kinds){
+    const h=heights(n,maxH),kind=pick(kinds);
+    if(kind==='count'){const tot=h.flat().reduce((a,b)=>a+b,0),o=new Set([tot]);
+      for(const d of shuffleA([-3,-2,-1,1,2,3,4]))if(o.size<4&&tot+d>0)o.add(tot+d);
+      const opts=shuffleA([...o]);return{kind,h,opts,ans:opts.indexOf(tot)};}
+    const side=pick(['A','B']),right=view(h,side),o=[right],seen=new Set([key(right)]);
+    const cands=[right.slice().reverse(),view(h,side==='A'?'B':'A'),view(h,side==='A'?'B':'A').reverse()];
+    for(let t=0;t<30;t++){const v=right.slice(),i=rndI(0,n-1);v[i]=Math.max(0,Math.min(maxH,v[i]+pick([-1,1])));cands.push(v);}
+    for(const v of cands){if(o.length>=4)break;if(v.every(x=>x===0))continue;if(!seen.has(key(v))){seen.add(key(v));o.push(v);}}
+    const opts=shuffleA(o.slice());return{kind,side,h,opts,ans:opts.findIndex(v=>key(v)===key(right))};}
+  const LV={1:{n:3,maxH:3,kinds:['count']},2:{n:3,maxH:3,kinds:['count','view','view']},3:{n:4,maxH:4,kinds:['count','view','view']}};
+  return{heights,view,task,LV};})();
+
+/* ---------- Вращение фигур: какая из четырёх — та же фигура, только повёрнутая (не зеркальная).
+   Уровни 1–2 — плоские фигуры из клеток, уровень 3 — объёмные из кубиков ---------- */
+const RotGen=(()=>{
+  // плоские: клетки [x,y]
+  const norm2=c=>{const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);};
+  const k2=c=>norm2(c).map(p=>p.join(':')).join(' ');
+  const rot2=c=>c.map(([x,y])=>[-y,x]),mir2=c=>c.map(([x,y])=>[-x,y]);
+  const rots2=c=>{const o=[c];for(let i=0;i<3;i++)o.push(rot2(o[o.length-1]));return o;};
+  function poly2(k){for(;;){const c=[[0,0]],S=new Set(['0:0']);
+      while(c.length<k){const[x,y]=pick(c),[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]),q=[x+dx,y+dy];if(!S.has(q.join(':'))){S.add(q.join(':'));c.push(q);}}
+      const R=new Set(rots2(c).map(k2));if(!R.has(k2(mir2(c)))&&R.size===4)return norm2(c);}}   // фигура не совпадает со своим отражением
+  // объёмные: кубики [x,y,z], 24 поворота
+  const norm3=c=>{const m=[0,1,2].map(i=>Math.min(...c.map(p=>p[i])));return c.map(p=>p.map((v,i)=>v-m[i])).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);};
+  const k3=c=>norm3(c).map(p=>p.join(':')).join(' ');
+  const RX=([x,y,z])=>[x,-z,y],RY=([x,y,z])=>[z,y,-x],RZ=([x,y,z])=>[-y,x,z];
+  const ROT=(()=>{const seen=new Map(),q=[[]];const ap=(ops,p)=>ops.reduce((v,f)=>f(v),p);const probe=[[1,2,3]];
+    while(q.length){const ops=q.shift(),k=ap(ops,[1,2,3]).join();if(seen.has(k))continue;seen.set(k,ops);for(const f of[RX,RY,RZ])q.push(ops.concat([f]));}
+    return[...seen.values()].map(ops=>p=>ops.reduce((v,f)=>f(v),p));})();
+  const allRot3=c=>ROT.map(f=>c.map(f));
+  function poly3(k){for(;;){const c=[[0,0,0]],S=new Set(['0,0,0']);let p=[0,0,0],d=[1,0,0];
+      while(c.length<k){if(c.length>1&&Math.random()<.5){const ds=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].filter(q=>q.join()!==d.join()&&q.join()!==d.map(v=>-v).join());d=pick(ds);}
+        const q=p.map((v,i)=>v+d[i]);if(S.has(q.join())){d=pick([[1,0,0],[0,1,0],[0,0,1]]);continue;}S.add(q.join());c.push(q);p=q;}
+      const R=new Set(allRot3(c).map(k3)),M=c.map(([x,y,z])=>[-x,y,z]);
+      const dims=[0,1,2].map(i=>Math.max(...c.map(q=>q[i]))-Math.min(...c.map(q=>q[i])));
+      if(!R.has(k3(M))&&dims.filter(x=>x>0).length===3)return norm3(c);}}
+  function task(lv){
+    if(lv!=='3'){const k=lv==='1'?5:7,c=poly2(k),R=rots2(c);
+      const right=norm2(pick(R.slice(1))),M=rots2(mir2(c)).map(norm2),wrong=shuffleA(M).slice(0,3);
+      const opts=shuffleA([right,...wrong]);return{d:2,base:c,opts,ans:opts.findIndex(o=>k2(o)===k2(right))};}
+    const c=poly3(6),R=allRot3(c).map(norm3),right=pick(R.filter(r=>k3(r)!==k3(c))),M=allRot3(c.map(([x,y,z])=>[-x,y,z])).map(norm3);
+    const wrong=[];for(const m of shuffleA(M)){if(wrong.length>=3)break;if(!wrong.some(w=>k3(w)===k3(m)))wrong.push(m);}
+    const opts=shuffleA([right,...wrong]);return{d:3,base:c,opts,ans:opts.findIndex(o=>k3(o)===k3(right))};}
+  return{poly2,poly3,task,k2,k3,rots2,mir2,allRot3,norm3};})();
+
+/* ---------- Развёртка куба: шесть квадратов, на каждом свой цвет или знак. Сложите куб в уме.
+   Уровень 1 — какой цвет напротив; 2–3 — какой из кубиков можно сложить (видны верх, перед и право) ---------- */
+const NetGen=(()=>{
+  const add=(a,b)=>a.map((v,i)=>v+b[i]),neg=a=>a.map(v=>-v),eq=(a,b)=>a.every((v,i)=>v===b[i]);
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  // складываем: у квадрата нормаль n, «вверх» u, «вправо» r; шаг по развёртке поворачивает куб
+  function fold(cells){
+    const at=new Map(cells.map((c,i)=>[c.join(),i])),fr=new Array(cells.length);
+    fr[0]={n:[0,0,1],u:[0,1,0],r:[1,0,0]};const q=[0];
+    while(q.length){const i=q.shift(),[x,y]=cells[i],F=fr[i];
+      for(const[dx,dy]of[[1,0],[-1,0],[0,-1],[0,1]]){const j=at.get([x+dx,y+dy].join());if(j==null||fr[j])continue;
+        let G;if(dx===1)G={n:F.r,u:F.u,r:neg(F.n)};else if(dx===-1)G={n:neg(F.r),u:F.u,r:F.n};
+        else if(dy===-1)G={n:F.u,u:neg(F.n),r:F.r};else G={n:neg(F.u),u:F.n,r:F.r};   // y на экране растёт вниз
+        fr[j]=G;q.push(j);}}
+    return fr;}
+  function net(){for(;;){const c=[[0,0]],S=new Set(['0,0']);
+      while(c.length<6){const[x,y]=pick(c),[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]),k=[x+dx,y+dy];if(!S.has(k.join())){S.add(k.join());c.push(k);}}
+      const w=Math.max(...c.map(p=>p[0]))-Math.min(...c.map(p=>p[0])),h=Math.max(...c.map(p=>p[1]))-Math.min(...c.map(p=>p[1]));
+      if(w>4||h>4)continue;
+      const fr=fold(c),ns=new Set(fr.map(f=>f.n.join()));if(ns.size===6){const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(([x,y])=>[x-mx,y-my]);}}}
+  // все 24 положения куба: какие грани (номера квадратов) видны сверху, спереди, справа
+  function corners(fr){const byN=new Map(fr.map((f,i)=>[f.n.join(),i])),D=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],out=[];
+    for(const top of D)for(const front of D){if(Math.abs(top.reduce((s,v,i)=>s+v*front[i],0)))continue;const right=cross(front,top);   // правая тройка: перед × верх = право
+      out.push([byN.get(top.join()),byN.get(front.join()),byN.get(right.join())].join());}
+    return new Set(out);}
+  const opp=(fr,i)=>fr.findIndex(f=>eq(f.n,neg(fr[i].n)));
+  function task(lv){
+    const cells=net(),fr=fold(cells);
+    if(lv==='1'){const i=rndI(0,5),o=opp(fr,i),others=shuffleA([0,1,2,3,4,5].filter(k=>k!==i&&k!==o)).slice(0,3),opts=shuffleA([o,...others]);
+      return{kind:'opp',cells,q:i,opts,ans:opts.indexOf(o)};}
+    const OK=corners(fr),good=pick([...OK]).split(',').map(Number),wrong=[],seen=new Set([good.join()]);
+    for(let t=0;t<200&&wrong.length<3;t++){const a=shuffleA([0,1,2,3,4,5]).slice(0,3),k=a.join();
+      // правдоподобные ошибки: три разных грани, среди них нет пары противоположных (как на настоящем углу), но порядок не тот
+      if(seen.has(k)||OK.has(k))continue;if(lv==='3'&&a.some((x,i)=>a.some((y,j)=>i!==j&&opp(fr,x)===y)))continue;
+      seen.add(k);wrong.push(a);}
+    const opts=shuffleA([good,...wrong]);return{kind:'cube',cells,opts,ans:opts.findIndex(o=>o.join()===good.join())};}
+  return{fold,net,corners,opp,task};})();
+
+/* ---------- Общая основа для заданий «выбери один из четырёх» (итерация 6): N заданий подряд,
+   очки = время в секундах + штраф за ошибку (меньше — лучше). Задания создаются сразу все — так их можно сохранить ---------- */
+function quizModule(cfg){
+  let c=null,box=null,tasks=[],k=0,errs=0,lock=0,ended=false,tm=0;
+  function show(){
+    if(k>=tasks.length){end();return;}
+    const t=tasks[k],r=cfg.render(t);
+    box.querySelector('.qz-q').innerHTML=`<div class="qz-t">${r.title}</div><div class="qz-p">${r.q}</div>`;
+    box.querySelector('.qz-o').innerHTML=r.opts.map((h,i)=>`<button data-o="${i}"${r.optStyle?` style="${r.optStyle}"`:''}>${h}</button>`).join('');
+    c.setInfo(`Задание ${k+1} из ${tasks.length}`+(c.train&&errs?` · ошибок: ${errs}`:''));}
+  function answer(i,b){
+    if(!c||ended||performance.now()<lock)return;
+    const t=tasks[k],ok=i===t.ans;
+    if(c.effects.press)fxFlash(b,'press',120);
+    if(ok){if(c.effects.right)fxFlash(b,'okf',250);k++;show();return;}
+    errs++;lock=performance.now()+900;
+    b.classList.add('bad');box.querySelector(`.qz-o [data-o="${t.ans}"]`).classList.add('good');   // верный ответ показываем всегда — иначе не понять ошибку
+    c.setInfo(`Задание ${k+1} из ${tasks.length} · ошибок: ${errs}`);
+    clearTimeout(tm);tm=setTimeout(()=>{if(c&&!ended&&!c.paused){k++;show();}},900);}
+  function end(){if(ended)return;ended=true;const t=c.elapsed();
+    c.finish({score:t/1000+(c.train?errs*cfg.PEN:0),timeMs:t,extra:{errors:errs,tasks:tasks.length,penalty:errs*cfg.PEN}});}
+  function down(e){const b=e.target.closest('.qz-o [data-o]');if(!b||!c)return;e.preventDefault();answer(+b.dataset.o,b);}
+  function onKey(e){if(!c)return;const d=+e.key;if(d>=1&&d<=4){e.preventDefault();const b=box.querySelector(`.qz-o [data-o="${d-1}"]`);if(b)answer(d-1,b);}}
+  return Object.assign({
+    modes:['train','rest'],score:{unit:'с (со штрафом)',short:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатый ответ на мгновение подсвечивается'},
+             {id:'right',name:'Подсветка верного ответа',hint:'Верный ответ на мгновение подсвечивается зелёным'}],
+    summary:r=>r.extra?`Ошибок: <b>${r.extra.errors}</b> из ${r.extra.tasks}${r.extra.penalty?` · штраф ${r.extra.penalty} с`:''}`:'',
+    progress:()=>c?`Задание <b>${Math.min(k+1,tasks.length)}</b> из ${tasks.length}`:'',
+    save:()=>c&&!ended?{tasks,k,errs}:null,
+    _t:()=>tasks[k],
+    start(ctx){
+      c=ctx;k=0;errs=0;lock=0;ended=false;
+      const R=ctx.resume;
+      if(R&&Array.isArray(R.tasks)&&R.tasks.length===cfg.N&&R.tasks.every(t=>t&&Number.isInteger(t.ans)&&Array.isArray(t.opts))){tasks=R.tasks;k=Math.min(nInt(R.k),cfg.N-1);errs=nInt(R.errs);}
+      else tasks=[...Array(cfg.N)].map(()=>cfg.gen(ctx.level.id));
+      box=document.createElement('div');box.className='qz';box.innerHTML='<div class="qz-q"></div><div class="qz-o"></div>';
+      box.addEventListener('pointerdown',down);addEventListener('keydown',onKey);ctx.root.appendChild(box);ctx.startTimer();show();},
+    pause(){clearTimeout(tm);},
+    resume(){if(c&&!ended&&box&&box.querySelector('.qz-o .bad')){k++;show();}},   // пауза пришлась на показ ошибки — к следующему
+    stop(){clearTimeout(tm);if(box)box.removeEventListener('pointerdown',down);removeEventListener('keydown',onKey);box=null;c=null;}
+  },cfg.mod);}
+
+/* --- Виды и кубики (Пространственное мышление). Фигура из кубиков, сложенная в угол: пустот нет,
+       спрятанные кубики стоят под видимыми. Сколько кубиков? Как выглядит фигура по стрелке А или Б?
+       10 заданий; очки = время + 5 с за ошибку. --- */
+Registry.register(quizModule({N:10,PEN:5,
+  gen:lv=>{const L=ViewGen.LV[lv]||ViewGen.LV[1];return ViewGen.task(L.n,L.maxH,L.kinds);},
+  render:t=>{
+    const n=t.h.length,cubes=[];t.h.forEach((row,x)=>row.forEach((v,y)=>{for(let z=0;z<v;z++)cubes.push([x,y,z]);}));
+    const I=isoSvg(cubes,{s:20});let inner=I.svg,box=I.box;
+    if(t.kind==='view'){
+      const P=I.P,arr=(a,b,lab)=>{const[x1,y1]=P(...a),[x2,y2]=P(...b),ang=Math.atan2(y2-y1,x2-x1),hx=x2-7*Math.cos(ang-.45),hy=y2-7*Math.sin(ang-.45),gx=x2-7*Math.cos(ang+.45),gy=y2-7*Math.sin(ang+.45);
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d93a3a" stroke-width="2.2"/><path d="M${x2} ${y2}L${hx} ${hy}L${gx} ${gy}Z" fill="#d93a3a"/><text x="${x1}" y="${y1}" dx="${(x1-x2)*0.25}" dy="${(y1-y2)*0.25+5}" font-size="15" font-weight="700" fill="#d93a3a" text-anchor="middle">${lab}</text>`;};
+      inner+=arr([n/2,n+2.2,0.5],[n/2,n+0.35,0.5],'А')+arr([n+2.2,n/2,0.5],[n+0.35,n/2,0.5],'Б');
+      const pts=[P(n/2,n+2.2,.5),P(n+2.2,n/2,.5)];const xs=[box[0],box[0]+box[2],...pts.map(p=>p[0])],ys=[box[1],box[1]+box[3],...pts.map(p=>p[1]+12)];
+      box=[Math.min(...xs)-12,Math.min(...ys),Math.max(...xs)-Math.min(...xs)+24,Math.max(...ys)-Math.min(...ys)];}
+    const q=svgWrap(inner,box,6);
+    if(t.kind==='count')return{title:'Сколько здесь кубиков?',q,opts:t.opts.map(v=>`<b class="qz-n">${v}</b>`)};
+    const H=Math.max(...t.opts.flat());
+    return{title:`Как выглядит фигура, если смотреть по стрелке ${t.side==='A'?'А':'Б'}?`,q,
+      opts:t.opts.map(v=>gridSvg(v.flatMap((h,i)=>[...Array(h)].map((_,z)=>[i,H-1-z])),v.length,H))};},
+  mod:{id:'views',title:'Виды и кубики',section:'space',warmup:{maxLevel:'1',min:1.5},
+    desc:'Фигура сложена из кубиков в угол: пустот нет, спрятанные кубики стоят под видимыми. Посчитайте кубики или выберите, как фигура выглядит по стрелке. 10 заданий, ошибка — +5 секунд.',
+    levels:[{id:'1',name:'Лёгкий',hint:'3×3, только счёт'},{id:'2',name:'Средний',hint:'3×3, счёт и виды'},{id:'3',name:'Сложный',hint:'4×4, выше'}]}}));
+
+/* --- Вращение фигур (Пространственное мышление). Какая из четырёх фигур — та же, что вверху,
+       только повёрнутая? Остальные — её зеркальные отражения. Уровни 1–2 плоские, 3 — из кубиков.
+       10 заданий; очки = время + 5 с за ошибку. --- */
+Registry.register(quizModule({N:10,PEN:5,
+  gen:lv=>RotGen.task(lv),
+  render:t=>{
+    if(t.d===2){const sz=c=>[Math.max(...c.map(p=>p[0]))+1,Math.max(...c.map(p=>p[1]))+1],S=Math.max(...[t.base,...t.opts].flatMap(sz));
+      const draw=c=>{const[w,h]=sz(c);return svgWrap(c.map(([x,y])=>`<rect x="${x*10+(S-w)*5}" y="${y*10+(S-h)*5}" width="10" height="10" fill="#b9c7dc" stroke="#2b3442" stroke-width="1"/>`).join(''),[0,0,S*10,S*10],2);};
+      return{title:'Какая фигура — та же, только повёрнутая?',q:draw(t.base),opts:t.opts.map(draw)};}
+    const draw=c=>{const I=isoSvg(c,{s:16});return svgWrap(I.svg,I.box,4);};
+    return{title:'Какая фигура — та же, только повёрнутая?',q:draw(t.base),opts:t.opts.map(draw)};},
+  mod:{id:'rotate',title:'Вращение фигур',section:'space',warmup:{maxLevel:'2',min:1.5},
+    desc:'Вверху — фигура. Внизу одна такая же, только повёрнутая, а остальные — её зеркальные отражения (их поворотом не получить). Найдите повёрнутую. 10 заданий, ошибка — +5 секунд.',
+    levels:[{id:'1',name:'Лёгкий',hint:'плоские, 5 клеток'},{id:'2',name:'Средний',hint:'плоские, 7 клеток'},{id:'3',name:'Объёмный',hint:'фигуры из 6 кубиков'}]}}));
+
+/* --- Развёртка куба (Пространственное мышление). Сложите куб из развёртки в уме.
+       Уровень 1: какой цвет окажется напротив указанного. Уровни 2–3: какой кубик можно сложить
+       из этой развёртки (видны три грани); на сложном неверные кубики отличаются только порядком граней.
+       8 заданий; очки = время + 5 с за ошибку. --- */
+const NET_COL=['#dc2626','#1d4ed8','#15803d','#eab308','#ec4899','#ffffff'];
+function netSvg(cells,mark){
+  const w=Math.max(...cells.map(p=>p[0]))+1,h=Math.max(...cells.map(p=>p[1]))+1;
+  return svgWrap(cells.map(([x,y],i)=>`<rect x="${x*10}" y="${y*10}" width="10" height="10" fill="${NET_COL[i]}" stroke="#2b3442" stroke-width="${i===mark?2.4:.8}"/>${i===mark?`<circle cx="${x*10+5}" cy="${y*10+5}" r="1.8" fill="#2b3442"/>`:''}`).join(''),[0,0,w*10,h*10],2);}
+function cubeSvg(tri){const I=isoSvg([[0,0,0]],{s:30,colors:tri.map(i=>NET_COL[i])});return svgWrap(I.svg,I.box,3);}
+Registry.register(quizModule({N:8,PEN:5,
+  gen:lv=>NetGen.task(lv),
+  render:t=>t.kind==='opp'
+    ?{title:'Какой цвет окажется напротив отмеченного (с точкой)?',q:netSvg(t.cells,t.q),opts:t.opts.map(i=>`<span class="qz-sw" style="background:${NET_COL[i]}"></span>`)}
+    :{title:'Какой кубик можно сложить из этой развёртки?',q:netSvg(t.cells,-1),opts:t.opts.map(cubeSvg)},
+  mod:{id:'cubenet',title:'Развёртка куба',section:'space',warmup:{maxLevel:'1',min:1.5},
+    desc:'Мысленно сложите куб из развёртки (цветной стороной наружу). Лёгкий уровень: какой цвет окажется напротив отмеченного. Средний и сложный: какой из кубиков можно сложить. 8 заданий, ошибка — +5 секунд.',
+    levels:[{id:'1',name:'Лёгкий',hint:'что напротив'},{id:'2',name:'Средний',hint:'какой кубик'},{id:'3',name:'Сложный',hint:'какой кубик, похожие варианты'}]}}));
+
+/* =====================================================================
    6. ИНТЕРФЕЙС: экраны и переходы (кнопка «Назад» телефона работает как стрелка в шапке)
    ===================================================================== */
 const view=$('#view');
@@ -3580,6 +3814,9 @@ const ADAPT={
   pipes:{1:[20,60],2:[60,180],3:[120,360]},
   laser:{1:[20,60],2:[45,150],3:[90,300]},
   sokoban:{1:[30,120],2:[90,300],3:[150,480]},
+  views:{1:[35,90],2:[50,120],3:[70,160]},
+  rotate:{1:[30,80],2:[45,110],3:[70,160]},
+  cubenet:{1:[40,100],2:[60,150],3:[80,200]},
 };
 function rateRec(mod,r){
   if(!r||r.mode!=='train')return null;
