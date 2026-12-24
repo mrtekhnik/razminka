@@ -304,7 +304,47 @@ main.run .strip .tm{margin-left:auto}
 .mo{position:absolute;inset:0;overflow:hidden;touch-action:manipulation}
 .mo-b{position:absolute;left:0;top:0;border-radius:50%;background:#8299bd;border:3px solid #5a6e8f;box-sizing:border-box}
 .mo-b.tg{background:#e3893b;border-color:#b0611d}.mo-b.pk{background:#1f6feb;border-color:#174ea8}
-.mo-b.ok{background:#3a9a52;border-color:#24703a}.mo-b.bad{background:#d93a3a;border-color:#a32525}.mo-b.miss{border:4px dashed #3a9a52}
+.mo-b.ok{background:#3a9a52;border-color:#24703a}
+/* Сапёр */
+.ms{position:absolute;inset:0;display:flex;flex-direction:column;padding:4px}
+.ms-w{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.ms-g{display:grid;gap:1px;background:#c9d0db;border:1px solid #c9d0db;touch-action:none;user-select:none;-webkit-user-select:none}
+.ms-c{background:#b9c7dc;display:flex;align-items:center;justify-content:center;font-weight:700;line-height:1}
+.ms-c.o{background:#fff}.ms-c.f{color:#d93a3a}.ms-c.boom{background:#f6c9c9}.ms-c.press{background:#cfe0fb}
+.ms-m{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:6px}
+.ms-m button{min-height:50px;border-radius:12px;background:#eef2f7;font-size:17px;font-weight:600;color:#3b4656;touch-action:manipulation}
+.ms-m button.on{background:var(--accent);color:#fff}
+/* 2048 */
+.g2-g{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;padding:8px;background:#bbada0;border-radius:12px;touch-action:none}
+.g2-c{background:#cdc1b4;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#776e65}
+.g2-c.w{color:#fff}
+/* Пробирки */
+.tb{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px}
+.tb-w{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.tb-r{display:flex;justify-content:center;gap:10px}
+.tb-t{width:44px;height:170px;border:3px solid #5a6478;border-top:0;border-radius:0 0 22px 22px;background:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:3px 3px 5px;gap:2px;touch-action:manipulation;transition:none}
+.tb-t i{display:block;height:36px;border-radius:4px}
+.tb-t i:last-child{border-radius:4px 4px 16px 16px}
+.tb-t.sel{transform:translateY(-14px);border-color:var(--accent)}
+/* Косынка */
+.kl{position:absolute;inset:0;display:flex;flex-direction:column;padding:4px}
+.kl-b{flex:1;min-height:0;position:relative}
+.kl-top{display:grid;grid-template-columns:repeat(7,var(--cw));gap:5px;justify-content:center}
+.kl-slot{position:relative;width:var(--cw);height:var(--ch);border:2px dashed #c9d0db;border-radius:6px;box-sizing:border-box}
+.kl-waste{border-color:transparent}
+.kl-re{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#9aa5b4}
+.kl-fs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#c9d0db}
+.kl-msg{height:20px;text-align:center;font-size:14px;color:var(--danger)}
+.kl-tab{display:grid;grid-template-columns:repeat(7,var(--cw));gap:5px;justify-content:center}
+.kl-col{position:relative;min-height:var(--ch);border-radius:6px}
+.kl-c{position:absolute;left:0;width:var(--cw);height:var(--ch);background:#fff;border:1px solid #8a94a6;border-radius:6px;box-sizing:border-box;color:#1b2430;touch-action:manipulation}
+.kl-slot>.kl-c{top:-2px;left:-2px}
+.kl-c.red{color:#c81e1e}
+.kl-c b{position:absolute;top:2px;left:4px;font-size:calc(var(--cw)*.32);line-height:1}
+.kl-c i{position:absolute;top:2px;right:4px;font-style:normal;font-size:calc(var(--cw)*.3);line-height:1}
+.kl-c u{position:absolute;bottom:4px;left:0;right:0;text-align:center;text-decoration:none;font-size:calc(var(--cw)*.55);line-height:1}
+.kl-c.back{background:repeating-linear-gradient(45deg,#3a5fa8 0 4px,#4a70bb 4px 8px);border-color:#2b4a85}
+.mo-b.bad{background:#d93a3a;border-color:#a32525}.mo-b.miss{border:4px dashed #3a9a52}
 
 
 
@@ -494,7 +534,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.33',APP_DATE='24.12.2026';
+const APP_VERSION='0.34',APP_DATE='24.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -649,7 +689,7 @@ const SECTIONS=[
   {id:'flex',name:'Гибкость мышления',color:'#b07d12',desc:'Переключение между правилами',planned:['Переключение задач']},
   {id:'space',name:'Пространственное мышление',color:'#c2477a',desc:'Фигуры, виды, развёртки',planned:['Пятнашки','Вращение фигур','Развёртка куба','Виды и кубики','Укладка фигур']},
   {id:'reaction',name:'Реакция',color:'#d93a3a',desc:'Быстрота отклика',planned:['Время реакции','Ловля целей']},
-  {id:'rest',name:'Отдых',color:'#3a9a52',desc:'Разгрузка без спешки',planned:['Дыхание по ритму','Спокойные игры без таймера','Фоновые звуки с таймером']},
+  {id:'rest',name:'Отдых',color:'#3a9a52',desc:'Разгрузка без спешки',planned:['Дыхание по ритму','Фоновые звуки с таймером']},
 ];
 const secById=id=>SECTIONS.find(s=>s.id===id);
 const MODES={train:'Тренировка',rest:'Отдых'};
@@ -1892,15 +1932,17 @@ const KakGen=(()=>{
     return (function rec(p){if(++nodes>20000)return false;if(p===cells.length)return true;const i=cells[p];
       let used=0;for(const k of of[i])for(const j of rs[k].cells)if(g[j])used|=1<<g[j];
       for(const d of BIAS()){if(used&(1<<d))continue;g[i]=d;if(rec(p+1))return true;}g[i]=0;return false;})(0)?g:null;}
+  // deadline — не дольше ~300 мс на вызов (тяжёлая раскладка может перебираться секундами): не уложились — null, берут следующую
   function generate(R,C,black){
-    for(let t=0;t<30;t++){
+    const t0=Date.now();
+    for(let t=0;t<30;t++){if(Date.now()-t0>300)return null;
       const w=layout(R,C,black);if(!w)continue;const rs=runs(w,R,C);
       if(rs.some(r=>r.cells.length>9))continue;
       const sol=fill(w,R,C,rs);if(!sol)continue;
       const sums=rs.map(r=>r.cells.reduce((a,i)=>a+sol[i],0));
       // если решений несколько — открываем клетку, где они расходятся (так решение всегда единственное)
       const giv=new Array(R*C).fill(0);let res,k=0;
-      while((res=solve(w,R,C,rs,sums,giv,2)).count!==1&&k++<12){
+      while((res=solve(w,R,C,rs,sums,giv,2,30000)).count!==1&&k++<12){if(Date.now()-t0>300)return null;
         let i;if(res.count===2)i=[...Array(R*C).keys()].find(j=>w[j]&&!giv[j]&&res.first[j]!==res.second[j]);
         else{const e=[...Array(R*C).keys()].filter(j=>w[j]&&!giv[j]);i=e[Math.floor(Math.random()*e.length)];}
         giv[i]=sol[i];}
@@ -1963,7 +2005,7 @@ Registry.register((()=>{
   function make(lv){
     const[R,bl,best]=LV[lv]||LV[1];let b=null;
     const t0=Date.now();
-    for(let i=0;i<best;i++){if(b&&Date.now()-t0>250)break;const g=KakGen.generate(R,R,bl);if(g&&(!b||cntIf(g.giv,Boolean)<cntIf(b.giv,Boolean)))b=g;if(b&&!b.giv.some(Boolean))break;}
+    for(let i=0;i<best||!b;i++){if(b&&Date.now()-t0>250)break;const g=KakGen.generate(R,R,bl);if(g&&(!b||cntIf(g.giv,Boolean)<cntIf(b.giv,Boolean)))b=g;if(b&&!b.giv.some(Boolean))break;}
     return{R,C:R,w:b.w,rs:b.rs,sol:b.sol,giv:b.giv};}
   const isW=i=>P.w[i],left=()=>cntIf(val,(v,i)=>isW(i)&&!v);
   function bad(i){ // клетка в полосе с повтором или с неверной суммой заполненной полосы
@@ -3731,6 +3773,313 @@ Registry.register((()=>{
 })());
 
 /* =====================================================================
+   Итерация 9: сапёр, 2048, пасьянс «Косынка», сортировка в пробирках
+   ===================================================================== */
+
+/* ---------- Сапёр: мины расставляются после первого нажатия (вокруг него мин нет), и поле берётся,
+   только если его можно пройти логикой, без угадывания ---------- */
+const MineGen=(()=>{
+  const nb=(i,w,h)=>{const x=i%w,y=Math.floor(i/w),o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h)o.push(Y*w+X);}return o;};
+  const counts=(mines,w,h)=>[...Array(w*h)].map((_,i)=>nb(i,w,h).filter(j=>mines.has(j)).length);
+  // логический проход: можно ли открыть все безопасные клетки без угадывания
+  function solvable(mines,w,h,start){
+    const N=w*h,num=counts(mines,w,h),open=new Uint8Array(N),flag=new Uint8Array(N);
+    const reveal=s=>{const st=[s];while(st.length){const i=st.pop();if(open[i]||flag[i])continue;if(mines.has(i))return false;open[i]=1;if(!num[i])nb(i,w,h).forEach(j=>{if(!open[j])st.push(j);});}return true;};
+    reveal(start);
+    for(let guard=0;guard<500;guard++){
+      let prog=false;const cons=[];
+      for(let i=0;i<N;i++){if(!open[i]||!num[i])continue;const n=nb(i,w,h),unk=n.filter(j=>!open[j]&&!flag[j]),f=n.filter(j=>flag[j]).length;
+        if(!unk.length)continue;const m=num[i]-f;
+        if(m===0){unk.forEach(reveal);prog=true;}else if(m===unk.length){unk.forEach(j=>flag[j]=1);prog=true;}else cons.push({u:unk,m});}
+      if(!prog){ // правило подмножества
+        for(const A of cons)for(const B of cons){if(A===B||A.u.length>=B.u.length)continue;if(!A.u.every(j=>B.u.includes(j)))continue;
+          const rest=B.u.filter(j=>!A.u.includes(j)),m=B.m-A.m;
+          if(m===0){rest.forEach(j=>{if(!open[j]&&!flag[j])reveal(j);});prog=true;}else if(m===rest.length){rest.forEach(j=>flag[j]=1);prog=true;}}}
+      if(!prog)break;}
+    let safe=0;for(let i=0;i<N;i++)if(!mines.has(i)&&open[i])safe++;
+    return safe===N-mines.size;}
+  function generate(w,h,k,start){
+    const ban=new Set([start,...nb(start,w,h)]),cells=[...Array(w*h).keys()].filter(i=>!ban.has(i));let any=null;const t0=Date.now();
+    for(let t=0;t<400;t++){const m=new Set(shuffleA(cells.slice()).slice(0,k));if(!any)any=m;if(solvable(m,w,h,start))return{mines:[...m],fair:true};if(Date.now()-t0>350)break;}
+    return{mines:[...any],fair:false};}
+  return{nb,counts,solvable,generate};})();
+
+/* ---------- 2048: сдвиг строк поля 4×4, одинаковые плитки складываются ---------- */
+const G2048=(()=>{
+  function slideRow(r){const a=r.filter(Boolean),o=[];let gain=0;
+    for(let i=0;i<a.length;i++){if(a[i]===a[i+1]){o.push(a[i]*2);gain+=a[i]*2;i++;}else o.push(a[i]);}
+    while(o.length<4)o.push(0);return{r:o,gain};}
+  // d: 0 вверх, 1 вправо, 2 вниз, 3 влево
+  function move(g,d){const n=4,out=g.slice();let gain=0,moved=false;
+    for(let k=0;k<n;k++){const idx=[...Array(n)].map((_,j)=>d===3?k*n+j:d===1?k*n+(n-1-j):d===0?j*n+k:(n-1-j)*n+k);
+      const res=slideRow(idx.map(i=>g[i]));gain+=res.gain;idx.forEach((i,j)=>{if(out[i]!==res.r[j])moved=true;out[i]=res.r[j];});}
+    return{g:out,gain,moved};}
+  function spawn(g){const e=g.map((v,i)=>v?-1:i).filter(i=>i>=0);if(!e.length)return g;const o=g.slice();o[pick(e)]=Math.random()<.9?2:4;return o;}
+  const canMove=g=>[0,1,2,3].some(d=>move(g,d).moved);
+  return{move,spawn,canMove,slideRow};})();
+
+/* ---------- Сортировка в пробирках: в каждой пробирке 4 порции; переливается верхний слой одного цвета
+   в пустую пробирку или на тот же цвет, если есть место. Решаемость проверяем перебором ---------- */
+const TubeGen=(()=>{
+  const CAP=4;
+  const top=t=>{if(!t.length)return null;const c=t[t.length-1];let n=0;for(let i=t.length-1;i>=0&&t[i]===c;i--)n++;return{c,n};};
+  function canPour(T,a,b){if(a===b||!T[a].length||T[b].length>=CAP)return false;const A=top(T[a]);if(T[b].length&&T[b][T[b].length-1]!==A.c)return false;
+    if(!T[b].length&&A.n===T[a].length)return false;   // переливать целую пробирку в пустую бессмысленно
+    return true;}
+  function pour(T,a,b){const o=T.map(t=>t.slice()),A=top(o[a]);let k=Math.min(A.n,CAP-o[b].length);while(k--)o[b].push(o[a].pop());return o;}
+  const done=T=>T.every(t=>!t.length||(t.length===CAP&&t.every(c=>c===t[0])));
+  const key=T=>T.map(t=>t.join('')).sort().join('|');
+  function solve(T0,cap=60000){const seen=new Set();let nodes=0;
+    const rec=T=>{if(done(T))return true;if(++nodes>cap)return null;const k=key(T);if(seen.has(k))return false;seen.add(k);
+      for(let a=0;a<T.length;a++)for(let b=0;b<T.length;b++)if(canPour(T,a,b)){const r=rec(pour(T,a,b));if(r)return true;if(r===null)return null;}
+      return false;};
+    return rec(T0);}
+  const LV={1:{k:4,e:2},2:{k:6,e:2},3:{k:8,e:2}};
+  function generate(lv){const L=LV[lv]||LV[1];
+    for(;;){const all=shuffleA([...Array(L.k)].flatMap((_,c)=>[c,c,c,c]));const T=[...Array(L.k)].map((_,i)=>all.slice(i*CAP,i*CAP+CAP));
+      for(let e=0;e<L.e;e++)T.push([]);
+      if(done(T))continue;if(T.some(t=>t.length&&t.every(c=>c===t[0])))continue;   // готовых пробирок в начале нет
+      if(solve(T)===true)return T;}}
+  return{CAP,top,canPour,pour,done,solve,generate,LV};})();
+
+/* ---------- Косынка: колода, раздача на 7 стопок ---------- */
+const Klondike=(()=>{
+  const SUITS=['♠','♥','♦','♣'],red=s=>s===1||s===2;
+  function deal(){const deck=shuffleA([...Array(52).keys()].map(i=>({s:Math.floor(i/13),r:i%13+1,up:false})));
+    const tab=[...Array(7)].map(()=>[]);let k=0;for(let i=0;i<7;i++)for(let j=i;j<7;j++){const c=deck[k++];tab[j].push(c);}
+    tab.forEach(t=>t[t.length-1].up=true);
+    return{tab,stock:deck.slice(k),waste:[],found:[[],[],[],[]]};}
+  const canFound=(c,f)=>f.length?f[f.length-1].s===c.s&&f[f.length-1].r===c.r-1:c.r===1;
+  const canTab=(c,t)=>t.length?(t[t.length-1].up&&red(t[t.length-1].s)!==red(c.s)&&t[t.length-1].r===c.r+1):c.r===13;
+  return{SUITS,red,deal,canFound,canTab};})();
+
+/* --- Сапёр (Логика). Откройте все клетки без мин. Число — сколько мин в соседних 8 клетках.
+       Режим «Флажок» (или долгое нажатие) — пометить мину. Нажатие на число, вокруг которого уже стоят все
+       флажки, открывает остальных соседей. Первое нажатие всегда безопасно, поле проходится без угадывания.
+       Очки = время в секундах (меньше — лучше); мина — «Не решено». --- */
+Registry.register((()=>{
+  const LV={1:[8,8,10],2:[10,12,22],3:[12,16,40]},NC=['','#1d4ed8','#15803d','#dc2626','#1e2a78','#7a1f1f','#0f766e','#111','#6b7686'];
+  let c=null,root=null,box=null,gridEl=null,w=8,h=8,k=10,mines=null,num=null,open=[],flag=[],mode='open',boom=-1,onRes=null,lp=null,ended=false,endT=0;
+  const N=()=>w*h,flags=()=>flag.filter(Boolean).length,opened=()=>open.filter(Boolean).length;
+  function info(){c.setInfo(`Мин: ${k-flags()}`+(mines?` · открыто ${opened()} из ${N()-k}`:''));}
+  function draw(){
+    let s='';for(let i=0;i<N();i++){const o=open[i],m=mines&&mines.has(i);
+      if(o)s+=`<div class="ms-c o${i===boom?' boom':''}" data-i="${i}"${num[i]?` style="color:${NC[num[i]]}"`:''}>${m?'✸':num[i]||''}</div>`;
+      else s+=`<div class="ms-c${flag[i]?' f':''}" data-i="${i}">${flag[i]?'⚑':''}</div>`;}
+    gridEl.innerHTML=s;
+    box.querySelectorAll('.ms-m button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));info();}
+  function reveal(s){const st=[s];while(st.length){const i=st.pop();if(open[i]||flag[i])continue;open[i]=1;if(!mines.has(i)&&!num[i])MineGen.nb(i,w,h).forEach(j=>{if(!open[j])st.push(j);});}}
+  function lose(i){boom=i;mines.forEach(j=>open[j]=1);ended=true;draw();
+    endT=setTimeout(()=>{if(c){const t=c.elapsed();ended=false;c.finish({score:null,timeMs:t,extra:{lost:true,lostText:'Открыта клетка с миной',opened:opened()-k}});}},1000);}
+  function checkWin(){if(opened()===N()-k){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{size:`${w}×${h}`,mines:k}});}}
+  function act(i,asFlag){
+    if(ended)return;
+    if(asFlag){if(!open[i]){flag[i]=flag[i]?0:1;draw();}return;}
+    if(flag[i])return;
+    if(!mines){const g=MineGen.generate(w,h,k,i);mines=new Set(g.mines);num=MineGen.counts(mines,w,h);}
+    if(open[i]){ // «аккорд»: флажков вокруг столько, сколько число — открыть остальных соседей
+      const nb=MineGen.nb(i,w,h);if(num[i]&&nb.filter(j=>flag[j]).length===num[i]){for(const j of nb)if(!open[j]&&!flag[j]){if(mines.has(j)){lose(j);return;}reveal(j);}draw();checkWin();}
+      return;}
+    if(mines.has(i)){lose(i);return;}
+    reveal(i);draw();checkWin();}
+  function pdown(e){if(!c)return;
+    const mb=e.target.closest('.ms-m button');if(mb){e.preventDefault();mode=mb.dataset.m;draw();return;}
+    const cell=e.target.closest('.ms-c');if(!cell)return;e.preventDefault();
+    const i=+cell.dataset.i;clearTimeout(lp&&lp.t);lp={i,done:false,id:e.pointerId,t:setTimeout(()=>{if(!c||c.paused)return;lp.done=true;act(i,true);if(navigator.vibrate)navigator.vibrate(25);},450)};}
+  function pup(e){if(!lp||e.pointerId!==lp.id)return;clearTimeout(lp.t);const L=lp;lp=null;if(!L.done&&c&&!c.paused){if(c.effects.press){const el=gridEl.querySelector(`[data-i="${L.i}"]`);if(el)fxFlash(el,'press',120);}act(L.i,mode==='flag');}}
+  function layout(){if(!gridEl)return;const bar=box.querySelector('.ms-m').offsetHeight+8,s=Math.max(20,Math.floor(Math.min((root.clientWidth-8)/w,(root.clientHeight-bar-8)/h)));
+    gridEl.style.gridTemplateColumns=`repeat(${w},${s}px)`;gridEl.style.gridAutoRows=s+'px';gridEl.style.fontSize=Math.round(s*.55)+'px';}
+  return{
+    id:'mines',title:'Сапёр',section:'logic',warmup:{maxLevel:'1',min:1.5},
+    desc:'Откройте все клетки без мин. Число — сколько мин в соседних восьми клетках. «Флажок» или долгое нажатие — пометить мину. Нажатие на число, вокруг которого уже стоят все флажки, открывает остальных соседей. Первое нажатие безопасно, угадывать не придётся.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'Лёгкий',hint:'8×8, 10 мин'},{id:'2',name:'Средний',hint:'10×12, 22 мины'},{id:'3',name:'Сложный',hint:'12×16, 40 мин'}],
+    score:{unit:'с',better:'low'},
+    effects:[{id:'press',name:'Подсветка нажатия',hint:'Нажатая клетка на мгновение подсвечивается'}],
+    summary:r=>r.extra&&!r.extra.lost?`Поле: <b>${r.extra.size}</b> · мин: ${r.extra.mines}`:'',
+    progress:()=>c?`Открыто: <b>${mines?opened():0}</b> из ${N()-k} · флажков: ${flags()}`:'',
+    save:()=>c&&!ended?{w,h,k,mines:mines?[...mines]:null,open:open.slice(),flag:flag.slice(),mode}:null,
+    _st:()=>({w,h,k,mines:mines?[...mines]:null,open,num}),
+    start(ctx){
+      c=ctx;root=ctx.root;[w,h,k]=LV[ctx.level.id]||LV[1];mines=null;num=null;open=new Array(w*h).fill(0);flag=new Array(w*h).fill(0);mode='open';boom=-1;ended=false;lp=null;
+      const R=ctx.resume,okA=a=>Array.isArray(a)&&a.length===w*h&&a.every(x=>x===0||x===1);
+      if(R&&R.w===w&&R.h===h&&okA(R.open)&&okA(R.flag)&&(R.mines===null||(Array.isArray(R.mines)&&R.mines.length===k))){
+        open=R.open.slice();flag=R.flag.slice();mode=R.mode==='flag'?'flag':'open';if(R.mines){mines=new Set(R.mines);num=MineGen.counts(mines,w,h);}}
+      box=document.createElement('div');box.className='ms';
+      box.innerHTML=`<div class="ms-w"><div class="ms-g"></div></div><div class="ms-m"><button data-m="open">Открыть</button><button data-m="flag">⚑ Флажок</button></div>`;
+      gridEl=box.querySelector('.ms-g');root.appendChild(box);
+      box.addEventListener('pointerdown',pdown);addEventListener('pointerup',pup);addEventListener('pointercancel',pup);
+      draw();layout();onRes=layout;addEventListener('resize',onRes);ctx.startTimer();},
+    pause(){if(lp)clearTimeout(lp.t);lp=null;},
+    stop(){clearTimeout(endT);if(lp)clearTimeout(lp.t);if(box)box.removeEventListener('pointerdown',pdown);removeEventListener('pointerup',pup);removeEventListener('pointercancel',pup);
+      if(onRes)removeEventListener('resize',onRes);box=null;gridEl=null;c=null;root=null;onRes=null;}
+  };
+})());
+
+/* --- 2048 (Счёт). Смахивайте пальцем (или стрелками): все плитки сдвигаются, две одинаковые
+       складываются в одну. Цель — собрать плитку с нужным числом. Ходов больше нет — «Не решено».
+       Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  const LV={1:256,2:512,3:1024};
+  let c=null,root=null,box=null,gridEl=null,g=null,pts=0,moves=0,goal=256,sw=null,onRes=null,ended=false;
+  const COL={2:'#eee4da',4:'#ede0c8',8:'#f2b179',16:'#f59563',32:'#f67c5f',64:'#f65e3b',128:'#edcf72',256:'#edcc61',512:'#edc850',1024:'#edc53f',2048:'#edc22e'};
+  function info(){c.setInfo(`Цель: ${goal} · очки: ${pts}`);}
+  function draw(){gridEl.innerHTML=g.map(v=>`<div class="g2-c${v>4?' w':''}" style="${v?`background:${COL[v]||'#3c3a32'}`:''}">${v||''}</div>`).join('');info();}
+  function go(d){if(!c||ended)return;const r=G2048.move(g,d);if(!r.moved)return;g=G2048.spawn(r.g);pts+=r.gain;moves++;draw();
+    if(g.some(v=>v>=goal)){ended=true;const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{goal,points:pts,moves}});return;}
+    if(!G2048.canMove(g)){ended=true;const t=c.elapsed();c.finish({score:null,timeMs:t,extra:{lost:true,lostText:`Ходов больше нет · самая большая плитка ${Math.max(...g)}`,goal,points:pts,moves}});}}
+  function pdown(e){if(!c)return;e.preventDefault();sw={x:e.clientX,y:e.clientY,id:e.pointerId};}
+  function pup(e){if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+    go(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));}
+  function onKey(e){const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(d!=null&&c){e.preventDefault();go(d);}}
+  function layout(){if(!gridEl)return;const s=Math.max(200,Math.floor(Math.min(root.clientWidth-16,root.clientHeight-16)));gridEl.style.width=gridEl.style.height=s+'px';gridEl.style.fontSize=Math.round(s/4*.36)+'px';}
+  return{
+    id:'g2048',title:'2048',section:'count',warmup:false,
+    desc:'Смахивайте пальцем в любую сторону (на компьютере — стрелками): все плитки сдвигаются, две одинаковые складываются в одну. Соберите плитку с числом цели. Если ходов не осталось — партия не решена.',
+    modes:['train','rest'],
+    levels:[{id:'1',name:'До 256',hint:'быстрая партия'},{id:'2',name:'До 512',hint:''},{id:'3',name:'До 1024',hint:'длинная партия'}],
+    score:{unit:'с',better:'low'},
+    summary:r=>r.extra?`Очки: <b>${r.extra.points}</b> · ходов: ${r.extra.moves}`:'',
+    progress:()=>c?`Самая большая плитка: <b>${Math.max(...g)}</b> · цель ${goal}`:'',
+    save:()=>c&&!ended?{g:g.slice(),pts,moves}:null,
+    _st:()=>({g,goal}),
+    start(ctx){
+      c=ctx;root=ctx.root;goal=LV[ctx.level.id]||256;pts=0;moves=0;ended=false;sw=null;
+      const R=ctx.resume;
+      if(R&&Array.isArray(R.g)&&R.g.length===16&&R.g.every(v=>v===0||(Number.isInteger(v)&&v>=2&&(v&(v-1))===0))&&G2048.canMove(R.g)){g=R.g.slice();pts=nInt(R.pts);moves=nInt(R.moves);}
+      else g=G2048.spawn(G2048.spawn(new Array(16).fill(0)));
+      root.classList.add('center');
+      box=document.createElement('div');box.className='g2';box.innerHTML='<div class="g2-g"></div>';gridEl=box.firstChild;root.appendChild(box);
+      gridEl.addEventListener('pointerdown',pdown);addEventListener('pointerup',pup);addEventListener('keydown',onKey);
+      draw();layout();onRes=layout;addEventListener('resize',onRes);ctx.startTimer();},
+    pause(){sw=null;},
+    stop(){if(gridEl)gridEl.removeEventListener('pointerdown',pdown);removeEventListener('pointerup',pup);removeEventListener('keydown',onKey);if(onRes)removeEventListener('resize',onRes);
+      if(root)root.classList.remove('center');box=null;gridEl=null;c=null;root=null;onRes=null;}
+  };
+})());
+
+/* --- Сортировка в пробирках (Отдых). Нажмите пробирку, затем другую — верхний слой переливается,
+       если та пуста или сверху тот же цвет и есть место. Соберите каждый цвет в свою пробирку.
+       Всегда решаемо. Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  const COL=['#dc2626','#1d4ed8','#15803d','#eab308','#8a5cd6','#e3893b','#ec4899','#22b8cf'];
+  let c=null,box=null,T=null,sel=-1,moves=0,hist=[];
+  const can=(a,b)=>a!==b&&T[a].length&&T[b].length<TubeGen.CAP&&(!T[b].length||T[b][T[b].length-1]===T[a][T[a].length-1]);
+  const full=()=>T.filter(t=>t.length===TubeGen.CAP&&t.every(x=>x===t[0])).length;
+  function info(){c.setInfo(`Ходов: ${moves}`);}
+  function draw(){
+    const rows=T.length>6?2:1,per=Math.ceil(T.length/rows);let h='';
+    for(let r=0;r<rows;r++){h+='<div class="tb-r">';for(let i=r*per;i<Math.min(T.length,(r+1)*per);i++){
+      h+=`<button class="tb-t${i===sel?' sel':''}" data-t="${i}">${[...Array(TubeGen.CAP)].map((_,k)=>{const v=T[i][TubeGen.CAP-1-k];return `<i${v!=null?` style="background:${COL[v]}"`:''}></i>`;}).join('')}</button>`;}h+='</div>';}
+    box.querySelector('.tb-w').innerHTML=h;box.querySelector('[data-u]').disabled=!hist.length;info();}
+  function down(e){if(!c)return;
+    if(e.target.closest('[data-u]')){e.preventDefault();const s=hist.pop();if(s){T=s;moves++;sel=-1;draw();}return;}
+    const t=e.target.closest('.tb-t');if(!t)return;e.preventDefault();const i=+t.dataset.t;
+    if(sel<0){if(T[i].length){sel=i;draw();}return;}
+    if(sel===i){sel=-1;draw();return;}
+    if(!can(sel,i)){sel=T[i].length?i:-1;draw();return;}
+    hist.push(T.map(x=>x.slice()));if(hist.length>100)hist.shift();
+    const A=TubeGen.top(T[sel]);let k=Math.min(A.n,TubeGen.CAP-T[i].length);while(k--)T[i].push(T[sel].pop());
+    moves++;sel=-1;draw();
+    if(TubeGen.done(T)){const t=c.elapsed();c.finish({score:t/1000,timeMs:t,extra:{moves,colors:T.filter(x=>x.length).length}});}}
+  return{
+    id:'tubes',title:'Сортировка в пробирках',section:'rest',warmup:{maxLevel:'1',min:1},
+    desc:'Нажмите пробирку, затем другую — верхний слой переливается, если та пуста или сверху тот же цвет и есть место. Соберите каждый цвет в свою пробирку. Всегда решаемо; ошиблись — «Отменить».',
+    modes:['rest','train'],
+    levels:[{id:'1',name:'Лёгкий',hint:'4 цвета'},{id:'2',name:'Средний',hint:'6 цветов'},{id:'3',name:'Сложный',hint:'8 цветов'}],
+    score:{unit:'с',better:'low'},
+    effects:[],
+    summary:r=>r.extra?`Ходов: <b>${r.extra.moves}</b>`:'',
+    progress:()=>c?`Собрано пробирок: <b>${full()}</b> из ${T.filter(t=>t.length).length||0} · ходов: ${moves}`:'',
+    save:()=>c&&T?{T:T.map(t=>t.slice()),moves,hist:hist.slice(-30)}:null,
+    _T:()=>T,
+    start(ctx){
+      c=ctx;sel=-1;moves=0;hist=[];const L=TubeGen.LV[ctx.level.id]||TubeGen.LV[1];
+      const R=ctx.resume,ok=a=>Array.isArray(a)&&a.length===L.k+L.e&&a.every(t=>Array.isArray(t)&&t.length<=TubeGen.CAP&&t.every(v=>Number.isInteger(v)&&v>=0&&v<L.k));
+      if(R&&ok(R.T)){T=R.T.map(t=>t.slice());moves=nInt(R.moves);hist=Array.isArray(R.hist)?R.hist.filter(ok):[];}
+      else T=TubeGen.generate(ctx.level.id);
+      box=document.createElement('div');box.className='tb';box.innerHTML='<div class="tb-w"></div><button class="pr-u" data-u="1">↶ Отменить</button>';
+      ctx.root.appendChild(box);box.addEventListener('pointerdown',down);draw();ctx.startTimer();},
+    stop(){if(box)box.removeEventListener('pointerdown',down);box=null;c=null;}
+  };
+})());
+
+/* --- Пасьянс «Косынка» (Отдых). Соберите все карты в четыре стопки по мастям от туза до короля.
+       В столбцах карты кладутся по убыванию с чередованием цвета; в пустой столбец — только король.
+       Нажмите карту — она сама переедет туда, куда можно (сначала в стопки мастей). Колода — взять карты.
+       Очки = время в секундах (меньше — лучше). --- */
+Registry.register((()=>{
+  const LV={1:{draw:1,passes:99},2:{draw:3,passes:99},3:{draw:3,passes:3}},RK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  let c=null,root=null,box=null,S=null,cfg=null,moves=0,passes=0,hist=[],msgT=0,cw=48,onRes=null;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const onFound=()=>S.found.reduce((a,f)=>a+f.length,0);
+  function info(){c.setInfo(`Собрано ${onFound()}/52 · ходов ${moves}`);}
+  function say(t){const m=box.querySelector('.kl-msg');m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{if(box)m.textContent='';},1300);}
+  const card=(x,attrs,style)=>x.up?`<div class="kl-c${Klondike.red(x.s)?' red':''}" ${attrs} style="${style}"><b>${RK[x.r]}</b><i>${Klondike.SUITS[x.s]}</i><u>${Klondike.SUITS[x.s]}</u></div>`:`<div class="kl-c back" ${attrs} style="${style}"></div>`;
+  function draw(){
+    const W=root.clientWidth-8;cw=Math.floor((W-6*5)/7);const ch=Math.round(cw*1.38);
+    box.style.setProperty('--cw',cw+'px');box.style.setProperty('--ch',ch+'px');
+    const top=`<div class="kl-top">
+      <div class="kl-slot" data-z="stock">${S.stock.length?card({up:false},'data-z="stock"',''):`<span class="kl-re">${passes<cfg.passes-1?'↺':''}</span>`}</div>
+      <div class="kl-slot kl-waste" data-z="waste">${S.waste.slice(-Math.min(cfg.draw,S.waste.length)).map((x,i,a)=>card(x,i===a.length-1?'data-z="waste"':'',`left:${i*Math.round(cw*.28)}px`)).join('')}</div>
+      <div></div>${S.found.map((f,i)=>`<div class="kl-slot" data-z="f${i}">${f.length?card(f[f.length-1],`data-z="f${i}"`,''):`<span class="kl-fs">${Klondike.SUITS[i]}</span>`}</div>`).join('')}</div>`;
+    const avail=root.clientHeight-ch-24;
+    const cols=S.tab.map((t,i)=>{const nUp=t.filter(x=>x.up).length,nDn=t.length-nUp;let up=Math.round(ch*.3),dn=Math.round(ch*.12);
+      const need=nDn*dn+Math.max(0,nUp-1)*up+ch;if(need>avail&&nUp>1)up=Math.max(Math.round(ch*.16),Math.floor((avail-ch-nDn*dn)/(nUp-1)));
+      let y=0;const h=t.map((x,j)=>{const s=card(x,`data-z="t${i}" data-j="${j}"`,`top:${y}px`);y+=x.up?up:dn;return s;}).join('');
+      return `<div class="kl-col" data-z="t${i}">${h||''}</div>`;}).join('');
+    box.querySelector('.kl-b').innerHTML=top+`<div class="kl-msg"></div><div class="kl-tab">${cols}</div>`;
+    box.querySelector('[data-u]').disabled=!hist.length;info();}
+  function snap(){hist.push({S:clone(S),moves,passes});if(hist.length>80)hist.shift();}
+  function flipTops(){S.tab.forEach(t=>{if(t.length&&!t[t.length-1].up)t[t.length-1].up=true;});}
+  // куда можно положить: сначала в стопку масти (только одиночная карта), потом в столбец (непустой — раньше пустого)
+  function dest(cards,fromTab){
+    if(cards.length===1){const x=cards[0];if(Klondike.canFound(x,S.found[x.s]))return{f:x.s};}   // у каждой масти своя стопка — как подписано
+    const order=[...Array(7).keys()].sort((a,b)=>(S.tab[a].length?0:1)-(S.tab[b].length?0:1));
+    for(const i of order){if(i===fromTab)continue;if(Klondike.canTab(cards[0],S.tab[i])){if(!S.tab[i].length&&fromTab!=null&&S.tab[fromTab].indexOf(cards[0])===0)continue;return{t:i};}}
+    return null;}
+  function after(){flipTops();moves++;
+    // всё открыто и колода пуста — карты собираются сами
+    if(!S.stock.length&&!S.waste.length&&S.tab.every(t=>t.every(x=>x.up))){let moved=true;while(moved){moved=false;for(const t of S.tab){const x=t[t.length-1];if(!x)continue;if(Klondike.canFound(x,S.found[x.s])){S.found[x.s].push(t.pop());moved=true;}}}}
+    draw();if(onFound()===52){const tm=c.elapsed();c.finish({score:tm/1000,timeMs:tm,extra:{moves,draw:cfg.draw}});}}
+  function down(e){if(!c)return;
+    if(e.target.closest('[data-u]')){e.preventDefault();const h=hist.pop();if(h){S=h.S;moves=h.moves;passes=h.passes;draw();}return;}
+    const el=e.target.closest('[data-z]');if(!el)return;e.preventDefault();const z=el.dataset.z;
+    if(z==='stock'){
+      if(S.stock.length){snap();for(let k=0;k<cfg.draw&&S.stock.length;k++){const x=S.stock.pop();x.up=true;S.waste.push(x);}after();}
+      else if(S.waste.length){if(passes>=cfg.passes-1){say('Колоду больше не перевернуть');return;}snap();S.stock=S.waste.reverse().map(x=>({s:x.s,r:x.r,up:false}));S.waste=[];passes++;after();}
+      return;}
+    if(z==='waste'){const x=S.waste[S.waste.length-1];if(!x)return;const d=dest([x],null);if(!d){say('Некуда положить');return;}
+      snap();S.waste.pop();if(d.f!=null)S.found[d.f].push(x);else S.tab[d.t].push(x);after();return;}
+    if(z[0]==='f'){const i=+z.slice(1),f=S.found[i],x=f[f.length-1];if(!x)return;const d=dest([x],null);if(!d||d.f!=null){say('Некуда положить');return;}
+      snap();f.pop();S.tab[d.t].push(x);after();return;}
+    if(z[0]==='t'){const i=+z.slice(1),t=S.tab[i];if(el.dataset.j==null||!t.length)return;const j=+el.dataset.j;if(!t[j].up)return;
+      const run=t.slice(j),d=dest(run,i);if(!d){say('Некуда положить');return;}
+      snap();t.splice(j);if(d.f!=null)S.found[d.f].push(run[0]);else S.tab[d.t].push(...run);
+      if(c.effects.press){}after();}}
+  return{
+    id:'klondike',title:'Пасьянс «Косынка»',section:'rest',warmup:false,
+    desc:'Соберите все карты в четыре стопки по мастям — от туза до короля. В столбцах карты кладутся по убыванию с чередованием цвета (красная на чёрную), в пустой столбец — только король. Нажмите карту — она сама переедет, куда можно. Нажмите колоду — взять карты.',
+    modes:['rest','train'],
+    levels:[{id:'1',name:'По одной',hint:'из колоды по 1 карте'},{id:'2',name:'По три',hint:'из колоды по 3 карты'},{id:'3',name:'По три, 3 круга',hint:'колоду можно пройти только 3 раза'}],
+    score:{unit:'с',better:'low'},
+    summary:r=>r.extra?`Ходов: <b>${r.extra.moves}</b>`:'',
+    progress:()=>c?`В стопках: <b>${onFound()}</b> из 52 · ходов: ${moves}`:'',
+    save:()=>c&&S?{S:clone(S),moves,passes,hist:hist.slice(-20)}:null,
+    _st:()=>S,
+    start(ctx){
+      c=ctx;root=ctx.root;cfg=LV[ctx.level.id]||LV[1];moves=0;passes=0;hist=[];
+      const R=ctx.resume,okS=s=>s&&Array.isArray(s.tab)&&s.tab.length===7&&Array.isArray(s.stock)&&Array.isArray(s.waste)&&Array.isArray(s.found)&&s.found.length===4&&
+        (s.tab.flat().length+s.stock.length+s.waste.length+s.found.flat().length)===52;
+      if(R&&okS(R.S)){S=clone(R.S);moves=nInt(R.moves);passes=nInt(R.passes);hist=Array.isArray(R.hist)?R.hist.filter(h=>h&&okS(h.S)):[];}
+      else S=Klondike.deal();
+      box=document.createElement('div');box.className='kl';box.innerHTML='<div class="kl-b"></div><button class="pr-u" data-u="1">↶ Отменить</button>';
+      root.appendChild(box);box.addEventListener('pointerdown',down);draw();onRes=()=>{if(box)draw();};addEventListener('resize',onRes);ctx.startTimer();},   // размер карт — от ширины экрана
+    stop(){clearTimeout(msgT);if(box)box.removeEventListener('pointerdown',down);if(onRes)removeEventListener('resize',onRes);box=null;c=null;root=null;onRes=null;}
+  };
+})());
+
+/* =====================================================================
    6. ИНТЕРФЕЙС: экраны и переходы (кнопка «Назад» телефона работает как стрелка в шапке)
    ===================================================================== */
 const view=$('#view');
@@ -4194,6 +4543,10 @@ const ADAPT={
   hidden:{1:[40,100],2:[60,150],3:[90,200]},
   diff:{1:[20,60],2:[40,100],3:[60,150]},
   tracking:{1:[90,70],2:[85,65],3:[80,60]},
+  mines:{1:[60,180],2:[150,400],3:[300,800]},
+  g2048:{1:[90,240],2:[180,480],3:[400,900]},
+  tubes:{1:[30,90],2:[60,180],3:[120,300]},
+  klondike:{1:[240,600],2:[300,800],3:[360,900]},
 };
 function rateRec(mod,r){
   if(!r||r.mode!=='train')return null;
