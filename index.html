@@ -20,7 +20,11 @@ header.top{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--bar
 header.top h1{font-size:19px;margin:0 6px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .ibtn{min-width:48px;height:48px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
 .ibtn:active{background:rgba(255,255,255,.15)}
-main{max-width:720px;margin:0 auto;padding:12px 12px 90px}
+main{max-width:var(--mainw,720px);margin:0 auto;padding:12px 12px 90px}
+body.pc main.run.wide{max-width:none}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));column-gap:10px;align-items:start}   /* на широком экране — в две колонки */
+body.pc main.run.wide .bf-fig{max-width:none}
+body.pc .bf-t{font-size:46px}body.pc .bf-x{font-size:27px}body.pc .bf-s{font-size:60px}body.pc .bf-h{max-width:760px;gap:26px}body.pc .bf-bar{height:10px}body.pc .bf.compact .bf-t{font-size:28px}body.pc .bf.compact .bf-s{font-size:28px}body.pc .bf.compact .bf-x{font-size:19px}body.pc .bf.compact .bf-h{max-width:900px}body.pc .bf.compact .bf-bar{height:8px}   /* профиль «Компьютер»: упражнения с движением по экрану — во весь экран */
 h2{font-size:21px;margin:6px 4px 12px}
 .muted{color:var(--muted)}
 .small{font-size:14px}
@@ -382,16 +386,19 @@ main.run .strip .tm{margin-left:auto}
 .gb-g{display:grid;gap:14px}.gb-p{padding:4px;border-radius:12px;border:3px solid transparent;background:#808080;line-height:0}
 .gb-p.good{border-color:#1a8a4a}.gb-p.bad{border-color:#d93a3a}
 .bf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:10px 14px;gap:6px;overflow:auto}
-.bf-n{font-size:14px;color:var(--muted)}
+.bf-h{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:460px;text-align:center}
+.bf-h .bf-t{order:1}.bf-h .bf-x{order:2}.bf-h .bf-s{order:3}.bf-h .bf-bar{order:4}
+.bf.compact .bf-h{flex-direction:row;flex-wrap:wrap;gap:4px 12px !important;max-width:900px;text-align:left}
+.bf.compact .bf-h .bf-bar{order:2;flex:1;min-width:50px;max-width:none}.bf.compact .bf-h .bf-s{order:3;text-align:right}.bf.compact .bf-h .bf-x{order:4;flex-basis:100%;min-height:0}
 .bf-fig{width:100%;max-width:900px;flex:1;min-height:170px;display:flex}
 .bf-field{position:relative;flex:1;background:#f2f6fb;border-radius:14px}
 .bf-dot{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#e3893b}.bf-fig.hidden{display:none}
-/* без поля с точкой текст — по центру */.bf-fig.hidden+.bf-t{margin-top:auto}
-.bf-fig.hidden~.bf-t{font-size:30px}.bf-fig.hidden~.bf-x{font-size:19px}
+/* без поля с точкой текст — по центру */.bf-fig.hidden+.bf-h{margin-top:auto}
+
 .bf-svg{width:100%;height:100%;max-height:300px}
-.bf-t{font-size:26px;font-weight:700;color:#1d4f6e;text-align:center}
-.bf-x{font-size:17px;text-align:center;max-width:460px;min-height:3em}
-.bf-s{font-size:34px;font-weight:700;color:#2f8ab0}
+.bf-t{font-size:34px;font-weight:700;color:#1d4f6e;line-height:1.15}.bf.compact .bf-t{font-size:22px}
+.bf-x{font-size:21px;line-height:1.4;min-height:2.6em}.bf.compact .bf-x{font-size:17px;line-height:1.3}
+.bf-s{font-size:46px;font-weight:700;color:#2f8ab0;white-space:nowrap}.bf.compact .bf-s{font-size:24px;min-width:2.4em}
 .bf-bar{width:100%;max-width:460px;height:8px;border-radius:4px;background:#e3edf5;overflow:hidden}.bf-bar i{display:block;height:100%;background:#2f8ab0;width:0}
 .bf .big{max-width:460px;margin-top:auto}
 .br{position:absolute;inset:0;display:flex;flex-direction:column;padding:12px}
@@ -570,7 +577,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.38',APP_DATE='24.12.2026';
+const APP_VERSION='0.39',APP_DATE='25.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -1281,13 +1288,12 @@ function guideModule(cfg){
     circ:(f,k)=>[Math.cos(k?-f:f),Math.sin(k?-f:f)],eight:f=>[Math.sin(f),Math.sin(2*f)/1.4]};
   function drawStep(){
     const s=steps[i];
-    box.querySelector('.bf-n').textContent=`Шаг ${i+1} из ${steps.length}`;
     box.querySelector('.bf-t').textContent=s.t;box.querySelector('.bf-x').textContent=s.x;
     drawFig();}
   function drawFig(){
     const s=steps[i],fg=box.querySelector('.bf-fig');
     // рисунков нет (решение пользователя): поле с точкой — только в упражнениях, где глаза следят за точкой
-    fg.classList.toggle('hidden',!s.dot);
+    fg.classList.toggle('hidden',!s.dot);box.classList.toggle('compact',!!s.dot);
     fg.innerHTML=s.dot?'<div class="bf-field"><i class="bf-dot"></i></div>':'';}   // поле на всё свободное место — большая амплитуда
   function frame(){
     if(!c||ended)return;raf=requestAnimationFrame(frame);
@@ -1300,7 +1306,7 @@ function guideModule(cfg){
     if(left<=0){next();return;}
     box.querySelector('.bf-s').textContent=`${Math.ceil(left)} с`;
     box.querySelector('.bf-bar i').style.width=Math.min(100,(1-left/s.s)*100)+'%';
-    c.setInfo(`Осталось около ${fmtLeft()}`);}
+    c.setInfo(`Шаг ${i+1} из ${steps.length} · осталось ${fmtLeft()}`);}
   function fmtLeft(){let r=steps[i].s-(c.elapsed()-t0)/1000;for(let j=i+1;j<steps.length;j++)r+=steps[j].s;r=Math.max(0,Math.ceil(r));return `${Math.floor(r/60)}:${pad2(r%60)}`;}
   function next(){
     if(i+1>=steps.length){end();return;}
@@ -1308,7 +1314,7 @@ function guideModule(cfg){
   function end(){if(ended)return;ended=true;clearInterval(tick);cancelAnimationFrame(raf);
     c.finish({score:null,extra:{steps:i+1,of:steps.length}});}
   return{
-    id:cfg.id,title:cfg.title,section:'body',ownTimer:true,warmup:false,levelLabel:'Комплекс',
+    id:cfg.id,title:cfg.title,section:'body',ownTimer:true,warmup:false,levelLabel:'Комплекс',wide:!!cfg.wide,
     desc:cfg.desc,modes:['rest'],levels:cfg.levels.map(l=>({id:l.id,name:l.name,hint:l.hint})),
     score:{unit:'занятий',better:'high'},
     effects:[{id:'vibro',name:'Вибрация при смене упражнения',hint:'Можно не смотреть на экран'}],
@@ -1318,8 +1324,9 @@ function guideModule(cfg){
     start(ctx){
       c=ctx;ended=false;i=0;steps=(cfg.levels.find(l=>l.id===ctx.level.id)||cfg.levels[0]).steps;
       box=document.createElement('div');box.className='bf';
-      box.innerHTML=`<div class="bf-n"></div><div class="bf-fig"></div><div class="bf-t"></div><div class="bf-x"></div>
-        <div class="bf-s"></div><div class="bf-bar"><i></i></div><button class="big alt" id="bfNext">Дальше</button>`;
+      // где есть поле с точкой (важна площадь) — название, полоса и секунды одной строкой (.compact); иначе — крупно по центру, номер шага — в строке сверху: больше места полю с точкой
+      box.innerHTML=`<div class="bf-fig"></div><div class="bf-h"><div class="bf-t"></div><div class="bf-bar"><i></i></div><div class="bf-s"></div><div class="bf-x"></div></div>
+        <button class="big alt" id="bfNext">Дальше</button>`;
       ctx.root.appendChild(box);box.querySelector('#bfNext').onclick=()=>{if(!c.paused)next();};
       wakeOn();document.addEventListener('visibilitychange',onVis);
       ctx.startTimer();t0=c.elapsed();drawStep();update();tick=setInterval(update,200);raf=requestAnimationFrame(frame);},
@@ -1327,7 +1334,7 @@ function guideModule(cfg){
   };
 }
 
-Registry.register(guideModule({id:'eyes',title:'Гимнастика для глаз',
+Registry.register(guideModule({id:'eyes',title:'Гимнастика для глаз',wide:true,
   desc:'Короткий отдых для глаз: двигайте только глазами, голова неподвижна. Следите за оранжевой точкой. Делайте мягко, без напряжения; в очках можно не снимать их, кроме «Ладоней».',
   levels:[
     {id:'1',name:'Короткая',hint:'около 1,5 минуты',steps:[
@@ -1374,6 +1381,31 @@ Registry.register(guideModule({id:'neck',title:'Шея и плечи',
       {t:'Раскрыть грудь',x:'Сцепите руки за спиной, отведите плечи назад, грудь вперёд. Держите.',s:20},
       {t:'Потянуться вверх',x:'Поднимите руки вверх и потянитесь всем телом. Опустите и повторите.',s:20}]},
   ]}));
+
+/* --- Профиль экрана: «Телефон» или «Компьютер» (авто — по устройству). Для компьютера — ширина экрана приложения.
+       Упражнения с wide:true (движение по всему полю) на компьютере всегда во весь экран. --- */
+const PC_W=[[720,'Узко'],[960,'Средне'],[1280,'Широко'],[0,'Весь']];
+function autoProfile(){try{return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700?'phone':'pc';}catch(e){return 'pc';}}
+function screenProfile(){const p=Store.settings().profile;return p==='phone'||p==='pc'?p:autoProfile();}
+function pcWidth(){const w=Store.settings().pcWidth;return PC_W.some(x=>x[0]===w)?w:960;}
+function applyScreen(){const pc=screenProfile()==='pc',w=pcWidth();
+  document.body.classList.toggle('pc',pc);
+  document.documentElement.style.setProperty('--mainw',pc?(w?w+'px':'none'):'720px');}
+function screenLabel(){return screenProfile()==='pc'?'компьютер, '+PC_W.find(x=>x[0]===pcWidth())[1].toLowerCase():'телефон';}
+async function screenDialog(nested){
+  const st=Store.settings(),seg=(id,items,cur)=>`<div class="seg" id="${id}">${items.map(([k,l])=>`<button data-v="${k}" class="${String(k)===String(cur)?'on':''}">${l}</button>`).join('')}</div>`;
+  const html=`<div class="lbl">Профиль</div>${seg('scrP',[['auto','Авто'],['phone','Телефон'],['pc','Компьютер']],st.profile==='phone'||st.profile==='pc'?st.profile:'auto')}
+    <div class="small muted" id="scrA" style="margin:-4px 4px 12px"></div>
+    <div id="scrWB"><div class="lbl">Ширина экрана</div>${seg('scrW',PC_W,pcWidth())}
+    <div class="small muted" style="margin:-4px 4px 4px">Гимнастика для глаз, слежение и ловля целей — всегда во весь экран.</div></div>`;
+  return choose('Экран',html,[{k:'ok',l:'Готово',cls:'pri'}],false,{nested,onShow:m=>{
+    const upd=()=>{const a=Store.settings().profile,ap=autoProfile();
+      m.querySelector('#scrA').textContent=a==='phone'||a==='pc'?'':`По устройству — сейчас ${ap==='pc'?'компьютер':'телефон'}.`;
+      m.querySelector('#scrWB').classList.toggle('hidden',screenProfile()!=='pc');applyScreen();};
+    const wire=(id,key,num)=>m.querySelector('#'+id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;
+      Store.settings()[key]=num?+b.dataset.v:(b.dataset.v==='auto'?undefined:b.dataset.v);Store.save();
+      m.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));upd();});
+    wire('scrP','profile',false);wire('scrW','pcWidth',true);upd();}});}
 
 /* --- Калибровка экрана по банковской карте (ISO 7810: 85,60 × 53,98 мм).
        Хранится число CSS-пикселей в миллиметре: Store.settings().pxmm. Нужна тесту остроты и тренажёру Габора. --- */
@@ -1480,7 +1512,8 @@ Registry.register((()=>{
   let c=null,box=null,cfg=null,S=null,ended=false,lock=0,tm=0;
   const rnd=n=>Math.floor(Math.random()*n);
   function patch(cv,theta,contrast){
-    const dpr=window.devicePixelRatio||1,mm=(pxPerMm()||96/25.4),cssSz=Math.round(12*mm),sz=Math.round(cssSz*dpr);
+    // ~2° поля зрения: телефон (≈35 см) — 12 мм, компьютер (≈60 см) — 21 мм
+    const dpr=window.devicePixelRatio||1,mm=(pxPerMm()||96/25.4),cssSz=Math.round((screenProfile()==='pc'?21:12)*mm),sz=Math.round(cssSz*dpr);
     cv.width=sz;cv.height=sz;cv.style.width=cssSz+'px';cv.style.height=cssSz+'px';
     const g=cv.getContext('2d'),im=g.createImageData(sz,sz),d=im.data,s=sz/6,f=4/sz*2*Math.PI,ct=Math.cos(theta),st=Math.sin(theta),ph=Math.random()*Math.PI*2;
     for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){
@@ -1772,7 +1805,7 @@ Registry.register((()=>{
   function end(){if(ended)return;ended=true;clear();clearInterval(tick);tg.forEach(t=>clearTimeout(t.to));
     c.finish({score:Math.max(0,hits-traps),timeMs:c.train?DUR:undefined,extra:{hits,missed:miss,misclicks:mis,traps}});}
   return{
-    id:'catch',title:'Ловля целей',section:'reaction',ownTimer:true,warmup:{maxLevel:'2',min:0.6},
+    id:'catch',title:'Ловля целей',section:'reaction',ownTimer:true,wide:true,warmup:{maxLevel:'2',min:0.6},
     desc:'Круги появляются в случайных местах и быстро исчезают — успейте коснуться. Тренировка длится 30 секунд. На уровне «Ловушки» красные круги трогать нельзя.',
     modes:['train','rest'],
     levels:[{id:'1',name:'Лёгкий',hint:'по одному, 1,5 с, крупные'},{id:'2',name:'Средний',hint:'до двух, 1,15 с'},{id:'3',name:'Сложный',hint:'до трёх, 0,85 с, мельче'},{id:'4',name:'Ловушки',hint:'красные круги не трогать'}],
@@ -4055,7 +4088,7 @@ Registry.register((()=>{
   function end(){if(ended)return;ended=true;clear();const tot=ROUNDS*cfg.k;
     c.finish({score:Math.round(hits/tot*100),extra:{hits,total:tot,balls:cfg.n,targets:cfg.k}});}
   return{
-    id:'tracking',title:'Слежение за объектами',section:'attention',ownTimer:true,warmup:{maxLevel:'1',min:1.2},
+    id:'tracking',title:'Слежение за объектами',section:'attention',ownTimer:true,wide:true,warmup:{maxLevel:'1',min:1.2},
     desc:'Несколько кружков на 2 секунды подсвечиваются — запомните их. Потом все кружки становятся одинаковыми и двигаются. Когда остановятся, нажмите те, что были подсвечены. 5 раундов.',
     modes:['train','rest'],
     levels:[{id:'1',name:'Лёгкий',hint:'6 кружков, следить за 2'},{id:'2',name:'Средний',hint:'8 кружков, следить за 3'},{id:'3',name:'Сложный',hint:'10 кружков, за 4, быстрее'}],
@@ -4462,7 +4495,7 @@ function stopRunning(){
   running=null;}
 
 function show(st){
-  stopRunning();view.classList.remove('run');
+  stopRunning();view.classList.remove('run','wide');
   if(st.s==='wrun'){$('#backBtn').classList.remove('hidden');scrollTo(0,0);return runWarm();}
   if(st.s==='run'){const m=Registry.get(st.p);if(!m)return goHome();
     $('#backBtn').classList.remove('hidden');scrollTo(0,0);
@@ -4485,10 +4518,10 @@ function warmSub(){
 function renderHome(){
   view.innerHTML=`
     <button class="big warm" id="warmBtn"><span>Разминка на 5 минут</span><small>${warmSub()}</small></button>
-    ${SECTIONS.map(s=>{const all=Registry.bySection(s.id).filter(m=>!m.retired),n=all.filter(m=>!m.test).length,t=all.length-n,sm=Stats.sectionSummary(s.id);
+    <div class="grid2">${SECTIONS.map(s=>{const all=Registry.bySection(s.id).filter(m=>!m.retired),n=all.filter(m=>!m.test).length,t=all.length-n,sm=Stats.sectionSummary(s.id);
       return `<button class="sec" data-sec="${s.id}"><span class="dot" style="background:${s.color}"></span>
         <span><div class="nm">${esc(s.name)}</div><div class="ds">${n?`Упражнений: ${n}`:t?'Тестовое упражнение':'Упражнения скоро'}${sm.count?` · занятий: ${sm.count}`:''}</div></span>
-        <svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;}).join('')}
+        <svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;}).join('')}</div>
     <button class="big alt" id="statsBtn">Статистика</button>`;
   $('#warmBtn').onclick=()=>go({s:'warm'});
   $('#statsBtn').onclick=()=>go({s:'stats'});
@@ -4499,8 +4532,8 @@ function renderSection(id){
   const mods=Registry.bySection(id).filter(m=>!m.retired);
   const done=new Set(mods.map(m=>m.title));
   view.innerHTML=`<h2>${esc(s.name)}</h2>
-    ${mods.map(m=>{const c=Stats.all().filter(r=>r.ex===m.id).length;
-      return `<button class="exl" data-ex="${m.id}"><div class="nm">${esc(m.title)}</div><div class="small muted">${esc(m.desc)}</div>${c?`<div class="small muted">Занятий: ${c}</div>`:''}</button>`;}).join('')}
+    <div class="grid2">${mods.map(m=>{const c=Stats.all().filter(r=>r.ex===m.id).length;
+      return `<button class="exl" data-ex="${m.id}"><div class="nm">${esc(m.title)}</div><div class="small muted">${esc(m.desc)}</div>${c?`<div class="small muted">Занятий: ${c}</div>`:''}</button>`;}).join('')}</div>
     ${s.planned.filter(t=>!done.has(t)).length?`<div class="lbl">Будут добавлены</div>`+s.planned.filter(t=>!done.has(t)).map(t=>`<div class="soon"><span>${esc(t)}</span><span class="small">скоро</span></div>`).join(''):''}`;
   view.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>go({s:'ex',p:b.dataset.ex}));}
 
@@ -4545,7 +4578,7 @@ function renderExIntro(id){
 const fmtNum=n=>n==null?'—':(Math.round(n*10)/10).toString().replace('.',',');
 
 function runEx(mod,mode,level,resume,opts){
-  stopRunning();view.classList.add('run');
+  stopRunning();view.classList.add('run');view.classList.toggle('wide',!!mod.wide);
   $('#backBtn').classList.remove('hidden');
   const train=mode==='train';
   const warm=!!(opts&&opts.warm);
@@ -4618,7 +4651,7 @@ function runEx(mod,mode,level,resume,opts){
   if(resume&&running)pauseGame('restored');}   // восстановленная партия ждёт «Продолжить»
 
 function showResult(mod,mode,level,rec,saved){
-  view.classList.remove('run');
+  view.classList.remove('run','wide');
   const train=mode==='train';
   let body;
   if(rec.extra&&rec.extra.lost){
@@ -4729,7 +4762,7 @@ function resultLine(mod,mode,rec){
   return `<b>${fmtNum(rec.score)}</b> ${esc(mod.score.short||mod.score.unit)}`;}
 
 function showWarmStep(mod,mode,level,rec){
-  view.classList.remove('run');
+  view.classList.remove('run','wide');
   const w=Warmup.cur();
   if(w.idx>=w.items.length)return showWarmSummary();
   const nx=Registry.get(w.items[w.idx]);
@@ -4741,7 +4774,7 @@ function showWarmStep(mod,mode,level,rec){
   $('#wStop').onclick=goBack;}
 
 function showWarmSummary(){
-  view.classList.remove('run');
+  view.classList.remove('run','wide');
   const w=Warmup.cur(),byId=new Map(Stats.all().map(r=>[r.id,r]));
   let total=0;
   const rows=w.items.map((id,i)=>{const m=Registry.get(id),r=byId.get(w.res[i]);if(r&&r.timeMs)total+=r.timeMs;
@@ -5037,7 +5070,7 @@ async function openMenu(hasEntry){   // hasEntry — запись меню в и
   for(let again=hasEntry;;again=true){
     const m=Store.data.meta;
     const k=await choose('Меню','',
-      [{k:'help',l:'Справка',keep:true},{k:'st',l:'Статистика',keep:true},{k:'cal',l:'Калибровка экрана',keep:true},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()],keep:true},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng',keep:true},{k:'up',l:'Проверить обновления'},{k:'log',l:'Журнал переходов',keep:true},{k:null,l:'Закрыть',cls:'cnl'}],
+      [{k:'help',l:'Справка',keep:true},{k:'st',l:'Статистика',keep:true},{k:'scr',l:'Экран: '+screenLabel(),keep:true},{k:'cal',l:'Калибровка экрана',keep:true},{k:'ad',l:'Адаптивная сложность: '+({suggest:'предлагать',auto:'менять сама',off:'выключена'})[adaptMode()],keep:true},{k:'ex',l:'Сохранить статистику в файл'},{k:'im',l:'Загрузить статистику из файла'},{k:'clr',l:'Очистить статистику',cls:'dng',keep:true},{k:'up',l:'Проверить обновления'},{k:'log',l:'Журнал переходов',keep:true},{k:null,l:'Закрыть',cls:'cnl'}],
       again,{menu:true,foot:`Версия ${APP_VERSION} от ${APP_DATE}<br>Занятий в статистике: ${Store.data.results.length}<br>Хранилище: ${Store.info().backend==='idb'?'IndexedDB':'localStorage'}, ${Math.max(1,Math.round(Store.info().size/1024))} КБ<br>Последнее сохранение в файл: ${m.lastExport?fmtDate(m.lastExport):'—'}<div class="copy">© 2026 Сергей Добычин. Все права защищены.</div>`});
     // справка и статистика открываются поверх записи меню: «Назад» с них — снова меню (шаг назад)
     if(k==='help'){await histSettled();location.href='help.html';return;}
@@ -5045,6 +5078,7 @@ async function openMenu(hasEntry){   // hasEntry — запись меню в и
     if(k==='ad'){const v=await choose('Адаптивная сложность','Когда уровень освоен (3 хороших результата подряд) или даётся тяжело (2 трудных подряд):',
         [{k:'suggest',l:'Предлагать сменить уровень'+(adaptMode()==='suggest'?' ✓':'')},{k:'auto',l:'Менять уровень самой'+(adaptMode()==='auto'?' ✓':'')},{k:'off',l:'Выключить'+(adaptMode()==='off'?' ✓':'')},{k:null,l:'Закрыть',cls:'cnl'}],false,{nested:true});
       if(v==='__back')continue;await closeMenuEntry();if(v){Store.settings().adaptMode=v;Store.save();toast('Сохранено');}return;}
+    if(k==='scr'){const v=await screenDialog(true);if(v==='__back')continue;await closeMenuEntry();return;}
     if(k==='cal'){const v=await calibrate(true);if(v==='__back')continue;await closeMenuEntry();return;}
     if(k==='log'){const L=NavLog.list().slice(-40).reverse();
       const k2=await choose('Журнал переходов',`<div class="small" style="font-family:monospace;font-size:12px;line-height:1.35;max-height:55vh;overflow:auto" id="navLog">${L.length?L.map(x=>esc(`${x.t} ${x.ev} | d${x.d} ${x.s} | len${x.hl} act${x.act} | ${x.st}`)).join('<br>'):'пусто'}</div>`,
@@ -5083,6 +5117,7 @@ $('#updBtn').onclick=()=>{stopRunning();const w=swReg&&swReg.waiting;if(w)w.post
    ===================================================================== */
 (async()=>{
 await Store.load();
+applyScreen();
 if(!Store.readOnly)fixNbackScores();
 // результаты тестовой заглушки этапа 0 больше не нужны
 if(!Store.readOnly&&Store.data.results.some(r=>r.ex==='stub')){Store.data.results=Store.data.results.filter(r=>r.ex!=='stub');Store.save();}
