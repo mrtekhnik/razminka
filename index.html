@@ -577,7 +577,7 @@ table.st tr:first-child td{border-top:0}
 /* =====================================================================
    ВЕРСИЯ. При каждом обновлении увеличивать APP_VERSION вместе с VERSION в sw.js
    ===================================================================== */
-const APP_VERSION='0.39',APP_DATE='25.12.2026';
+const APP_VERSION='0.40',APP_DATE='25.12.2026';
 const APP_ID='razminka';
 
 /* =====================================================================
@@ -627,7 +627,11 @@ async function choose(title,html,opts,noHist,ext={}){   // noHist — окно �
     m.onclick=e=>{if(e.target===m){close(null);return;}if(e.target.closest('.dlg-back')){close(back);return;}const b=e.target.closest('button[data-i]');if(b){const o=opts[+b.dataset.i];close(o.k,false,o.keep);}};
   });
 }
-addEventListener('keydown',e=>{if(e.key==='Escape'&&modalEsc){e.preventDefault();e.stopImmediatePropagation();modalEsc();}},true);
+// Esc обрабатываем на следующем шаге (setTimeout 0): лаунчер «Мои приложения» после нашего обработчика смотрит, изменилось ли
+// что-то на экране, и если нет — сам делает «Назад». Изменение, сделанное синхронно до его проверки, он не видит —
+// без отсрочки Esc выкидывал из игр без идущего таймера (глаза, острота, слежение, N-back).
+const escLater=fn=>setTimeout(fn,0);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&modalEsc){e.preventDefault();e.stopImmediatePropagation();const f=modalEsc;escLater(()=>{if(modalEsc===f)f();});}},true);
 const confirmAsk=(title,text,yes,cls='pri')=>choose(title,text,[{k:true,l:yes,cls},{k:false,l:'Отмена',cls:'cnl'}]);
 
 /* =====================================================================
@@ -4482,9 +4486,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('keydown',e=>{
   if(modalClose)return;
   // Esc вне игры (экраны, итог игры) — шаг назад, как системная «Назад»
-  if(e.key==='Escape'&&!inGame()){e.preventDefault();if(cur.s!=='home')goBack();return;}
+  if(e.key==='Escape'&&!inGame()){e.preventDefault();if(cur.s!=='home')escLater(goBack);return;}
   if(!running)return;
-  if(e.key==='Escape'){e.preventDefault();running.ctx.paused?running.resume():running.pause(false);return;}
+  if(e.key==='Escape'){e.preventDefault();const r=running;escLater(()=>{if(running!==r||!inGame())return;r.ctx.paused?r.resume():r.pause(false);});return;}
   if(running.ctx.paused){e.stopImmediatePropagation();if(e.key==='Enter'||e.key===' '){e.preventDefault();running.resume();}}},true);
 addEventListener('pagehide',autosave);
 document.addEventListener('visibilitychange',()=>NavLog.add(document.visibilityState==='hidden'?'свернули':'вернулись'));
